@@ -223,159 +223,154 @@
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">XPU 호환성 오해와 라이브러리 버전 충돌 정리 프롬프트 구조화와 steps·네거티브 프롬프트 활용법, Ollama Windows 설치 시 모델 저장소 분리 방법 및 Vulkan 감지와 GPU 오프로드의 실제 한계 파악
+    <h2 class="entry-hint-parent">오후 학습 | Conditional Edge와 LangGraph 구조, 인프라 개념까지 오늘의 핵심 정리
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 XPU 호환성과 라이브러리 버전 충돌 극복기 프롬프트 구조화와 steps 활용법, 네거티브 프롬프트의 필요성 Ollama Windows 설치와 모델 저장소 분리 🟡 초보자 시점, 학습자의 혼란 📌 정리된 이해 🛠️ 실습 예시 Vulkan 감지와 실제 GPU 오프로드의 간극 총평 1. XPU 호환성과 라이브러리 버전 충돌 극복기 무엇을 배웠나 처음에는 XPU 호환성 문제라고 생각했으나, 실제로는 diffusers, transformers, huggingface-hub 라이브러리 간의 버전 불일치로 인한 dependency conflict였습니다. 텍스트 생성보다 이미지 생성이 환경 궁합에 민감하므로, XPU 사용 시 기존 성공했던 설정이나 버전을 그대로 유지하는 것이 가장 중요하다는 점을 깨달았습니다.
+    <p>목차 Conditional Edge: State와 Router를 거쳐 LLM 출력을 실제 노드로 연결하는 다리 LangGraph Loop·Tool·Human in the Loop 구조 정리 인프라 개념 잡기: 온프레미스·가상화·WSL2 이해하기 총평 1. Conditional Edge: State와 Router를 거쳐 LLM 출력을 실제 노드로 연결하는 다리 무엇을 배웠나 Conditional Edge는 LLM의 출력을 바로 실행하는 것이 아니라, State와 Router를 거쳐 실제 노드를 선택하는 간접적인 파이프라인 구조라는 점을 명확히 이해하게 되었다. 특히 분석 결과를 State에 저장한 뒤, 별도의 라우팅 함수가 키를 반환해야만 해당 노드가 실행된다는 흐름이 핵심이었다. 이를 통해 기존의 게이트나 라우터 개념과 유사하면서도 LangChain 특유의 구조적 장치임을 실감할 수 있었다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-04 00:00:00 +0000 UTC'>2026년 9월 4일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to XPU 호환성 오해와 라이브러리 버전 충돌 정리 프롬프트 구조화와 steps·네거티브 프롬프트 활용법, Ollama Windows 설치 시 모델 저장소 분리 방법 및 Vulkan 감지와 GPU 오프로드의 실제 한계 파악" href="https://Han-think.github.io/learning/2026-09-04-pm-daily/"></a>
+<span title='2026-09-15 00:00:00 +0000 UTC'>2026년 9월 15일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | Conditional Edge와 LangGraph 구조, 인프라 개념까지 오늘의 핵심 정리" href="https://Han-think.github.io/learning/2026-09-15-pm-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오늘 오전, AutoTokenizer와 AutoModel 직접 연결 이해하기: `pipeline()`는 전처리부터 후처리까지 자동화된 편리한 인터페이스이며, 두 방식은 wrapper와 그 내부의 부품 관계에 있으며 특수 하드웨어 환경에서는 직접 연결 방식을 통해 backend와의 인터페이스를 잡아주는 과정이 필수적이다.
-Qwen XPU 실행 시 TextStreamer·Chat Template 핵심 정리: TextStreamer를 사용하려면 단순히 클래스를 생성하는 것만으로는 충분하지 않으며, generate() 메서드에 인자로 전달해야 실시간 토큰 출력이 가능하다.
-핵심적인 학습 포인트는 프롬프트를 message 리스트 형태로 구조화한 뒤 apply_chat_template()을 호출하여 모델이 기대하는 대화 형식으로 변환한 다음, tokenizer에 입력해야 한다는 점이다. chat template가 적용되지 않은 상태로 tokenizer에 직접 입력을 하면 모델이 예상하지 못한 형식을 받게 되어 오류가 발생할 수 있다.
-SDPA와 EAGR 속도 비교 실험 (XPU 환경): SDPA와 EAGER 속도 차이를 단순히 실행 결과로 비교하면 안 되며, XPU 환경에서는 첫 실행 시 하드웨어 초기화 비용이 섞이기 때문에 warm-up 과정을 반드시 거쳐야 정확한 측정이 가능하다. 또한 CUDA용 `torch.cuda.synchronize()` 대신 XPU 환경에 맞게 `torch.xpu.synchronize()`를 사용해야 하며, 내 하드웨어 백엔드에 맞는 최적의 구현체를 직접 측정하여 검증하는 것이 이론을 외우는 것보다 훨씬 실용적이다.
+    <h2 class="entry-hint-parent">오전 학습 | LLM 스트리밍 구조와 GPU 실행 경로 이해
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 AutoTokenizer와 AutoModel 직접 연결 이해하기 핵심 내용 코드 예시: AutoTokenizer &#43; AutoModelForCausalLM 직접 연결 코드 근거 Qwen XPU 실행 시 TextStreamer·Chat Template 핵심 정리 SDPA와 EAGER 속도 비교 실험 (XPU 환경) 총평 1. AutoTokenizer와 AutoModel 직접 연결 이해하기 무엇을 배웠나 pipeline()는 전처리부터 후처리까지 자동화된 편리한 인터페이스이며, AutoTokenizer와 AutoModelForCausalLM을 직접 연결하면 device 설정나 dtype 제어 등 모델의 세부 파라미터를 자유롭게 관리할 수 있다. 두 방식은 wrapper와 그 내부의 부품 관계에 있으며, 특수 하드웨어 환경에서는 직접 연결 방식을 통해 backend와의 인터페이스를 잡아주는 과정이 필수적이다.
+    <p>목차 LLM 스트리밍 구조 핵심 개념 정리 GPU 스택 차이와 실행 경로의 오해 FastAPI와 Hugging Face 모델 통합 구조 정리 총평 1. LLM 스트리밍 구조 핵심 개념 정리 무엇을 배웠나 비동기 함수와 제너레이터가 결합된 형태를 이해하는 데 집중했다. async와 await는 I/O 대기 중 흐름을 양보하는 장치이며, yield는 함수를 종료하지 않고 값을 한 조각 뱉고 일시 정지하는 기능이다. 이를 통해 StreamingResponse가 제너레이터가 뿜어낸 조각들을 HTTP 응답으로 감싸주는 구조임을 명확히 파악했다.
+헷갈렸던 점 async, await, yield가 단순히 비동기나 반복과 관련된 키워드인지, 실제로는 I/O 흐름을 양보하고 값을 일시 정지했다가 이어주는 제너레이터의 핵심 기능인지 구분이 안 갔다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-04 00:00:00 +0000 UTC'>2026년 9월 4일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오늘 오전, AutoTokenizer와 AutoModel 직접 연결 이해하기: `pipeline()`는 전처리부터 후처리까지 자동화된 편리한 인터페이스이며, 두 방식은 wrapper와 그 내부의 부품 관계에 있으며 특수 하드웨어 환경에서는 직접 연결 방식을 통해 backend와의 인터페이스를 잡아주는 과정이 필수적이다.
-Qwen XPU 실행 시 TextStreamer·Chat Template 핵심 정리: TextStreamer를 사용하려면 단순히 클래스를 생성하는 것만으로는 충분하지 않으며, generate() 메서드에 인자로 전달해야 실시간 토큰 출력이 가능하다.
-핵심적인 학습 포인트는 프롬프트를 message 리스트 형태로 구조화한 뒤 apply_chat_template()을 호출하여 모델이 기대하는 대화 형식으로 변환한 다음, tokenizer에 입력해야 한다는 점이다. chat template가 적용되지 않은 상태로 tokenizer에 직접 입력을 하면 모델이 예상하지 못한 형식을 받게 되어 오류가 발생할 수 있다.
-SDPA와 EAGR 속도 비교 실험 (XPU 환경): SDPA와 EAGER 속도 차이를 단순히 실행 결과로 비교하면 안 되며, XPU 환경에서는 첫 실행 시 하드웨어 초기화 비용이 섞이기 때문에 warm-up 과정을 반드시 거쳐야 정확한 측정이 가능하다. 또한 CUDA용 `torch.cuda.synchronize()` 대신 XPU 환경에 맞게 `torch.xpu.synchronize()`를 사용해야 하며, 내 하드웨어 백엔드에 맞는 최적의 구현체를 직접 측정하여 검증하는 것이 이론을 외우는 것보다 훨씬 실용적이다." href="https://Han-think.github.io/learning/2026-09-04-am-daily/"></a>
+<span title='2026-09-14 00:00:00 +0000 UTC'>2026년 9월 14일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | LLM 스트리밍 구조와 GPU 실행 경로 이해" href="https://Han-think.github.io/learning/2026-09-14-am-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | 오늘 오전, XPU 환경 Gemma 2 구동과 답변 추출 기법에 대해 정리했습니다.
+    <h2 class="entry-hint-parent">오후 학습 | 멀티모달 입력 파이프라인 통합의 핵심
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 Gemma 2 Intel XPU 장치 이동 및 temperature 파라미터 정리 입력과 답변을 분리하는 slicing 과정 no_grad와 Sampling 파라미터의 연결 이해 Hugging Face 모델 파일 구조와 샤딩 이해하기 KoBART XPU 파이프라인 이해하기 총평 1. Gemma 2 Intel XPU 장치 이동 및 temperature 파라미터 정리 무엇을 배웠나 강사님의 CUDA 코드를 그대로 따라 하려다가 장치 관리와 파라미터 용도에 대한 이해 부족으로 혼란을 겪었다. device_map=&#34;auto&#34;는 XPU 환경에서는 자동 분산이 아닌 model.to(&#34;xpu&#34;)를 통한 명시적 이동이 필요했으며, temperature는 모델 생성 옵션임이 확인되었다. 결국 최소한의 수정만으로도 XPU에서 Gemma 2를 성공적으로 구동할 수 있었다.
+    <p>목차 멀티모달 입력 파이프라인 기본 공식 파일 업로드와 FormData 연결 고리 소스코드와 모델 파일의 분리 총평 1. 멀티모달 입력 파이프라인 기본 공식 무엇을 배웠나 멀티모달 모델 입력은 이미지와 텍스트가 별도 경로가 아닌 하나의 메시지 구조로 통합된다는 점이 핵심이었다. processor를 통해 시각 정보와 텍스트가 섞인 텐서 형태로 변환되는 과정을 이해하는 것이 모델 활용의 시작점이다. 특히 프롬프트 길이만큼 잘라내는 후처리 단계는 생성된 답안을 정확히 추출하는 데 필수적이다.
+헷갈렸던 점 처음 멀티모달 모델을 접했을 때, 이미지와 텍스트가 별도의 경로로 전달된다고 생각했던 것이 가장 큰 오해였습니다. 실제로는 이미지가 텍스트와 섞여 하나의 message 안에 담기며, 이를 처리하는 processor 단계가 필수적입니다. 모델에 바로 입력하면 구조를 이해하지 못해 혼란을 겪을 수 있어, 입력 전처리 과정이 얼마나 중요한지 깨닫게 되었습니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-03 00:00:00 +0000 UTC'>2026년 9월 3일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | 오늘 오전, XPU 환경 Gemma 2 구동과 답변 추출 기법에 대해 정리했습니다." href="https://Han-think.github.io/learning/2026-09-03-am-daily/"></a>
+<span title='2026-09-14 00:00:00 +0000 UTC'>2026년 9월 14일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | 멀티모달 입력 파이프라인 통합의 핵심" href="https://Han-think.github.io/learning/2026-09-14-pm-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 오늘 오후, 모델 배치와 장치 할당의 명확한 구분, AutoClass가 주는 자동화의 편리함, 그리고 로지트 확률 해석의 중요성을 정리했습니다. 특히 attention_mask 같은 용어가 가진 위치적 의미와 GGUF·HF 모델 간의 Task 추상화 차이를 이해하며, 개념이 단순한 정의를 넘어 흐름 속에 있음을 새롭게 인식한 소중한 시간이었습니다.
+    <h2 class="entry-hint-parent">오전 학습 | LLM 판단과 Tool 실행, FastAPI 스트리밍 연결
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 pipeline 생성형 모델 실습과 XPU 장치 설정 오해 정리 AutoClass, Task 결정과 클래스 자동 매핑 [워킹노트] 로지트와 소프트맥스로 확률 읽기: 모델의 원시 점수 해석하기 용어 계층으로 개념 정립하기 GGUF와 HF 모델, ‘Task’ 구분은 추상화 계층 차이 BERT hidden state와 토큰 표현의 이해 총평 1. pipeline 생성형 모델 실습과 XPU 장치 설정 오해 정리 무엇을 배웠나 device_map와 device 지정은 모델 파라미터 배치 방식과 실행 장치 고정 방식이라는 점에서 명확히 구분된다. Task 선언은 모델이 기대하는 입력 형태를 결정하며, 실제 사용 파라미터는 그 위에 추가적인 제어층으로 작동한다. max_new_tokens는 답변의 질을 보장하는 값이 아니라, 모델이 생성할 수 있는 최대 토큰 수라는 상한선이라는 점을 이해했다.
+    <p>목차 LangChain Agent의 도구 판단 및 인자 구성 과정 LLM Agent와 Tool의 역할 분리를 통한 FastAPI 웹 서비스 구축 lmstudio agent service adaptation 이해하기 LLM 스트리밍과 HTTP 연결 고리 이해하기 총평 1. LangChain Agent의 도구 판단 및 인자 구성 과정 무엇을 배웠나 LangChain Agent는 LLM이 질문의 의도를 파악해 적절한 도구를 선택하고 인자를 구성하는 ‘판단력 있는 실행자’ 역할을 수행합니다. 핵심은 LLM이 도구 사용을 결정하고, 실제 연산이나 검색 등 구체적인 작업은 Tool이 담당한다는 책임 분담 구조입니다. 오늘 혼란스러웠던 함수 구현 오류와 흐름의 주체 전환을 이해하며, LLM과 Tool이 협업하는 시나리오를 자연스럽게 파악할 수 있었습니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-03 00:00:00 +0000 UTC'>2026년 9월 3일</span>&nbsp;·&nbsp;<span>8 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 오늘 오후, 모델 배치와 장치 할당의 명확한 구분, AutoClass가 주는 자동화의 편리함, 그리고 로지트 확률 해석의 중요성을 정리했습니다. 특히 attention_mask 같은 용어가 가진 위치적 의미와 GGUF·HF 모델 간의 Task 추상화 차이를 이해하며, 개념이 단순한 정의를 넘어 흐름 속에 있음을 새롭게 인식한 소중한 시간이었습니다." href="https://Han-think.github.io/learning/2026-09-03-pm-daily/"></a>
+<span title='2026-09-11 00:00:00 +0000 UTC'>2026년 9월 11일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | LLM 판단과 Tool 실행, FastAPI 스트리밍 연결" href="https://Han-think.github.io/learning/2026-09-11-am-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | 로컬 LLM 환경 구축을 위한 Hugging Face 핵심 개념 정리: 모델 구조와 도구, sharding과 device placement 구분, Transformers와 Datasets 역할 분리, 그리고 실전 모델 선택 기준
+    <h2 class="entry-hint-parent">오후 학습 | stream_mode 변경 시 파서 재구성 필요와 일관된 normalization layer
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 로컬 LLM 관점의 Hugging Face 생태계 이해 모델 파일의 저장과 실행 환경 설정 구분하기 Transformers와 Datasets의 역할 분리하기 API와 로컬 실행, 모델 선택의 실제 기준 총평 1. 로컬 LLM 관점의 Hugging Face 생태계 이해 무엇을 배웠나 강의를 통해 모델의 ‘원본 구조’와 로컬 실행 도구의 역할을 명확히 구분할 수 있었습니다. Hugging Face는 모델의 표준과 라이선스를 이해하는 입구이며, GGUF나 Ollama는 개인 장비에서 효율적으로 구동하기 위한 실무 도구입니다. 이 두 방식은 경쟁이 아닌, 원본 생태계 이해 후 도구를 선택하는 흐름으로 접근해야 합니다.
+    <p>목차 stream_mode 변경 시 chunk 구조와 파서 재구성 필요 에이전트 툴 인터페이스와 모듈성: 일관된 구조와 내부 구현 교체ability Transformers Pipeline과 ViT 이미지 분류 실습 정리 업로드 후 분류와 정리: 임시 파일 관리 전략 Intel Arc/XPU 환경으로 이어가는 오후 수업 요약 총평 1. stream_mode 변경 시 chunk 구조와 파서 재구성 필요 무엇을 배웠나 stream_mode 옵션을 변경하면 데이터의 청크 구조가 완전히 달라지므로, 단순히 옵션 하나만 바꾸는 것이 아니라 그에 맞는 파서 로직도 함께 재구성해야 한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-02 00:00:00 +0000 UTC'>2026년 9월 2일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | 로컬 LLM 환경 구축을 위한 Hugging Face 핵심 개념 정리: 모델 구조와 도구, sharding과 device placement 구분, Transformers와 Datasets 역할 분리, 그리고 실전 모델 선택 기준" href="https://Han-think.github.io/learning/2026-09-02-am-daily/"></a>
+<span title='2026-09-11 00:00:00 +0000 UTC'>2026년 9월 11일</span>&nbsp;·&nbsp;<span>8 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | stream_mode 변경 시 파서 재구성 필요와 일관된 normalization layer" href="https://Han-think.github.io/learning/2026-09-11-pm-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 오늘 오후, 토큰이 단어가 아닌 subword로 나뉘는 과정을 통해 &#39;단어=토큰&#39;이라는 직관적 기대가 무너지는 경험을 했다. PAD와 EOS의 역할 차이를 명확히 이해했으며, XPU 환경에서 장치 전환과 score 해석의 오해를 바로잡았다. FastAPI와 Jinja2의 목적 구분, 그리고 Gemma 모델 로드를 위한 XPU 최적화 설정까지, 실습을 통해 하드웨어와의 직접적인 상호작용 중요성을 확인하는 알찬 시간이 되었다.
+    <h2 class="entry-hint-parent">오전 학습 | HTTP 요청 구조와 함수 인자로 동적 응답 생성하기
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 토크나이저, ‘단어’를 넘어 ‘subword’로 쪼개다 Padding과 EOS의 차이점 이해하기 XPU 환경 감성분석 실습 및 오해 정리 FastAPI와 Jinja2: 역할과 템플릿의 구분 Intel XPU로 Gemma 2 2B IT 모델 준비하기 총평 1. 토크나이저, ‘단어’를 넘어 ‘subword’로 쪼개다 무엇을 배웠나 토크나이저가 ‘단어’ 단위로 텍스트를 자르는 것이 아니라, 사전에 등록된 규칙에 따라 **subword(부분 단어)**로 쪼개서 ID로 변환한다는 점을 명확히 인식하게 되었다. 특히 한글 단어와 조사·어미가 ##으로 시작하는 subword로 분리되는 모습이나, 슬래시(/)까지 토큰의 일부가 되어버리는 사례를 보며 ‘토큰 = 단어’라는 직관적인 기대가 무너지는 과정이 가장 인상 깊었다. 또한 encode() 함수를 통해 토큰 ID 앞에 ``나 뒤에 `
+    <p>목차 HTTP 요청·응답 구조를 직접 확인한 실습 (초보자 시점) 함수 인자 활용으로 동적 응답 생성하기 가짜 LLM 함수로 실제 Chat API 흐름 준비 (초보자 워킹 노트) 총평 1. HTTP 요청·응답 구조를 직접 확인한 실습 (초보자 시점) 무엇을 배웠나 requests 라이브러리를 사용해 직접 HTTP 요청과 응답을 구현해 보니, 제공된 코드 틀 안에 변수명을 정확히 매핑하는 것이 무엇보다 중요하다는 것을 깨달았습니다. 특히 params=와 json=의 용도 차이를 구분하고, 서버로부터 돌아온 Status Code를 확인하며 실제 통신의 흐름을 실감할 수 있었습니다. 이를 통해 API 호출 시 단순히 부품을 끼우는 것을 넘어, 요청의 의도와 데이터의 위치가 어떻게 서버에 전달되는지 구조적으로 이해하는 계기가 되었습니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-02 00:00:00 +0000 UTC'>2026년 9월 2일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 오늘 오후, 토큰이 단어가 아닌 subword로 나뉘는 과정을 통해 &#39;단어=토큰&#39;이라는 직관적 기대가 무너지는 경험을 했다. PAD와 EOS의 역할 차이를 명확히 이해했으며, XPU 환경에서 장치 전환과 score 해석의 오해를 바로잡았다. FastAPI와 Jinja2의 목적 구분, 그리고 Gemma 모델 로드를 위한 XPU 최적화 설정까지, 실습을 통해 하드웨어와의 직접적인 상호작용 중요성을 확인하는 알찬 시간이 되었다." href="https://Han-think.github.io/learning/2026-09-02-pm-daily/"></a>
+<span title='2026-09-10 00:00:00 +0000 UTC'>2026년 9월 10일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | HTTP 요청 구조와 함수 인자로 동적 응답 생성하기" href="https://Han-think.github.io/learning/2026-09-10-am-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | 프론트엔드와 백엔드의 물리적 분리, 그리고 포트 번호에 따른 서버 통신의 필수성
+    <h2 class="entry-hint-parent">오후 학습 | LangChain과 LM Studio를 활용한 LLM 오케스트레이션 입문
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 프론트엔드·백엔드·데이터베이스의 실제 역할 이해하기 프론트와 백엔드의 명확한 역할 구분 localhost와 포트의 관계 총평 1. 프론트엔드·백엔드·데이터베이스의 실제 역할 이해하기 무엇을 배웠나 프론트엔드와 백엔드가 물리적으로 분리된 프로그램이라는 점을 실감했다. Next.js 폴더 안에 파일이 있어도 서버가 실행되지 않으면 화면이 뜨지 않는다는 사실을 확인했다. MongoDB, Express, Next.js가 모두 독립적으로 실행되어야만 데이터 흐름이 완성된다는 구조를 이해했다.
-헷갈렸던 점 강의에서는 ‘역할 분담’이 명확히 설명되었지만, 실제 실행 환경에서는 각 프로그램이 독립된 프로그램이라는 사실을 직관적으로 느끼기 어려웠다. 특히 Next.js 폴더에 파일이 존재함에도 화면이 바로 뜨지 않아 “파일인데 왜 안 뜨지?“라는 의문이 들었다. 또한, 같은 프로젝트 내에 있어도 백엔드와 프론트엔드가 물리적으로 분리되어 있다는 점을 실감하기가 어려웠다.
+    <p>목차 LangChain과 Ollama로 구현한 챗 스트리밍 흐름 LM Studio 환경에 맞춘 LangChain 적응기 tool 함수 로직 수정 및 agent pipeline 완성하기 에이전트 구조와 실행 흐름의 이해 총평 1. LangChain과 Ollama로 구현한 챗 스트리밍 흐름 무엇을 배웠나 LangChain은 단순한 CLI 도구가 아니라 LLM을 연결해 실제 애플리케이션을 구성하는 오케스트레이션 프레임워크이며, chain.stream()과 StreamingResponse는 LLM의 chunk 생성 과정과 HTTP 전송 계층으로 구분된다. 또한 ChatPromptTemplate을 사용해 시스템 프롬프트와 대화 이력을 관리하고, LCEL 문법인 prompt | model을 활용하면 체인을 간결하게 구성할 수 있다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-01 00:00:00 +0000 UTC'>2026년 9월 1일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | 프론트엔드와 백엔드의 물리적 분리, 그리고 포트 번호에 따른 서버 통신의 필수성" href="https://Han-think.github.io/learning/2026-09-01-am-daily/"></a>
+<span title='2026-09-10 00:00:00 +0000 UTC'>2026년 9월 10일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | LangChain과 LM Studio를 활용한 LLM 오케스트레이션 입문" href="https://Han-think.github.io/learning/2026-09-10-pm-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 오늘 오후, 모든 요소의 동시 실행이 왜 필요한지 체감한 날이었다.
+    <h2 class="entry-hint-parent">오전 학습 | URL 매핑과 파라미터, 비동기 통신의 핵심 차이 정리
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 MongoDB·Express·Next.js 동시 실행하기 WebStorm 터미널 경로 중복 입력 오류 정리 EADDRINUSE 포트 충돌 해결하기 요청 흐름 따라 디버깅하기 파일 트리와 실행 프로세스의 분리 콘솔 로그, 개발자의 ‘관찰 도구’ as-is (as is) 서버 재시작, ‘상태 맞춤’을 위한 필수 과정 프로젝트 상태와 원인을 묻는 AI 활용법 기능 구현 전, 목적에 맞는 범위 조절하기 개발 디버깅의 ‘흐름’과 ‘관찰 총평 1. MongoDB·Express·Next.js 동시 실행하기 무엇을 배웠나 웹 애플리케이션이 정상 동작하려면 MongoDB, Express 백엔드, Next.js 프론트엔드 등 모든 요소가 동시에 실행되어야 한다는 점을 명확히 이해하게 되었다. 특히 프론트엔드만 구동된 상태에서는 화면은 표시되지만 실제 기능인 로그인이나 게시글 조회가 작동하지 않는다는 사실을 깨닫고, 백엔드의 역할을 데이터 연결 고리로 인식할 수 있게 되었다. 실습을 통해 mongod 명령어로 MongoDB를 실행한 뒤 Express와 Next.js를 순차적으로 구동하는 과정을 경험하며, 세 구성 요소의 필수적인 상호작용 관계를 체감했다.
+    <p>목차 URL 경로와 실제 폴더의 연결 (mapping) FastAPI 파라미터와 계산기 실습 (초보자 워킹 노트) AJAX와 비동기 통신의 핵심 차이점 Cookie와 Session, 서버와 클라이언트 사이의 신뢰할러운 상태 유지 전략 mount와 redirect의 역할 구분 총평 1. URL 경로와 실제 폴더의 연결 (mapping) 무엇을 배웠나 FastAPI에서 URL 요청이 어떻게 처리되는지, 그리고 mount가 어떤 역할을 하는지 정립했습니다. Route는 특정 URL 경로에 접속했을 때 실행될 Python 함수를 연결하는 논리적 연결고리이고, Mount는 URL 공간과 서버 내부의 리소스를 매핑해주는 물리적/공간적 연결 고리입니다. 특히 mount는 브라우저가 폴더로 이동한다는 직관적인 표현보다, URL 공간과 실제 파일 시스템을 연결한다는 개념이 구조를 바꿀 때도 덜 헷갈리는 정확한 이해를 돕습니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-01 00:00:00 +0000 UTC'>2026년 9월 1일</span>&nbsp;·&nbsp;<span>16 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 오늘 오후, 모든 요소의 동시 실행이 왜 필요한지 체감한 날이었다." href="https://Han-think.github.io/learning/2026-09-01-pm-daily/"></a>
+<span title='2026-09-09 00:00:00 +0000 UTC'>2026년 9월 9일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | URL 매핑과 파라미터, 비동기 통신의 핵심 차이 정리" href="https://Han-think.github.io/learning/2026-09-09-am-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | Express 기반 백엔드 구조에서 요청 흐름과 식별자 구분하기
+    <h2 class="entry-hint-parent">오후 학습 | 확장자 점 처리와 APScheduler 제어, LangChain 구조 이해
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 Express 프로젝트 기준선 잡기 (05를 뼈대로 06·07 연결하기) 서버 구현 핵심 흐름 이해하기 API 식별자와 JWT 인증 흐름 정리 Express 백엔드 구조와 흐름도 총평 1. Express 프로젝트 기준선 잡기 (05를 뼈대로 06·07 연결하기) 무엇을 배웠나 오늘은 프로젝트의 기준선을 잡기 위해 식별자와 토큰의 역할을 명확히 구분하는 시간을 가졌다. 특히 Member.id, MongoDB _id, JWT가 각각 다른 목적을 가진다는 점을 정확히 이해했다. 05_mongodb를 뼈대로 하여 06·07을 연결하는 핵심 흐름을 정리하며, 기본 CRUD에 집중하는 것이 중요하다고 느꼈다.
+    <p>목차 파일명 충돌 방지, 확장자 점(.) 처리하기 APScheduler Job 제어: Scheduler와 Job의 생명주기 분리 shutdown pause resume recreate 이해하기 GitHub commit 흐름과 강의 자료 일치 확인하기 LM Studio와 LangChain: provider-independent 구조 이해하기 총평 1. 파일명 충돌 방지, 확장자 점(.) 처리하기 무엇을 배웠나 오늘 FastAPI 파일 업로드 실습을 진행하며, 확장자 처리 시 점(.) 포함 여부가 파일명 생성 로직에 직접적인 영향을 미친다는 점을 명확히 깨달았습니다. ext 변수에 점이 이미 포함되어 있어 UUID와 합칠 때 중복되지 않도록 주의해야 한다는 사실을 깨닫고 코드를 수정했습니다. 이러한 작은 문자열 조합 실수가 실제 파일 경로 처리에서 오류의 원인이 된다는 점을 인지하고, 앞으로는 확장자 처리에 더욱 신중을 기할 것입니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-08-31 00:00:00 +0000 UTC'>2026년 8월 31일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | Express 기반 백엔드 구조에서 요청 흐름과 식별자 구분하기" href="https://Han-think.github.io/learning/2026-08-31-am-daily/"></a>
+<span title='2026-09-09 00:00:00 +0000 UTC'>2026년 9월 9일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | 확장자 점 처리와 APScheduler 제어, LangChain 구조 이해" href="https://Han-think.github.io/learning/2026-09-09-pm-daily/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 오늘 오후, express-08-board 통합 분석을 통해 MongoDB와 JWT가 어우러지는 구조를 명확히 이해했습니다. 특히 mongoose-sequence를 통한 버전 관리의 중요성을 새롭게 인식했고, sort와 skip/limit을 활용한 페이지네이션 및 findOneAndUpdate로 조회수를 동시 증가시키는 실전 코드를 적용해봤습니다. 이미지 업로드 여정에서 multer를 사용해 파일을 서버에 물리적으로 보관하는 구조를 설계했으며, 쿼리 필터와 $inc 연산자를 활용해 기분과 좋아요 수 기능을 구현하는 방법을 구체화했습니다. 페이지네이션 UI 흐름에서는 skip/limit만으로는 부족하다는 사실을 깨닫고, totalPages를 기준으로 [다음]·[끝] 버튼의 활성화 여부를 결정하는 3층 구조의 로직을 이해하게 되었습니다. 또한 LearningLog는 &#39;이해 변화&#39; 기록 공간이고 Project는 실행 가능한 코드라는 점을 명확히 구분하여, 내가 배운 기술인지 학습 기록인지 실행 코드인지를 스스로 판단하며 폴더 역할을 정확히 분리할 수 있게 된 소중한 시간이었습니다.
+    <h2 class="entry-hint-parent">오전 학습 | 학습 안정성 디버깁: axis·dim 차이와 gradient 분석
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 express-08-board통합분석 이미지 업로드와 CRUD 확장: 멀티미디어 기능 보강 journey 페이지네이션 UI 흐름과 조건 로직 Backend Layer (DB 계산) API Layer (정보 전달) UI Layer (버튼 제어 로직) 💡 핵심 통찰 LearningLog와 Project의 역할 구분하기 총평 1. express-08-board통합분석 무엇을 배웠나 처음에는 각 기능이 어느 단계에서 왔는지 구분하기 어려웠지만, 08_board가 05~07의 통합 프로젝트임을 깨닫고 나니 MongoDB, JWT, Express가 어떻게 어우러지는지 명확해졌습니다. 특히 mongoose-sequence 패키지를 통해 단순히 기능을 쓰는 것을 넘어, 밑바탕이 되는 라이브러리의 버전 관리까지 신경 써야 한다는 점을 새롭게 알게 되었습니다. 게시글 목록 조회 시 sort와 skip/limit를 활용한 페이지네이션, 상세보기에서 findOneAndUpdate로 조회수(bHit)를 동시 증가시키는 코드를 통해 실전 적용력을 기를 수 있었습니다.
+    <p>목차 학습 안정성 디버깁: axis·dim 차이와 gradient 분석 메모리 최적화 옵션별 병목 해결 포인트 정리 양자화와 XPU 디버깅: 실패 원인 추적과 이해 정리 LoRA·증류·양자화: 무엇을 줄이는가 Hugging Face Hub 배포와 Gated 모델 운영 이해하기 총평 1. 학습 안정성 디버깁: axis·dim 차이와 gradient 분석 무엇을 배웠나 axis와 dim이라는 용어 차이로 인한 코드 작성 시 혼란을 해소하고, loss 값만으로는 학습 상태를 판단하기 어렵다는 점을 깨닫게 되었다. 또한 gradient norm과 learning rate를 함께 살펴야 모델의 안정성을 정확히 진단할 수 있다는 탐정적인 접근법이 중요하다는 것을 이해했다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-08-31 00:00:00 +0000 UTC'>2026년 8월 31일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 오늘 오후, express-08-board 통합 분석을 통해 MongoDB와 JWT가 어우러지는 구조를 명확히 이해했습니다. 특히 mongoose-sequence를 통한 버전 관리의 중요성을 새롭게 인식했고, sort와 skip/limit을 활용한 페이지네이션 및 findOneAndUpdate로 조회수를 동시 증가시키는 실전 코드를 적용해봤습니다. 이미지 업로드 여정에서 multer를 사용해 파일을 서버에 물리적으로 보관하는 구조를 설계했으며, 쿼리 필터와 $inc 연산자를 활용해 기분과 좋아요 수 기능을 구현하는 방법을 구체화했습니다. 페이지네이션 UI 흐름에서는 skip/limit만으로는 부족하다는 사실을 깨닫고, totalPages를 기준으로 [다음]·[끝] 버튼의 활성화 여부를 결정하는 3층 구조의 로직을 이해하게 되었습니다. 또한 LearningLog는 &#39;이해 변화&#39; 기록 공간이고 Project는 실행 가능한 코드라는 점을 명확히 구분하여, 내가 배운 기술인지 학습 기록인지 실행 코드인지를 스스로 판단하며 폴더 역할을 정확히 분리할 수 있게 된 소중한 시간이었습니다." href="https://Han-think.github.io/learning/2026-08-31-pm-daily/"></a>
+<span title='2026-09-08 00:00:00 +0000 UTC'>2026년 9월 8일</span>&nbsp;·&nbsp;<span>8 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | 학습 안정성 디버깁: axis·dim 차이와 gradient 분석" href="https://Han-think.github.io/learning/2026-09-08-am-daily/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">

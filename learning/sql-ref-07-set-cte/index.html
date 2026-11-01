@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>결과표끼리 계산한다 — 집합 연산자와 재귀 CTE | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, sql, 집합 연산자와 재귀 CTE">
+<meta name="description" content="UNION·EXCEPT의 방향, WITH(CTE), 재귀 CTE로 조직도 펼치기.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/sql-ref-07-set-cte/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/sql-ref-07-set-cte/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/sql-ref-07-set-cte/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="결과표끼리 계산한다 — 집합 연산자와 재귀 CTE">
+  <meta property="og:description" content="UNION·EXCEPT의 방향, WITH(CTE), 재귀 CTE로 조직도 펼치기.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-01T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-01T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="Sql">
+    <meta property="article:tag" content="집합 연산자와 재귀 CTE">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="결과표끼리 계산한다 — 집합 연산자와 재귀 CTE">
+  <meta name="twitter:description" content="UNION·EXCEPT의 방향, WITH(CTE), 재귀 CTE로 조직도 펼치기.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "결과표끼리 계산한다 — 집합 연산자와 재귀 CTE",
+      "item": "https://Han-think.github.io/learning/sql-ref-07-set-cte/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "결과표끼리 계산한다 — 집합 연산자와 재귀 CTE",
+  "name": "결과표끼리 계산한다 — 집합 연산자와 재귀 CTE",
+  "description": "UNION·EXCEPT의 방향, WITH(CTE), 재귀 CTE로 조직도 펼치기.",
+  "keywords": [
+    "레퍼런스북", "sql", "집합 연산자와 재귀 CTE"
+  ],
+  "articleBody": "목차 결과표끼리 계산한다 UNION ALL로 리포트 조립하기 WITH와 재귀 CTE 총평 결과표끼리 계산한다 집합 연산자는 두 SELECT의 결과표를 합치거나 빼는 연산이다. JOIN이 “관계가 맞는 표를 옆으로 잇는” 것이라면, 집합 연산자는 “모양이 같은 결과표를 위아래로 다루는” 것이다.\nJOIN → 관계(FK↔PK)가 맞아야 한다 (열을 넓힌다) UNION/INTERSECT/EXCEPT → 결과표의 컬럼 개수·순서·형이 맞아야 한다 (행을 다룬다) 연산자 결과 UNION 합집합, 중복 제거 UNION ALL 합집합, 중복 유지(더 빠르다) INTERSECT 양쪽 모두에 있는 행 EXCEPT 앞에는 있고 뒤에는 없는 행 (MySQL/MariaDB 일부 버전은 NOT IN/NOT EXISTS로 대체) -- 구매 이력이 있는 고객 / 없는 고객 SELECT CustomerId FROM customers EXCEPT SELECT CustomerId FROM invoices; 함정 EXCEPT는 방향이 전부다.\nA EXCEPT B = A에는 있고 B에는 없는 것 B EXCEPT A = B에는 있고 A에는 없는 것 SQL판 뺄셈이라 순서를 바꾸면 결과가 완전히 달라진다.\n문제를 읽을 때는 먼저 목록 A와 목록 B를 무엇으로 만들지 정한다.\n둘 중 하나라도? UNION 중복까지 전부? UNION ALL 양쪽 모두에? INTERSECT A에는 있는데 B에는 없는? EXCEPT 함정 목적은 “고객\"인데 쿼리에서는 CustomerId 숫자만 먼저 뽑는 것이 낯설었다. 그 ID 목록은 최종 보고서가 아니라 다음 단계에서 이름·이메일을 붙일 대상자 목록이다. 이름까지 필요하면 집합 연산 결과를 다시 customers와 연결한다.\nUNION ALL로 리포트 조립하기 상세 행 뒤에 합계 행을 이어 붙여 한 장의 리포트를 만든다. 컬럼 모양을 맞추려고 합계 행에 NULL을 채운다.\nSELECT g.Name AS genre, COUNT(t.TrackId) AS track_count FROM genres AS g LEFT JOIN tracks AS t ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name UNION ALL SELECT '전체' AS genre, COUNT(*) AS track_count FROM tracks; WITH와 재귀 CTE WITH 이름 AS (...)는 쿼리 안에서 쓰는 **이름 붙은 임시표(CTE)**다. 긴 서브쿼리를 위로 빼서 읽기 좋게 만든다.\nWITH customer_total AS ( SELECT CustomerId, SUM(Total) AS total_spent FROM invoices GROUP BY CustomerId ) SELECT c.LastName, ct.total_spent FROM customer_total AS ct JOIN customers AS c ON c.CustomerId = ct.CustomerId ORDER BY ct.total_spent DESC; 재귀: 조직도 펼치기 계층 구조(직원→부하)는 “시작점을 찾고, 그 아래를 반복해서 찾는” 재귀 CTE로 펼친다.\nRoot 직원 찾기 → 그 직원의 부하 → 그 부하의 부하 → … 더 없을 때까지 반복 WITH RECURSIVE hierarchy(EmployeeId, FirstName, ReportsTo, lvl) AS ( SELECT EmployeeId, FirstName, ReportsTo, 0 FROM employees WHERE ReportsTo IS NULL -- ① 시작점(Anchor) UNION ALL SELECT e.EmployeeId, e.FirstName, e.ReportsTo, h.lvl + 1 FROM employees AS e JOIN hierarchy AS h ON e.ReportsTo = h.EmployeeId -- ② 반복(Recursive) ) SELECT * FROM hierarchy ORDER BY lvl, EmployeeId; h = 이미 계층표에 들어간 윗사람, e = 이번에 새로 찾는 부하. 핵심 연결은 e.ReportsTo = h.EmployeeId. Anchor와 Recursive의 컬럼 개수와 순서가 같아야 한다. 함정 e와 h가 어디서 나온 이름인지 헷갈렸다. 둘 다 FROM/JOIN에서 정의된 별칭이다. 5.5의 “FROM/JOIN부터 읽기\"가 여기서도 통한다.\n출처: 내 글 — 집합 연산자·UNION ALL 리포트·WITH RECURSIVE(2026-06-10 오후), SQL 합집합과 차집합(2026-09-21). 보강: 일반 CTE 예제, DBMS별 EXCEPT 지원 차이(코드 실행 검증).\n총평 이 글의 한 줄: 결과표끼리 계산하고, 조직도를 펼친다\n내가 틀린 곳: EXCEPT는 방향이 전부다. / 목적은 “고객\"인데 쿼리에서는 CustomerId 숫자만 먼저 뽑는 것이 낯설었다.\n이어서: 행은 그대로 두고 계산 범위만 연다 — 윈도우 함수\n이전 글: 서브쿼리는 반환 모양으로 구분한다\n다음 글: 행은 그대로 두고 계산 범위만 연다 — 윈도우 함수\n연재 안내: SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스\n",
+  "wordCount" : "510",
+  "inLanguage": "en",
+  "datePublished": "2026-11-01T00:00:00Z",
+  "dateModified": "2026-11-01T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/sql-ref-07-set-cte/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 자료">
+                    <span>AI 자료</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      결과표끼리 계산한다 — 집합 연산자와 재귀 CTE
+    </h1>
+    <div class="post-description">
+      UNION·EXCEPT의 방향, WITH(CTE), 재귀 CTE로 조직도 펼치기.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>3 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EA%B2%B0%EA%B3%BC%ED%91%9C%EB%81%BC%EB%A6%AC-%EA%B3%84%EC%82%B0%ED%95%9C%EB%8B%A4">결과표끼리 계산한다</a></li>
+<li><a href="#union-all%EB%A1%9C-%EB%A6%AC%ED%8F%AC%ED%8A%B8-%EC%A1%B0%EB%A6%BD%ED%95%98%EA%B8%B0">UNION ALL로 리포트 조립하기</a></li>
+<li><a href="#with%EC%99%80-%EC%9E%AC%EA%B7%80-cte">WITH와 재귀 CTE</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="결과표끼리-계산한다">결과표끼리 계산한다<a hidden class="anchor" aria-hidden="true" href="#결과표끼리-계산한다">#</a></h2>
+<p>집합 연산자는 <strong>두 <code>SELECT</code>의 결과표를 합치거나 빼는</strong> 연산이다. JOIN이 &ldquo;관계가 맞는 표를 옆으로 잇는&rdquo; 것이라면, 집합 연산자는 &ldquo;모양이 같은 결과표를 위아래로 다루는&rdquo; 것이다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>JOIN                  → 관계(FK↔PK)가 맞아야 한다  (열을 넓힌다)
+</span></span><span style="display:flex;"><span>UNION/INTERSECT/EXCEPT → 결과표의 컬럼 개수·순서·형이 맞아야 한다  (행을 다룬다)
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>연산자</th>
+					<th>결과</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>UNION</code></td>
+					<td>합집합, 중복 제거</td>
+			</tr>
+			<tr>
+					<td><code>UNION ALL</code></td>
+					<td>합집합, 중복 유지(더 빠르다)</td>
+			</tr>
+			<tr>
+					<td><code>INTERSECT</code></td>
+					<td>양쪽 모두에 있는 행</td>
+			</tr>
+			<tr>
+					<td><code>EXCEPT</code></td>
+					<td>앞에는 있고 뒤에는 없는 행 (MySQL/MariaDB 일부 버전은 <code>NOT IN</code>/<code>NOT EXISTS</code>로 대체)</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 구매 이력이 있는 고객 / 없는 고객
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> CustomerId <span style="color:#66d9ef">FROM</span> customers
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">EXCEPT</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> CustomerId <span style="color:#66d9ef">FROM</span> invoices;
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>EXCEPT</code>는 <strong>방향이 전부</strong>다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>A EXCEPT B = A에는 있고 B에는 없는 것
+</span></span><span style="display:flex;"><span>B EXCEPT A = B에는 있고 A에는 없는 것
+</span></span></code></pre></div><p>SQL판 뺄셈이라 순서를 바꾸면 결과가 완전히 달라진다.</p>
+</blockquote>
+<p>문제를 읽을 때는 먼저 <strong>목록 A와 목록 B를 무엇으로 만들지</strong> 정한다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>둘 중 하나라도?            UNION
+</span></span><span style="display:flex;"><span>중복까지 전부?              UNION ALL
+</span></span><span style="display:flex;"><span>양쪽 모두에?               INTERSECT
+</span></span><span style="display:flex;"><span>A에는 있는데 B에는 없는?    EXCEPT
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 목적은 &ldquo;고객&quot;인데 쿼리에서는 <code>CustomerId</code> 숫자만 먼저 뽑는 것이 낯설었다. 그 ID 목록은 최종 보고서가 아니라 <strong>다음 단계에서 이름·이메일을 붙일 대상자 목록</strong>이다. 이름까지 필요하면 집합 연산 결과를 다시 <code>customers</code>와 연결한다.</p>
+</blockquote>
+<h2 id="union-all로-리포트-조립하기">UNION ALL로 리포트 조립하기<a hidden class="anchor" aria-hidden="true" href="#union-all로-리포트-조립하기">#</a></h2>
+<p>상세 행 뒤에 <strong>합계 행을 이어 붙여</strong> 한 장의 리포트를 만든다. 컬럼 모양을 맞추려고 합계 행에 <code>NULL</code>을 채운다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">g</span>.Name <span style="color:#66d9ef">AS</span> genre, <span style="color:#66d9ef">COUNT</span>(t.TrackId) <span style="color:#66d9ef">AS</span> track_count
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> genres <span style="color:#66d9ef">AS</span> <span style="color:#66d9ef">g</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">LEFT</span> <span style="color:#66d9ef">JOIN</span> tracks <span style="color:#66d9ef">AS</span> t <span style="color:#66d9ef">ON</span> <span style="color:#66d9ef">g</span>.GenreId <span style="color:#f92672">=</span> t.GenreId
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">g</span>.GenreId, <span style="color:#66d9ef">g</span>.Name
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">UNION</span> <span style="color:#66d9ef">ALL</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#e6db74">&#39;전체&#39;</span> <span style="color:#66d9ef">AS</span> genre, <span style="color:#66d9ef">COUNT</span>(<span style="color:#f92672">*</span>) <span style="color:#66d9ef">AS</span> track_count
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> tracks;
+</span></span></code></pre></div><h2 id="with와-재귀-cte">WITH와 재귀 CTE<a hidden class="anchor" aria-hidden="true" href="#with와-재귀-cte">#</a></h2>
+<p><code>WITH 이름 AS (...)</code>는 쿼리 안에서 쓰는 **이름 붙은 임시표(CTE)**다. 긴 서브쿼리를 위로 빼서 읽기 좋게 만든다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">WITH</span> customer_total <span style="color:#66d9ef">AS</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">SELECT</span> CustomerId, <span style="color:#66d9ef">SUM</span>(Total) <span style="color:#66d9ef">AS</span> total_spent
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">FROM</span> invoices
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> CustomerId
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">c</span>.LastName, ct.total_spent
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> customer_total <span style="color:#66d9ef">AS</span> ct
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">JOIN</span> customers <span style="color:#66d9ef">AS</span> <span style="color:#66d9ef">c</span> <span style="color:#66d9ef">ON</span> <span style="color:#66d9ef">c</span>.CustomerId <span style="color:#f92672">=</span> ct.CustomerId
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> ct.total_spent <span style="color:#66d9ef">DESC</span>;
+</span></span></code></pre></div><h3 id="재귀-조직도-펼치기">재귀: 조직도 펼치기<a hidden class="anchor" aria-hidden="true" href="#재귀-조직도-펼치기">#</a></h3>
+<p>계층 구조(직원→부하)는 <strong>&ldquo;시작점을 찾고, 그 아래를 반복해서 찾는&rdquo;</strong> 재귀 CTE로 펼친다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Root 직원 찾기 → 그 직원의 부하 → 그 부하의 부하 → … 더 없을 때까지 반복
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">WITH</span> <span style="color:#66d9ef">RECURSIVE</span> <span style="color:#66d9ef">hierarchy</span>(EmployeeId, FirstName, ReportsTo, lvl) <span style="color:#66d9ef">AS</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">SELECT</span> EmployeeId, FirstName, ReportsTo, <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">FROM</span> employees
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">WHERE</span> ReportsTo <span style="color:#66d9ef">IS</span> <span style="color:#66d9ef">NULL</span>            <span style="color:#75715e">-- ① 시작점(Anchor)
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">UNION</span> <span style="color:#66d9ef">ALL</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">SELECT</span> e.EmployeeId, e.FirstName, e.ReportsTo, h.lvl <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">FROM</span> employees <span style="color:#66d9ef">AS</span> e
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">JOIN</span> <span style="color:#66d9ef">hierarchy</span> <span style="color:#66d9ef">AS</span> h <span style="color:#66d9ef">ON</span> e.ReportsTo <span style="color:#f92672">=</span> h.EmployeeId   <span style="color:#75715e">-- ② 반복(Recursive)
+</span></span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">FROM</span> <span style="color:#66d9ef">hierarchy</span> <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> lvl, EmployeeId;
+</span></span></code></pre></div><ul>
+<li><code>h</code> = 이미 계층표에 들어간 <strong>윗사람</strong>, <code>e</code> = 이번에 새로 찾는 <strong>부하</strong>.</li>
+<li>핵심 연결은 <code>e.ReportsTo = h.EmployeeId</code>.</li>
+<li>Anchor와 Recursive의 <strong>컬럼 개수와 순서가 같아야</strong> 한다.</li>
+</ul>
+<blockquote>
+<p><strong>함정</strong> <code>e</code>와 <code>h</code>가 어디서 나온 이름인지 헷갈렸다. 둘 다 <code>FROM/JOIN</code>에서 정의된 별칭이다. 5.5의 &ldquo;FROM/JOIN부터 읽기&quot;가 여기서도 통한다.</p>
+</blockquote>
+<blockquote>
+<p>출처: 내 글 — 집합 연산자·UNION ALL 리포트·WITH RECURSIVE(2026-06-10 오후), SQL 합집합과 차집합(2026-09-21). 보강: 일반 CTE 예제, DBMS별 <code>EXCEPT</code> 지원 차이(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 결과표끼리 계산하고, 조직도를 펼친다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> EXCEPT는 방향이 전부다. / 목적은 &ldquo;고객&quot;인데 쿼리에서는 CustomerId 숫자만 먼저 뽑는 것이 낯설었다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/sql-ref-08-window/">행은 그대로 두고 계산 범위만 연다 — 윈도우 함수</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/sql-ref-06-subquery/">서브쿼리는 반환 모양으로 구분한다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/sql-ref-08-window/">행은 그대로 두고 계산 범위만 연다 — 윈도우 함수</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/sql-ref-00-hub/">SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/sql/">Sql</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%A7%91%ED%95%A9-%EC%97%B0%EC%82%B0%EC%9E%90%EC%99%80-%EC%9E%AC%EA%B7%80-cte/">집합 연산자와 재귀 CTE</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/sql-ref-03-select-crud/">
+    <span class="title">« Prev</span>
+    <span>WHERE를 빼면 표 전체가 바뀐다 — SELECT와 CRUD 기본기</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/book-intro/">
+    <span class="title">Next »</span>
+    <span>내가 틀린 곳을 모아 한 권으로 — 레퍼런스 북 연재를 시작하며</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

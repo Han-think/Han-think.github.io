@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, sql, 관계형 모델과 ERD">
+<meta name="description" content="관계형 모델에서 테이블, 기본키·외래키, 1:N·N:M 관계를 ERD로 읽는 법과 내가 헷갈린 지점.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기">
+  <meta property="og:description" content="관계형 모델에서 테이블, 기본키·외래키, 1:N·N:M 관계를 ERD로 읽는 법과 내가 헷갈린 지점.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-01T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-01T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="Sql">
+    <meta property="article:tag" content="관계형 모델과 ERD">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기">
+  <meta name="twitter:description" content="관계형 모델에서 테이블, 기본키·외래키, 1:N·N:M 관계를 ERD로 읽는 법과 내가 헷갈린 지점.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기",
+      "item": "https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기",
+  "name": "테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기",
+  "description": "관계형 모델에서 테이블, 기본키·외래키, 1:N·N:M 관계를 ERD로 읽는 법과 내가 헷갈린 지점.",
+  "keywords": [
+    "레퍼런스북", "sql", "관계형 모델과 ERD"
+  ],
+  "articleBody": "목차 핵심 개념 ERD는 트리가 아니라 회로도다 N:M은 중간 테이블이 푼다 카디널리티와 Crow’s Foot 표기 ERD에서 JOIN으로 ERD와 실제 스키마는 다를 수 있다 데이터 정의서 읽기 총평 핵심 개념 관계형 데이터베이스는 표(테이블) 여러 장이 키로 이어진 구조다. 표 하나는 한 종류의 사실만 담는다.\n개념 뜻 엔티티(Entity) 테이블 속성(Attribute) 컬럼 기본키(PK) 행 하나를 고유하게 가리키는 값 외래키(FK) 다른 테이블의 PK를 가리키는 값 관계(Relationship) 테이블 사이의 연결 카디널리티 1:1, 1:N, N:M 같은 연결 개수 내 비유: 테이블은 부품, PK와 FK는 부품을 잇는 전선이다. ERD(Entity-Relationship Diagram)는 그 전선을 그린 회로도다.\nERD는 트리가 아니라 회로도다 처음에는 ERD를 위에서 아래로 갈라지는 트리로 읽었다. 하지만 관계형 구조는 한 방향으로만 흐르지 않는다.\nartists → albums → tracks (음악 카탈로그) customers → invoices → invoice_items → tracks (판매 흐름) playlists ↔ playlist_track ↔ tracks (다대다) N:M은 중간 테이블이 푼다 재생목록 하나에는 곡이 여러 개 들어가고, 곡 하나는 여러 재생목록에 들어간다. 두 테이블을 직접 잇지 못하므로 두 PK를 모두 FK로 가진 중간 테이블을 둔다.\nplaylists (PlaylistId PK, Name) playlist_track (PlaylistId FK, TrackId FK) ← 두 컬럼 조합이 PK tracks (TrackId PK, Name, ...) 중간 테이블은 “관계 자체를 기록하는 표\"다. 5.9의 좋아요·친구 관계도 같은 원리다.\n카디널리티와 Crow’s Foot 표기 카디널리티는 행 개수가 아니라 한 쪽 행 하나가 반대쪽 행 몇 개와 연결되는가다. Crow’s Foot(까마귀 발) 표기에서는 선 끝 모양이 최소·최대 개수를 나타낸다.\n끝 모양 읽는 법 세로선 두 개(‖) 반드시 하나 동그라미 + 세로선 없거나 하나 까마귀 발(\u003c) 하나 이상 동그라미 + 까마귀 발 없거나 여러 개 함정 카디널리티를 “테이블의 행 수\"로 착각했다. 개수가 아니라 관계의 규칙이다. 함정 선 자체가 FK라고 생각했다. 선의 양 끝 컬럼 중 하나가 FK다. 같은 테이블을 두 번 가리키는 구조(친구 관계)에서는 컬럼 단위로 읽어야 한다.\nERD에서 JOIN으로 ERD에서 두 테이블이 선으로 이어져 있으면, 그 연결 조건이 곧 JOIN의 ON이다.\nSELECT artists.Name AS artist_name, albums.Title AS album_title FROM artists JOIN albums ON artists.ArtistId = albums.ArtistId; ERD와 실제 스키마는 다를 수 있다 ERD 도구 화면과 실제 DB가 어긋나는 일이 있었다(테이블 생성·삭제 순서, 도구 캐시). 실제 관계는 DB에 직접 물어서 확인한다.\nPRAGMA foreign_key_list(albums); 데이터 정의서 읽기 ERD가 “누가 누구와 이어지는가\"라면, 데이터 정의서는 “각 컬럼이 무엇을 뜻하는가\"다. 처음 보는 DB는 ① 테이블을 SELECT *로 훑고 → ② ERD로 연결을 보고 → ③ 컬럼 의미를 확인하는 순서가 안전했다.\n출처: 내 글 — SQLite 입문 오전(ERD·Chinook), Crow’s Foot과 Chinook ERD, ERD 읽기 훈련, 데이터 정의서와 ERD 지도, 학교·서점 ERD 실습. 보강: PRAGMA foreign_key_list 확인법(코드 실행 검증).\n총평 이 글의 한 줄: 테이블은 부품, 키는 연결선이다\n내가 틀린 곳: 카디널리티를 “테이블의 행 수\"로 착각했다. / 선 자체가 FK라고 생각했다.\n이어서: SQL은 한 문장씩 실행한다 — 실습 환경 세우기\n다음 글: SQL은 한 문장씩 실행한다 — 실습 환경 세우기\n연재 안내: SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스\n",
+  "wordCount" : "438",
+  "inLanguage": "en",
+  "datePublished": "2026-11-01T00:00:00Z",
+  "dateModified": "2026-11-01T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 자료">
+                    <span>AI 자료</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기
+    </h1>
+    <div class="post-description">
+      관계형 모델에서 테이블, 기본키·외래키, 1:N·N:M 관계를 ERD로 읽는 법과 내가 헷갈린 지점.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>3 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%ED%95%B5%EC%8B%AC-%EA%B0%9C%EB%85%90">핵심 개념</a></li>
+<li><a href="#erd%EB%8A%94-%ED%8A%B8%EB%A6%AC%EA%B0%80-%EC%95%84%EB%8B%88%EB%9D%BC-%ED%9A%8C%EB%A1%9C%EB%8F%84%EB%8B%A4">ERD는 트리가 아니라 회로도다</a></li>
+<li><a href="#nm%EC%9D%80-%EC%A4%91%EA%B0%84-%ED%85%8C%EC%9D%B4%EB%B8%94%EC%9D%B4-%ED%91%BC%EB%8B%A4">N:M은 중간 테이블이 푼다</a></li>
+<li><a href="#%EC%B9%B4%EB%94%94%EB%84%90%EB%A6%AC%ED%8B%B0%EC%99%80-crows-foot-%ED%91%9C%EA%B8%B0">카디널리티와 Crow&rsquo;s Foot 표기</a></li>
+<li><a href="#erd%EC%97%90%EC%84%9C-join%EC%9C%BC%EB%A1%9C">ERD에서 JOIN으로</a></li>
+<li><a href="#erd%EC%99%80-%EC%8B%A4%EC%A0%9C-%EC%8A%A4%ED%82%A4%EB%A7%88%EB%8A%94-%EB%8B%A4%EB%A5%BC-%EC%88%98-%EC%9E%88%EB%8B%A4">ERD와 실제 스키마는 다를 수 있다</a></li>
+<li><a href="#%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A0%95%EC%9D%98%EC%84%9C-%EC%9D%BD%EA%B8%B0">데이터 정의서 읽기</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="핵심-개념">핵심 개념<a hidden class="anchor" aria-hidden="true" href="#핵심-개념">#</a></h2>
+<p>관계형 데이터베이스는 <strong>표(테이블)</strong> 여러 장이 <strong>키</strong>로 이어진 구조다. 표 하나는 한 종류의 사실만 담는다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>개념</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>엔티티(Entity)</td>
+					<td>테이블</td>
+			</tr>
+			<tr>
+					<td>속성(Attribute)</td>
+					<td>컬럼</td>
+			</tr>
+			<tr>
+					<td>기본키(PK)</td>
+					<td>행 하나를 고유하게 가리키는 값</td>
+			</tr>
+			<tr>
+					<td>외래키(FK)</td>
+					<td>다른 테이블의 PK를 가리키는 값</td>
+			</tr>
+			<tr>
+					<td>관계(Relationship)</td>
+					<td>테이블 사이의 연결</td>
+			</tr>
+			<tr>
+					<td>카디널리티</td>
+					<td>1:1, 1:N, N:M 같은 연결 개수</td>
+			</tr>
+	</tbody>
+</table>
+<p>내 비유: <strong>테이블은 부품, PK와 FK는 부품을 잇는 전선</strong>이다. ERD(Entity-Relationship Diagram)는 그 전선을 그린 회로도다.</p>
+<h2 id="erd는-트리가-아니라-회로도다">ERD는 트리가 아니라 회로도다<a hidden class="anchor" aria-hidden="true" href="#erd는-트리가-아니라-회로도다">#</a></h2>
+<p>처음에는 ERD를 위에서 아래로 갈라지는 트리로 읽었다. 하지만 관계형 구조는 한 방향으로만 흐르지 않는다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>artists → albums → tracks                       (음악 카탈로그)
+</span></span><span style="display:flex;"><span>customers → invoices → invoice_items → tracks   (판매 흐름)
+</span></span><span style="display:flex;"><span>playlists ↔ playlist_track ↔ tracks             (다대다)
+</span></span></code></pre></div><h2 id="nm은-중간-테이블이-푼다">N:M은 중간 테이블이 푼다<a hidden class="anchor" aria-hidden="true" href="#nm은-중간-테이블이-푼다">#</a></h2>
+<p>재생목록 하나에는 곡이 여러 개 들어가고, 곡 하나는 여러 재생목록에 들어간다. 두 테이블을 직접 잇지 못하므로 <strong>두 PK를 모두 FK로 가진 중간 테이블</strong>을 둔다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>playlists (PlaylistId PK, Name)
+</span></span><span style="display:flex;"><span>playlist_track (PlaylistId FK, TrackId FK)  ← 두 컬럼 조합이 PK
+</span></span><span style="display:flex;"><span>tracks (TrackId PK, Name, ...)
+</span></span></code></pre></div><p>중간 테이블은 &ldquo;관계 자체를 기록하는 표&quot;다. 5.9의 좋아요·친구 관계도 같은 원리다.</p>
+<h2 id="카디널리티와-crows-foot-표기">카디널리티와 Crow&rsquo;s Foot 표기<a hidden class="anchor" aria-hidden="true" href="#카디널리티와-crows-foot-표기">#</a></h2>
+<p>카디널리티는 행 개수가 아니라 <strong>한 쪽 행 하나가 반대쪽 행 몇 개와 연결되는가</strong>다. Crow&rsquo;s Foot(까마귀 발) 표기에서는 선 끝 모양이 최소·최대 개수를 나타낸다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>끝 모양</th>
+					<th>읽는 법</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>세로선 두 개(‖)</td>
+					<td>반드시 하나</td>
+			</tr>
+			<tr>
+					<td>동그라미 + 세로선</td>
+					<td>없거나 하나</td>
+			</tr>
+			<tr>
+					<td>까마귀 발(&lt;)</td>
+					<td>하나 이상</td>
+			</tr>
+			<tr>
+					<td>동그라미 + 까마귀 발</td>
+					<td>없거나 여러 개</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> 카디널리티를 &ldquo;테이블의 행 수&quot;로 착각했다. 개수가 아니라 <strong>관계의 규칙</strong>이다.
+<strong>함정</strong> 선 자체가 FK라고 생각했다. 선의 <strong>양 끝 컬럼 중 하나</strong>가 FK다. 같은 테이블을 두 번 가리키는 구조(친구 관계)에서는 컬럼 단위로 읽어야 한다.</p>
+</blockquote>
+<h2 id="erd에서-join으로">ERD에서 JOIN으로<a hidden class="anchor" aria-hidden="true" href="#erd에서-join으로">#</a></h2>
+<p>ERD에서 두 테이블이 선으로 이어져 있으면, 그 연결 조건이 곧 JOIN의 <code>ON</code>이다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> artists.Name <span style="color:#66d9ef">AS</span> artist_name,
+</span></span><span style="display:flex;"><span>       albums.Title <span style="color:#66d9ef">AS</span> album_title
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> artists
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">JOIN</span> albums <span style="color:#66d9ef">ON</span> artists.ArtistId <span style="color:#f92672">=</span> albums.ArtistId;
+</span></span></code></pre></div><h2 id="erd와-실제-스키마는-다를-수-있다">ERD와 실제 스키마는 다를 수 있다<a hidden class="anchor" aria-hidden="true" href="#erd와-실제-스키마는-다를-수-있다">#</a></h2>
+<p>ERD 도구 화면과 실제 DB가 어긋나는 일이 있었다(테이블 생성·삭제 순서, 도구 캐시). <strong>실제 관계는 DB에 직접 물어서 확인</strong>한다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span>PRAGMA foreign_key_list(albums);
+</span></span></code></pre></div><h2 id="데이터-정의서-읽기">데이터 정의서 읽기<a hidden class="anchor" aria-hidden="true" href="#데이터-정의서-읽기">#</a></h2>
+<p>ERD가 &ldquo;누가 누구와 이어지는가&quot;라면, 데이터 정의서는 &ldquo;각 컬럼이 무엇을 뜻하는가&quot;다. 처음 보는 DB는 <strong>① 테이블을 <code>SELECT *</code>로 훑고 → ② ERD로 연결을 보고 → ③ 컬럼 의미를 확인</strong>하는 순서가 안전했다.</p>
+<blockquote>
+<p>출처: 내 글 — SQLite 입문 오전(ERD·Chinook), Crow&rsquo;s Foot과 Chinook ERD, ERD 읽기 훈련, 데이터 정의서와 ERD 지도, 학교·서점 ERD 실습. 보강: <code>PRAGMA foreign_key_list</code> 확인법(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 테이블은 부품, 키는 연결선이다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 카디널리티를 &ldquo;테이블의 행 수&quot;로 착각했다. / 선 자체가 FK라고 생각했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/sql-ref-02-environment/">SQL은 한 문장씩 실행한다 — 실습 환경 세우기</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/sql-ref-02-environment/">SQL은 한 문장씩 실행한다 — 실습 환경 세우기</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/sql-ref-00-hub/">SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/sql/">Sql</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EA%B4%80%EA%B3%84%ED%98%95-%EB%AA%A8%EB%8D%B8%EA%B3%BC-erd/">관계형 모델과 ERD</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/sql-ref-06-subquery/">
+    <span class="title">« Prev</span>
+    <span>서브쿼리는 반환 모양으로 구분한다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/sql-ref-09-design-constraints/">
+    <span class="title">Next »</span>
+    <span>한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

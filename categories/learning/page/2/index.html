@@ -203,153 +203,158 @@
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | DSPy와 YOLO, 입력 계약과 좌표 해석의 통합
+    <h2 class="entry-hint-parent">테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 DSPy 입출력 계약과 모듈의 관계 YOLO 환경 차이와 핵심 파라미터 정리 YOLO 상자좌표와 Confidence 해석하기 총평 1. DSPy 입출력 계약과 모듈의 관계 무엇을 배웠나 DSPy는 LLM 프로그램을 설계할 때 입력과 출력을 정의하는 ‘서명’과 실제 논리를 처리하는 ‘모듈’을 분리하여 구성하는 프레임워크입니다. 처음에는 이미지 모델인 줄 알았지만, 기존 프롬프트 엔지니어링과의 연결 고리를 파악하며 그 구조를 이해할 수 있었습니다. 특히 ChainOfThought가 모델의 성능을 높여주는 것이 아니라 문제 해결 방식을 선택하는 모듈이라는 점이 명확해졌습니다. 마지막으로 입력과 출력 계약 사이의 순서를 정하는 것이 DSPy 사용에서 중요한 포인트임을 배웠습니다.
+    <p>목차 핵심 개념 ERD는 트리가 아니라 회로도다 N:M은 중간 테이블이 푼다 카디널리티와 Crow’s Foot 표기 ERD에서 JOIN으로 ERD와 실제 스키마는 다를 수 있다 데이터 정의서 읽기 총평 핵심 개념 관계형 데이터베이스는 표(테이블) 여러 장이 키로 이어진 구조다. 표 하나는 한 종류의 사실만 담는다.
+개념 뜻 엔티티(Entity) 테이블 속성(Attribute) 컬럼 기본키(PK) 행 하나를 고유하게 가리키는 값 외래키(FK) 다른 테이블의 PK를 가리키는 값 관계(Relationship) 테이블 사이의 연결 카디널리티 1:1, 1:N, N:M 같은 연결 개수 내 비유: 테이블은 부품, PK와 FK는 부품을 잇는 전선이다. ERD(Entity-Relationship Diagram)는 그 전선을 그린 회로도다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-08 00:00:00 +0000 UTC'>2026년 10월 8일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | DSPy와 YOLO, 입력 계약과 좌표 해석의 통합" href="https://Han-think.github.io/learning/2026-10-08-am-daily/"></a>
+<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to 테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기" href="https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | YOLO 탐지와 분류, 그리고 영상 추적 및 OCR 실험 기록
+    <h2 class="entry-hint-parent">한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 YOLO 분류와 탐지의 차이점 정리 영상 추론·클래스 필터링·OpenCV 추적 (초보자 워킹 노트) Intel Arc XPU 기반 사람 탐지 구현기: 입력·추론·표시 분리 화면 투명 오버레이 실험: 영역 감지 실패와 저부하 설계 강의 화면 OCR 실험: 캡처부터 인식까지 검증 단계와 다음 복습 순서 총평 1. YOLO 분류와 탐지의 차이점 정리 무엇을 배웠나 처음에는 YOLO가 주로 물체 탐지 도구라고 생각했지만, yolo26n-cls.pt와 같은 파일명과 result.probs 구조를 통해 이미지 전체 분류(Classification) 작업도 수행할 수 있음을 알게 되었다. 특히 result.probs와 result.boxes의 형태가 다르다는 점과 top1, top5 키워드를 사용한 평가 지표가 classification task임을 확인하는 데 큰 도움이 되었다. 또한, epochs나 imgsz 같은 하이퍼파라미터가 훈련에 미치는 영향과 사전 학습 모델을 활용한 파인튜닝(Fine-tuning) 가능성을 통해 YOLO가 다양한 태스크를 수행할 수 있는 유연한 프레임워크임을 이해했다.
+    <p>목차 스키마와 ERD 테이블 만들기와 타입 제약조건: 데이터를 지키는 규칙 표 구조 바꾸기 (DDL) 정규화: 표를 쪼개는 기술이 아니라 중복을 막는 방식 설계 사례: SNS의 좋아요와 친구 총평 스키마와 ERD ERD는 설계 그림, 스키마는 그 그림을 SQL로 옮긴 실제 구조다. ERD 에디터가 만든 SQL이 그대로 돌아가지 않을 수 있으니, 만든 뒤에는 실제 DB에서 구조를 다시 확인한다(5.1).
+테이블 만들기와 타입 CREATE TABLE customer ( customer_id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT, -- 전화번호는 숫자가 아니라 문자열 joined_at TEXT DEFAULT CURRENT_TIMESTAMP ); 함정 mobile은 숫자처럼 보여서 INT로 두려 했다. 계산이 아니라 식별·보존이 목적인 값(전화번호, 우편번호, 학번)은 문자열로 저장한다. 앞자리 0이 사라진다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-08 00:00:00 +0000 UTC'>2026년 10월 8일</span>&nbsp;·&nbsp;<span>10 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | YOLO 탐지와 분류, 그리고 영상 추적 및 OCR 실험 기록" href="https://Han-think.github.io/learning/2026-10-08-pm-daily/"></a>
+<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화" href="https://Han-think.github.io/learning/sql-ref-09-design-constraints/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | 청킹은 검색 단위를 설계하는 일
+    <h2 class="entry-hint-parent">행은 그대로 두고 계산 범위만 연다 — 윈도우 함수
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 청킹은 검색 단위를 설계하는 일 임베딩과 top-k, 검색 품질을 좌우하는 두 가지 레버 BM25와 벡터 검색의 융합, RRF 알고리즘 이해하기 총평 1. 청킹은 검색 단위를 설계하는 일 무엇을 배웠나 청킹은 문서를 단순히 잘게 쪼개는 절단 작업이 아니라, 검색 단위를 설계하는 설계 과정입니다. 청크 크기가 너무 크면 여러 문맥이 뒤섞여 노이즈가 되고, 너무 작으면 필요한 정보가 하나의 청크에 들어가지 못해 검색 실패로 이어질 수 있습니다. 따라서 적절한 청크 크기와 오버랩은 데이터와 질문 유형에 따라 실험을 통해 검증해야 하는 critical한 단계입니다.
+    <p>목차 핵심: 행을 합치지 않고 계산 범위만 연다 순위: RANK / DENSE_RANK / ROW_NUMBER 누적 합계와 프레임 FIRST_VALUE / LAST_VALUE LAG / LEAD: 이전·다음 행 보기 분포: PERCENT_RANK / CUME_DIST / NTILE ROLLUP · CUBE · GROUPING SETS 총평 핵심: 행을 합치지 않고 계산 범위만 연다 GROUP BY는 행을 그룹당 하나로 줄인다. 윈도우 함수는 행을 그대로 두고 각 행 옆에 “그 행이 속한 범위에서 계산한 값&#34;을 붙인다.
+GROUP BY → 그룹당 1행으로 압축 윈도우 함수 → 모든 행 유지 &#43; 계산 결과를 옆에 한 칸 추가 문법은 함수() OVER (범위 정의)다. OVER가 “이 계산을 어느 행들 위에서 할지&#34;를 정한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-07 00:00:00 +0000 UTC'>2026년 10월 7일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | 청킹은 검색 단위를 설계하는 일" href="https://Han-think.github.io/learning/2026-10-07-am-daily/"></a>
+<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 행은 그대로 두고 계산 범위만 연다 — 윈도우 함수" href="https://Han-think.github.io/learning/sql-ref-08-window/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 검색 파이프라인 통합과 reranker의 역할, Multi-Query와 HyDE 비교
+    <h2 class="entry-hint-parent">오전 학습 | 오프라인 평가와 데이터셋 구분: RAG 실험 버전 관리
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 질문 변환과 검색의 차이, Multi-Query와 HyDE 1. 질문 변환과 검색의 차이, Multi-Query와 HyDE 무엇을 배웠나 질문 자체가 검색을 방해할 수 있다는 점을 깨닫고, Multi-Query와 HyDE가 단순히 다른 표현이 아니라 recall과 semantic similarity를 높이는 서로 다른 접근법임을 명확히 이해했습니다. 특히 query transformation이 retrieval pipeline에서 핵심적인 역할을 한다는 점이 가장 인상적이었습니다.
-헷갈렸던 점 처음에는 LLM이 답변을 만드는 과정과 검색을 위한 질의 변환 과정이 어떻게 다른지 분간하기 어려웠습니다. 특히 HyDE가 ‘LLM이 가짜 답변을 만들어내는 것 아닐까’라는 걱정을 했습니다.
+    <p>목차 오프라인 평가와 데이터셋의 구분: RAG 실험 버전 관리 1. 오프라인 평가와 데이터셋의 구분: RAG 실험 버전 관리 무엇을 배웠나 오프라인 평가는 실제 서비스 출시 전, 고정된 데이터셋을 기준으로 RAG 시스템의 답변 품질을 Judge LLM이 평가하는 과정입니다. 단순히 기대출력과 비교하는 것이 아니라, Hallucination과 AnswerRelevance 같은 기준을 통해 모델의 응답 내용과 문맥 적절성을 점검합니다. 이를 통해 프롬프트나 검색 설정을 변경했을 때 시스템 성능 변화를 실험적으로 비교할 수 있습니다.
+헷갈렸던 점 오프라인 평가에서 데이터셋에 정답이 등록되어 있어도, 시스템은 단순히 기대출력과 제출 답안을 비교하지 않습니다. 대신 Hallucination과 AnswerRelevance 같은 Judge LLM이 모델의 답변 내용과 문맥을 자체적으로 평가하여 점수를 매깁니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-07 00:00:00 +0000 UTC'>2026년 10월 7일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 검색 파이프라인 통합과 reranker의 역할, Multi-Query와 HyDE 비교" href="https://Han-think.github.io/learning/2026-10-07-pm-daily/"></a>
+<span title='2026-10-16 00:00:00 +0000 UTC'>2026년 10월 16일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | 오프라인 평가와 데이터셋 구분: RAG 실험 버전 관리" href="https://Han-think.github.io/learning/2026-10-16-am-daily/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | RAG 파이프라인 구조와 ChromaDB 영속성 관리
+    <h2 class="entry-hint-parent">오후 학습 | LLM 서비스와 평가 도구의 연결 고리, FastAPI 적용 경계
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 RAG 파이프라인: 검색과 생성의 분리 Chroma 영속 저장과 Chat Engine 연결 흐름 — LlamaIndex 서비스화 여정 총평 1. RAG 파이프라인: 검색과 생성의 분리 무엇을 배웠나 오늘 RAG 파이프라인의 핵심 구조를 명확히 이해할 수 있었다. 검색기와 질문 엔진으로 나뉘는 두 단계가 단순히 문서를 찾는 것을 넘어, 점수 기반의 근거 확인과 답변 생성의 역할을 한다는 점이 인상 깊었다. 특히 검색된 결과의 점수를 통해 LLM이 어떤 부분을 참고했는지 추적하는 과정이 중요하다는 점을 깨닫고 실무에 적용해보고자 한다.
+    <p>목차 질문과 답변의 유해성 점수화 Compliance Risk Judge: 위험한 확언 탐지하기 LLM 평가와 서비스화 사이의 간극: FastAPI 적용 경계 1. 질문과 답변의 유해성 점수화 무엇을 배웠나 Moderation 점수화는 질문과 답변을 각각 독립적으로 평가한다는 점이 핵심이다. 사용자의 입력 위험도와 모델의 출력 위험도를 separately 측정함으로써, 부적절한 요청에 대해 적절히 거절하는 경우를 안전하게 구분할 수 있다. 실제 서비스에서는 이 두 점수를 바탕으로 차단 또는 수정 로직을 동반해야 한다. 이러한 접근 방식은 ‘나쁜 말만 걸러내는 것’을 넘어 입력 의도와 출력 대응의 적절성을 동시에 파악하는 것이다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-06 00:00:00 +0000 UTC'>2026년 10월 6일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | RAG 파이프라인 구조와 ChromaDB 영속성 관리" href="https://Han-think.github.io/learning/2026-10-06-am-daily/"></a>
+<span title='2026-10-16 00:00:00 +0000 UTC'>2026년 10월 16일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | LLM 서비스와 평가 도구의 연결 고리, FastAPI 적용 경계" href="https://Han-think.github.io/learning/2026-10-16-pm-daily/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 적응형 RAG 경로 결정과 출처 추적의 중요성
+    <h2 class="entry-hint-parent">오전 학습 | 쇼핑몰 엔터티 구조와 민감정보 관리, 관계선 검증까지 오전 학습 요약
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 적응형 RAG 경로 결정 과정 Adaptive RAG 구현 흐름과 출처 추적 이해하기 핵심 혼란 해결 (Resolving Confusion) 정리의 이해 (Organized Understanding) 실습 예시 (Practice Example) RAG 청킹과 데이터 운영의 현실 RAG 검색 기법 미리보기: BM25, 하이브리드, 쿼리 변환 총평 1. 적응형 RAG 경로 결정 과정 무엇을 배웠나 Adaptive RAG는 검색 기술을 단순히 많이 붙이는 것이 아니라, 질문과 근거 상태에 따라 어떤 정보원을 선택할지 결정하는 제어 흐름을 만든다는 점을 배웠습니다. 특히 router가 JSON 형식으로 경로를 판단하고, plain, rag, web 중 하나를 선택해 실행한다는 구조를 이해했습니다. 또한 last_answer와 같은 공통 노드를 두면 source 선택과 답변 생성을 분리할 수 있는 유연성이 있다는 점도 인상 깊었습니다.
+    <p>목차 쇼핑몰 요구사항 엔터티 구조 이해하기 회원·일반회원·판매자회원 분리와 민감정보 대분류·중분류·소분류와 키의 구분 1. 쇼핑몰 요구사항 엔터티 구조 이해하기 무엇을 배웠나 처음에는 엔터티와 관계 구분을 혼동했지만, ‘한 행의 의미’를 명확히 적는 과정을 통해 어떤 데이터가 테이블이 되어야 하는지 구분할 수 있게 되었습니다. 특히 ‘기능의 개수와 테이블의 개수는 다르다’는 원칙을 이해하면서, 주문 내역이나 후기와 같이 시간에 따라 변하거나 연결되는 데이터를 어떻게 구조화해야 할지 실무적인 안목을 갖게 되었습니다.
+헷갈렸던 점 처음에는 화면에 여러 개의 테이블이 동시에 보였을 때, ‘왜 이렇게 많은 테이블로 쪼개져 있지?‘라는 의문이 가장 컸습니다. 특히 ‘구매’ 기능이 왜 구매 테이블 하나로 끝나지 않고 구매상품 같은 별도 테이블이 필요한지 이해하는 데 시간이 걸렸습니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-06 00:00:00 +0000 UTC'>2026년 10월 6일</span>&nbsp;·&nbsp;<span>9 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 적응형 RAG 경로 결정과 출처 추적의 중요성" href="https://Han-think.github.io/learning/2026-10-06-pm-daily/"></a>
+<span title='2026-10-15 00:00:00 +0000 UTC'>2026년 10월 15일</span>&nbsp;·&nbsp;<span>8 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | 쇼핑몰 엔터티 구조와 민감정보 관리, 관계선 검증까지 오전 학습 요약" href="https://Han-think.github.io/learning/2026-10-15-am-daily/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | LLM 정보 경로 분리: Ollama, ChromaDB, Tavily
+    <h2 class="entry-hint-parent">오후 학습 | 오늘 오후 LangChain·Opik 기본 호출과 추적 흐름 정리 (초보자 워킹 노트)
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 LLM 정보 경로 분리하기: Ollama, ChromaDB, Tavily Tavily 검색의 핵심 차이점: 로컬 vs 웹 검색 .env와 .gitignore로 API Key 분리하기 총평 1. LLM 정보 경로 분리하기: Ollama, ChromaDB, Tavily 무엇을 배웠나 오늘은 LLM이 답을 생성하는 과정과 정보를 가져오는 과정을 분리하여 생각해야 한다는 점을 명확히 이해했습니다. 특히 Ollama가 ‘두뇌’ 역할을 하고, ChromaDB와 Tavily는 각각 개인 지식과 외부 최신 정보를 담당한다는 구분이 중요하다고 느꼈습니다. LangGraph 같은 도구를 통해 이 세 가지를 순서대로 연결하는 구조를 파악하게 되어 실무 적용 시 어떤 도구를 활용해야 할지 기준이 생겼습니다.
+    <p>목차 LangChain·Opik 기본 호출과 추적 흐름 (초보자 워킹 노트) CallbackManager 인스턴스 생성과 속성 대입 Docker Ollama 포트와 호스트 주소 구분하기 RAG 파이프라인 단계별 이해 정리 총평 1. LangChain·Opik 기본 호출과 추적 흐름 (초보자 워킹 노트) 무엇을 배웠나 처음에는 HAKSA.txt가 포함된 코드를 보고 RAG 프로그램인 줄 알았지만, 실제로는 LLM 기본 호출에 트레이서를 붙이는 예제였습니다. 01_start.py는 문서를 검색하는 기능이 아니라 단순히 질문을 던지고 결과를 Opik으로 추적하는 것이 핵심입니다. 따라서 실제 문서 기반 답변은 02_rag.py에서 다루며, 두 단계는 확실히 구분해야 합니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-02 00:00:00 +0000 UTC'>2026년 10월 2일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | LLM 정보 경로 분리: Ollama, ChromaDB, Tavily" href="https://Han-think.github.io/learning/2026-10-02-am-daily/"></a>
+<span title='2026-10-15 00:00:00 +0000 UTC'>2026년 10월 15일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | 오늘 오후 LangChain·Opik 기본 호출과 추적 흐름 정리 (초보자 워킹 노트)" href="https://Han-think.github.io/learning/2026-10-15-pm-daily/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 검색-먼저 접근과 라우팅 트레이드오프
+    <h2 class="entry-hint-parent">오전 학습 | Dockerfile 기반 FastAPI 컨테이너 구축 핵심 정리
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 검색-먼저 접근, 라우팅과 트레이드오프 State 구조와 Source Selection 통합 적응형 검색 설계 검토: 코드와 서비스의 간극 총평 1. 검색-먼저 접근, 라우팅과 트레이드오프 무엇을 배웠나 PDF와 무관한 질문에도 검색을 먼저 수행하는 이유는, 라우터가 실제 문서 내용을 보고 판단해야 정확한 경로(RAG/Plain/Web)를 선택할 수 있기 때문이다. 이 ‘검색-먼저’ 접근 방식은 PDF 관련 질문에 강하지만, 비용이 발생한다는 trade-off가 있다. ultimately, 핵심은 검색을 먼저 수행함으로써 분류 오류를 방지하고 품질을 보장하는 대신, 비용 효율성을 희생한다는 점이다.
+    <p>목차 Docker Desktop 이미지·컨테이너 개념 정리 (Windows PowerShell 활용) 1. Docker Desktop 이미지·컨테이너 개념 정리 (Windows PowerShell 활용) 무엇을 배웠나 처음 Docker를 접할 때 이미지 유무가 엔진 작동과 연관된다고 잘못 생각했지만, 실제로는 PowerShell에서도 명령어를 직접 실행할 수 있었습니다. 가장 중요한 점은 docker search, pull, run이 각각 다른 대상을 대상으로 하며, 로컬에 이미지가 있어도 컨테이너 실행과 서비스 연결은 별도의 과정이라는 것입니다.
+헷갈렸던 점 처음에는 이미지가 없으면 Docker 엔진에 문제가 있는 줄 알았고, Windows 환경에서 Linux 터미널을 따로 열어야 하는지 혼란스러웠습니다. 또한 이미지가 로컬에 있어도 컨테이너 실행과 서비스 연결은 별도의 과정이라는 점을 나중에야 명확히 이해했습니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-02 00:00:00 +0000 UTC'>2026년 10월 2일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 검색-먼저 접근과 라우팅 트레이드오프" href="https://Han-think.github.io/learning/2026-10-02-pm-daily/"></a>
+<span title='2026-10-14 00:00:00 +0000 UTC'>2026년 10월 14일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | Dockerfile 기반 FastAPI 컨테이너 구축 핵심 정리" href="https://Han-think.github.io/learning/2026-10-14-am-daily/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | LangGraph 기반 RAG 워크플로우와 엑셀 파이프라인 구축 경험
+    <h2 class="entry-hint-parent">오후 학습 | UI 설계서를 공통 언어로 이해하고 SNS ERD 관계와 정규화 기법 정리
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 LangGraph로 연결한 질문 분기 그래프 라우팅 그래프와 워커 계약: plain과 RAG 구분하기 엑셀 파이프라인: 코드 생성에서 답변 도출까지 총평 1. LangGraph로 연결한 질문 분기 그래프 무엇을 배웠나 오늘은 기존에 따로 공부해왔던 RAG, DataFrame, Python Worker 기능들이 LangGraph 워크플로우 안에서 하나의 흐름으로 연결된 것을 확인했습니다. 특히 router가 답변을 생성하는 것이 아니라, 어떤 worker를 호출할지 결정하는 가이드 역할이라는 점이 핵심 이해점으로 다가왔습니다. State와 Edge를 통해 데이터가 노드 사이에서 자연스럽게 전달되는 과정을 보니 LangGraph의 구조가 명확해졌습니다.
+    <p>목차 SA 관점 UI 설계서 이해하기 SNS 요구사항을 화면·동작·데이터로 변환하기: 핵심 개념 재정리 PK·FK 관계와 6개 테이블 SNS 논리 ERD 정규화·복합 UQ·데이터 정합성 이해하기 총평 1. SA 관점 UI 설계서 이해하기 무엇을 배웠나 UI 설계서를 단순한 화면 배치도가 아닌 기획·구현·테스트 사이의 공통 언어로 이해하게 되었다. 특히 ‘검증 방법’과 ‘상태별 테스트 케이스’를 명시하는 것이 실제 개발 현장에서의 추적성을 높이는 핵심임을 깨달았다. AGV 현황 화면을 분석하며, 캡처 구성요소와 실제 업무 정책이 다른 층위의 데이터라는 점을 구분하는 법을 배웠다. 마지막으로 화면 요소 하나하나에 ‘ID/표시데이터/사용자동작/이동대상/성공·빈결과/오류상태/검증방법’이 연결될 때 비로소 완성되는 설계임을 확인했다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-01 00:00:00 +0000 UTC'>2026년 10월 1일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | LangGraph 기반 RAG 워크플로우와 엑셀 파이프라인 구축 경험" href="https://Han-think.github.io/learning/2026-10-01-am-daily/"></a>
+<span title='2026-10-14 00:00:00 +0000 UTC'>2026년 10월 14일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오후 학습 | UI 설계서를 공통 언어로 이해하고 SNS ERD 관계와 정규화 기법 정리" href="https://Han-think.github.io/learning/2026-10-14-pm-daily/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 상태 누적과 체크포인트로 이어주는 대화 흐름
+    <h2 class="entry-hint-parent">오전 학습 | Docker와 Ollama, 데이터 영속성의 경계에서 마주한 혼란
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 대화 이력을 State에 누적하기 — end_point와 message history 대화 흐름을 잇는 체크포인트: thread_id와 MemorySaver history를 프롬프트에 다시 연결하기 총평 1. 대화 이력을 State에 누적하기 — end_point와 message history 무엇을 배웠나 State가 단순한 중간값 전달을 넘어, 다음 실행에서도 이어질 수 있는 대화 이력을 담아가는 저장소 역할을 한다는 점을 이해하게 되었습니다. 특히 end_point_answer() 함수에서 HumanMessage와 AIMessage를 만들어 context에 저장하는 방식이, 답변을 단순히 텍스트로 저장하는 것을 넘어 conversation의 맥락을 다음 질문에도 전달하여 연속성을 유지하게 한다는 점이 인상 깊었습니다. 각 worker가 답변을 내고 나면 end_point에서 history를 통합적으로 관리함으로써 중복 코드를 줄이고 시스템 전체의 일관성을 높일 수 있다는 구조적 이점도 명확히 파악했습니다.
+    <p>목차 Docker 이미지와 컨테이너의 핵심 개념과 명령어 정리 MariaDB 볼륨과 영속 데이터·SQL 실습의 경계 Docker와 Ollama, 그리고 나의 첫 수업 경험 Intel Arc, Docker·Vulkan 미인식과 CPU 수업의 괴리 총평 1. Docker 이미지와 컨테이너의 핵심 개념과 명령어 정리 무엇을 배웠나 Docker를 처음 접할 때 ‘이미지 다운로드’와 ‘컨테이너 실행’을 혼동했던 점이 가장 큰 실수였습니다. docker pull만으로는 프로그램이 실행되지 않으며, 실제 서비스를 위해서는 별도의 run 명령어가 필수적입니다. 또한, 삭제 명령어의 구조가 생각보다 복잡해 docker rm image와 같은 직관적인 표기가 아닌 docker image rm과 같이 정확한 구문을 외워야 한다는 점을 뼈저리게 느꼈습니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-01 00:00:00 +0000 UTC'>2026년 10월 1일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 상태 누적과 체크포인트로 이어주는 대화 흐름" href="https://Han-think.github.io/learning/2026-10-01-pm-daily/"></a>
+<span title='2026-10-13 00:00:00 +0000 UTC'>2026년 10월 13일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 오전 학습 | Docker와 Ollama, 데이터 영속성의 경계에서 마주한 혼란" href="https://Han-think.github.io/learning/2026-10-13-am-daily/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">

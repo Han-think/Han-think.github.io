@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>서브쿼리는 반환 모양으로 구분한다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, sql, 서브쿼리">
+<meta name="description" content="값 하나, 목록, 임시표 — 서브쿼리가 돌려주는 모양과 상관 서브쿼리 읽기.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/sql-ref-06-subquery/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/sql-ref-06-subquery/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/sql-ref-06-subquery/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="서브쿼리는 반환 모양으로 구분한다">
+  <meta property="og:description" content="값 하나, 목록, 임시표 — 서브쿼리가 돌려주는 모양과 상관 서브쿼리 읽기.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-01T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-01T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="Sql">
+    <meta property="article:tag" content="서브쿼리">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="서브쿼리는 반환 모양으로 구분한다">
+  <meta name="twitter:description" content="값 하나, 목록, 임시표 — 서브쿼리가 돌려주는 모양과 상관 서브쿼리 읽기.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "서브쿼리는 반환 모양으로 구분한다",
+      "item": "https://Han-think.github.io/learning/sql-ref-06-subquery/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "서브쿼리는 반환 모양으로 구분한다",
+  "name": "서브쿼리는 반환 모양으로 구분한다",
+  "description": "값 하나, 목록, 임시표 — 서브쿼리가 돌려주는 모양과 상관 서브쿼리 읽기.",
+  "keywords": [
+    "레퍼런스북", "sql", "서브쿼리"
+  ],
+  "articleBody": "목차 서브쿼리는 “먼저 구하는 기준\"이다 반환 모양으로 구분한다 상관 서브쿼리: 행마다 다시 돈다 여러 컬럼·ANY·ALL·EXISTS JOIN과 서브쿼리 고르기 VIEW: 이름 붙인 SELECT 총평 서브쿼리는 “먼저 구하는 기준\"이다 서브쿼리는 괄호 안에 넣은 또 하나의 SELECT다. 앞에서 배운 함수(평균·최대)와 JOIN(연결)이 안쪽 SELECT로 접혀 들어간 것으로 이해하면 새로운 문법처럼 느껴지지 않는다.\n함수 → 기준값을 만든다 (평균/최대/최소) GROUP BY·JOIN → 묶고, 조건 걸고, 표를 연결한다 서브쿼리 → 위의 결과를 안쪽 SELECT로 접어 바깥 쿼리의 재료로 쓴다 반환 모양으로 구분한다 서브쿼리는 무엇을 돌려주는가로 쓰임이 갈린다.\n반환 이름 같이 쓰는 연산자 자리 값 하나 단일 행 / 스칼라 =, \u003e, \u003c WHERE, SELECT 값 여러 개(목록) 다중 행 IN, NOT IN, ANY, ALL WHERE 표 인라인 뷰 — FROM 단일 값: 기준값과 비교 SELECT InvoiceId, Total FROM invoices WHERE Total \u003c (SELECT AVG(Total) FROM invoices); 목록: IN SELECT CustomerId, FirstName FROM customers WHERE CustomerId IN (SELECT DISTINCT CustomerId FROM invoices); 함정 안쪽이 값 하나를 돌려주는지 여러 개인지 모르고 =를 썼다. 안쪽을 먼저 단독으로 실행해 모양을 확인하는 습관이 가장 큰 예방이었다. 값 하나면 =, 여러 개면 IN.\n표: FROM 절 서브쿼리 (임시표) FROM invoices = 원본 표를 그대로 사용 FROM (SELECT ... GROUP BY ...) AS sub = 원본을 가공한 임시표 사용 SELECT sub.CustomerId, sub.total_spent FROM ( SELECT CustomerId, SUM(Total) AS total_spent FROM invoices GROUP BY CustomerId ) AS sub WHERE sub.total_spent \u003e 5; FROM은 “작업할 데이터 덩어리를 정하는 곳”, SELECT는 “그 덩어리에서 보여줄 컬럼을 고르는 곳\"이다. 안쪽에서 새 데이터판을 만들고 바깥에서 조회한다.\nSELECT 절의 스칼라 서브쿼리 행마다 값 하나를 덧붙인다.\nSELECT c.FirstName, c.LastName, (SELECT SUM(i.Total) FROM invoices AS i WHERE i.CustomerId = c.CustomerId) AS total_spent FROM customers AS c; 상관 서브쿼리: 행마다 다시 돈다 안쪽이 바깥 행의 값을 참조하면 상관(연관) 서브쿼리다. 바깥 행 하나마다 안쪽이 다시 실행된다. 위 스칼라 예제가 이미 상관 서브쿼리다.\n비상관 = 안쪽이 독립적으로 한 번 실행되어 기준값을 만든다 상관 = 안쪽이 바깥 컬럼을 참조해 행마다 \"맞춤 비교\"를 한다 -- 고객 본인의 평균보다 큰 청구서 (바깥 행의 CustomerId를 안쪽에서 참조) SELECT i.InvoiceId, i.CustomerId, i.Total FROM invoices AS i WHERE i.Total \u003e ( SELECT AVG(i2.Total) FROM invoices AS i2 WHERE i2.CustomerId = i.CustomerId ); 함정 앞 문제들은 “값 하나면 =, 여러 개면 IN“의 패턴 매칭이었는데, 부서별 인원 수 문제에서 갑자기 안쪽이 바깥 행을 참조하는 구조가 나와 손댈 곳을 잃었다. 이럴 때는 바깥 행 한 줄을 직접 골라 안쪽이 무엇을 계산하는지 따라가 본다.\n여러 컬럼·ANY·ALL·EXISTS 다중 컬럼 비교는 괄호로 묶고 컬럼 개수와 순서가 같아야 한다: WHERE (a, b) IN (SELECT a, b FROM ...). ANY는 하나라도, ALL은 전부 만족해야 한다. [보강] 존재 여부만 볼 때는 EXISTS가 의도를 잘 드러낸다. [보강] SELECT c.CustomerId, c.LastName FROM customers AS c WHERE EXISTS (SELECT 1 FROM invoices AS i WHERE i.CustomerId = c.CustomerId); DUAL은 일부 DBMS(Oracle)에서 “표 없이 계산만 할 때” 쓰는 가짜 표다. SQLite·MariaDB·PostgreSQL은 SELECT 1 + 1;처럼 FROM 없이도 된다.\nJOIN과 서브쿼리 고르기 결과에 다른 표의 컬럼이 필요하다 → JOIN 다른 표는 조건 값만 만든다 → 서브쿼리 같은 결과를 둘 다로 만들 수 있으니 “무엇이 필수인가\"가 아니라 읽는 사람이 의도를 더 빨리 알아보는 쪽을 고른다.\nVIEW: 이름 붙인 SELECT 뷰는 데이터를 저장하는 표가 아니라 쿼리를 이름 붙여 저장한 가상 표다. 조회할 때마다 정의된 SELECT가 실행된다. 복잡한 쿼리를 단순화하거나, 보여줄 컬럼만 노출해 접근을 좁히는 데 쓴다.\nCREATE VIEW customer_spending AS SELECT c.CustomerId, c.LastName, SUM(i.Total) AS total_spent FROM customers AS c LEFT JOIN invoices AS i ON i.CustomerId = c.CustomerId GROUP BY c.CustomerId, c.LastName; SELECT * FROM customer_spending WHERE total_spent \u003e 5; 출처: 내 글 — 서브쿼리 기본(단일·다중), JOIN vs 서브쿼리 선택, 서브쿼리 학습 마찰(2026-06-09), 스칼라·FROM 절 서브쿼리(2026-06-10), 서브쿼리 분류·VIEW(2026-06-11), 상관 서브쿼리(2026-09-21). 보강: EXISTS·ANY·ALL 메모(코드 실행 검증).\n총평 이 글의 한 줄: 값 하나, 목록, 임시표 — 반환 모양으로 구분한다\n내가 틀린 곳: 안쪽이 값 하나를 돌려주는지 여러 개인지 모르고 =를 썼다. / 앞 문제들은 “값 하나면 =, 여러 개면 IN\"의 패턴 매칭이었는데, 부서별 인원 수 문제에서 갑자기 안쪽이 바깥…\n이어서: 결과표끼리 계산한다 — 집합 연산자와 재귀 CTE\n이전 글: JOIN은 연결 고리부터 — 기준 테이블 고르기\n다음 글: 결과표끼리 계산한다 — 집합 연산자와 재귀 CTE\n연재 안내: SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스\n",
+  "wordCount" : "659",
+  "inLanguage": "en",
+  "datePublished": "2026-11-01T00:00:00Z",
+  "dateModified": "2026-11-01T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/sql-ref-06-subquery/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 자료">
+                    <span>AI 자료</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      서브쿼리는 반환 모양으로 구분한다
+    </h1>
+    <div class="post-description">
+      값 하나, 목록, 임시표 — 서브쿼리가 돌려주는 모양과 상관 서브쿼리 읽기.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>4 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EC%84%9C%EB%B8%8C%EC%BF%BC%EB%A6%AC%EB%8A%94-%EB%A8%BC%EC%A0%80-%EA%B5%AC%ED%95%98%EB%8A%94-%EA%B8%B0%EC%A4%80%EC%9D%B4%EB%8B%A4">서브쿼리는 &ldquo;먼저 구하는 기준&quot;이다</a></li>
+<li><a href="#%EB%B0%98%ED%99%98-%EB%AA%A8%EC%96%91%EC%9C%BC%EB%A1%9C-%EA%B5%AC%EB%B6%84%ED%95%9C%EB%8B%A4">반환 모양으로 구분한다</a></li>
+<li><a href="#%EC%83%81%EA%B4%80-%EC%84%9C%EB%B8%8C%EC%BF%BC%EB%A6%AC-%ED%96%89%EB%A7%88%EB%8B%A4-%EB%8B%A4%EC%8B%9C-%EB%8F%88%EB%8B%A4">상관 서브쿼리: 행마다 다시 돈다</a></li>
+<li><a href="#%EC%97%AC%EB%9F%AC-%EC%BB%AC%EB%9F%BCanyallexists">여러 컬럼·ANY·ALL·EXISTS</a></li>
+<li><a href="#join%EA%B3%BC-%EC%84%9C%EB%B8%8C%EC%BF%BC%EB%A6%AC-%EA%B3%A0%EB%A5%B4%EA%B8%B0">JOIN과 서브쿼리 고르기</a></li>
+<li><a href="#view-%EC%9D%B4%EB%A6%84-%EB%B6%99%EC%9D%B8-select">VIEW: 이름 붙인 SELECT</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="서브쿼리는-먼저-구하는-기준이다">서브쿼리는 &ldquo;먼저 구하는 기준&quot;이다<a hidden class="anchor" aria-hidden="true" href="#서브쿼리는-먼저-구하는-기준이다">#</a></h2>
+<p>서브쿼리는 괄호 안에 넣은 또 하나의 <code>SELECT</code>다. 앞에서 배운 함수(평균·최대)와 JOIN(연결)이 <strong>안쪽 SELECT로 접혀 들어간 것</strong>으로 이해하면 새로운 문법처럼 느껴지지 않는다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>함수        → 기준값을 만든다 (평균/최대/최소)
+</span></span><span style="display:flex;"><span>GROUP BY·JOIN → 묶고, 조건 걸고, 표를 연결한다
+</span></span><span style="display:flex;"><span>서브쿼리    → 위의 결과를 안쪽 SELECT로 접어 바깥 쿼리의 재료로 쓴다
+</span></span></code></pre></div><h2 id="반환-모양으로-구분한다">반환 모양으로 구분한다<a hidden class="anchor" aria-hidden="true" href="#반환-모양으로-구분한다">#</a></h2>
+<p>서브쿼리는 <strong>무엇을 돌려주는가</strong>로 쓰임이 갈린다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>반환</th>
+					<th>이름</th>
+					<th>같이 쓰는 연산자</th>
+					<th>자리</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>값 하나</td>
+					<td>단일 행 / 스칼라</td>
+					<td><code>=</code>, <code>&gt;</code>, <code>&lt;</code></td>
+					<td>WHERE, SELECT</td>
+			</tr>
+			<tr>
+					<td>값 여러 개(목록)</td>
+					<td>다중 행</td>
+					<td><code>IN</code>, <code>NOT IN</code>, <code>ANY</code>, <code>ALL</code></td>
+					<td>WHERE</td>
+			</tr>
+			<tr>
+					<td>표</td>
+					<td>인라인 뷰</td>
+					<td>—</td>
+					<td>FROM</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="단일-값-기준값과-비교">단일 값: 기준값과 비교<a hidden class="anchor" aria-hidden="true" href="#단일-값-기준값과-비교">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> InvoiceId, Total
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> invoices
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> Total <span style="color:#f92672">&lt;</span> (<span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">AVG</span>(Total) <span style="color:#66d9ef">FROM</span> invoices);
+</span></span></code></pre></div><h3 id="목록-in">목록: <code>IN</code><a hidden class="anchor" aria-hidden="true" href="#목록-in">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> CustomerId, FirstName
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> customers
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> CustomerId <span style="color:#66d9ef">IN</span> (<span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">DISTINCT</span> CustomerId <span style="color:#66d9ef">FROM</span> invoices);
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 안쪽이 값 하나를 돌려주는지 여러 개인지 모르고 <code>=</code>를 썼다. <strong>안쪽을 먼저 단독으로 실행해 모양을 확인</strong>하는 습관이 가장 큰 예방이었다. 값 하나면 <code>=</code>, 여러 개면 <code>IN</code>.</p>
+</blockquote>
+<h3 id="표-from-절-서브쿼리-임시표">표: FROM 절 서브쿼리 (임시표)<a hidden class="anchor" aria-hidden="true" href="#표-from-절-서브쿼리-임시표">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>FROM invoices                      = 원본 표를 그대로 사용
+</span></span><span style="display:flex;"><span>FROM (SELECT ... GROUP BY ...) AS sub = 원본을 가공한 임시표 사용
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> sub.CustomerId, sub.total_spent
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">SELECT</span> CustomerId, <span style="color:#66d9ef">SUM</span>(Total) <span style="color:#66d9ef">AS</span> total_spent
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">FROM</span> invoices
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> CustomerId
+</span></span><span style="display:flex;"><span>) <span style="color:#66d9ef">AS</span> sub
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> sub.total_spent <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">5</span>;
+</span></span></code></pre></div><p><code>FROM</code>은 &ldquo;작업할 데이터 덩어리를 정하는 곳&rdquo;, <code>SELECT</code>는 &ldquo;그 덩어리에서 보여줄 컬럼을 고르는 곳&quot;이다. 안쪽에서 새 데이터판을 만들고 바깥에서 조회한다.</p>
+<h3 id="select-절의-스칼라-서브쿼리">SELECT 절의 스칼라 서브쿼리<a hidden class="anchor" aria-hidden="true" href="#select-절의-스칼라-서브쿼리">#</a></h3>
+<p>행마다 값 하나를 덧붙인다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">c</span>.FirstName,
+</span></span><span style="display:flex;"><span>       <span style="color:#66d9ef">c</span>.LastName,
+</span></span><span style="display:flex;"><span>       (<span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">SUM</span>(i.Total)
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">FROM</span> invoices <span style="color:#66d9ef">AS</span> i
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">WHERE</span> i.CustomerId <span style="color:#f92672">=</span> <span style="color:#66d9ef">c</span>.CustomerId) <span style="color:#66d9ef">AS</span> total_spent
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> customers <span style="color:#66d9ef">AS</span> <span style="color:#66d9ef">c</span>;
+</span></span></code></pre></div><h2 id="상관-서브쿼리-행마다-다시-돈다">상관 서브쿼리: 행마다 다시 돈다<a hidden class="anchor" aria-hidden="true" href="#상관-서브쿼리-행마다-다시-돈다">#</a></h2>
+<p>안쪽이 <strong>바깥 행의 값을 참조</strong>하면 상관(연관) 서브쿼리다. 바깥 행 하나마다 안쪽이 다시 실행된다. 위 스칼라 예제가 이미 상관 서브쿼리다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>비상관 = 안쪽이 독립적으로 한 번 실행되어 기준값을 만든다
+</span></span><span style="display:flex;"><span>상관   = 안쪽이 바깥 컬럼을 참조해 행마다 &#34;맞춤 비교&#34;를 한다
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 고객 본인의 평균보다 큰 청구서 (바깥 행의 CustomerId를 안쪽에서 참조)
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> i.InvoiceId, i.CustomerId, i.Total
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> invoices <span style="color:#66d9ef">AS</span> i
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> i.Total <span style="color:#f92672">&gt;</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">AVG</span>(i2.Total)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">FROM</span> invoices <span style="color:#66d9ef">AS</span> i2
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">WHERE</span> i2.CustomerId <span style="color:#f92672">=</span> i.CustomerId
+</span></span><span style="display:flex;"><span>);
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 앞 문제들은 &ldquo;값 하나면 <code>=</code>, 여러 개면 <code>IN</code>&ldquo;의 패턴 매칭이었는데, 부서별 인원 수 문제에서 갑자기 <strong>안쪽이 바깥 행을 참조</strong>하는 구조가 나와 손댈 곳을 잃었다. 이럴 때는 바깥 행 <strong>한 줄을 직접 골라</strong> 안쪽이 무엇을 계산하는지 따라가 본다.</p>
+</blockquote>
+<h2 id="여러-컬럼anyallexists">여러 컬럼·ANY·ALL·EXISTS<a hidden class="anchor" aria-hidden="true" href="#여러-컬럼anyallexists">#</a></h2>
+<ul>
+<li>다중 컬럼 비교는 괄호로 묶고 <strong>컬럼 개수와 순서가 같아야</strong> 한다: <code>WHERE (a, b) IN (SELECT a, b FROM ...)</code>.</li>
+<li><code>ANY</code>는 하나라도, <code>ALL</code>은 전부 만족해야 한다. [보강]</li>
+<li>존재 여부만 볼 때는 <code>EXISTS</code>가 의도를 잘 드러낸다. [보강]</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">c</span>.CustomerId, <span style="color:#66d9ef">c</span>.LastName
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> customers <span style="color:#66d9ef">AS</span> <span style="color:#66d9ef">c</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> <span style="color:#66d9ef">EXISTS</span> (<span style="color:#66d9ef">SELECT</span> <span style="color:#ae81ff">1</span> <span style="color:#66d9ef">FROM</span> invoices <span style="color:#66d9ef">AS</span> i <span style="color:#66d9ef">WHERE</span> i.CustomerId <span style="color:#f92672">=</span> <span style="color:#66d9ef">c</span>.CustomerId);
+</span></span></code></pre></div><blockquote>
+<p><code>DUAL</code>은 일부 DBMS(Oracle)에서 &ldquo;표 없이 계산만 할 때&rdquo; 쓰는 가짜 표다. SQLite·MariaDB·PostgreSQL은 <code>SELECT 1 + 1;</code>처럼 <code>FROM</code> 없이도 된다.</p>
+</blockquote>
+<h2 id="join과-서브쿼리-고르기">JOIN과 서브쿼리 고르기<a hidden class="anchor" aria-hidden="true" href="#join과-서브쿼리-고르기">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>결과에 다른 표의 컬럼이 필요하다 → JOIN
+</span></span><span style="display:flex;"><span>다른 표는 조건 값만 만든다        → 서브쿼리
+</span></span></code></pre></div><p>같은 결과를 둘 다로 만들 수 있으니 &ldquo;무엇이 필수인가&quot;가 아니라 <strong>읽는 사람이 의도를 더 빨리 알아보는 쪽</strong>을 고른다.</p>
+<h2 id="view-이름-붙인-select">VIEW: 이름 붙인 SELECT<a hidden class="anchor" aria-hidden="true" href="#view-이름-붙인-select">#</a></h2>
+<p>뷰는 데이터를 저장하는 표가 아니라 <strong>쿼리를 이름 붙여 저장한 가상 표</strong>다. 조회할 때마다 정의된 SELECT가 실행된다. 복잡한 쿼리를 단순화하거나, 보여줄 컬럼만 노출해 접근을 좁히는 데 쓴다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">CREATE</span> <span style="color:#66d9ef">VIEW</span> customer_spending <span style="color:#66d9ef">AS</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">c</span>.CustomerId, <span style="color:#66d9ef">c</span>.LastName, <span style="color:#66d9ef">SUM</span>(i.Total) <span style="color:#66d9ef">AS</span> total_spent
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> customers <span style="color:#66d9ef">AS</span> <span style="color:#66d9ef">c</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">LEFT</span> <span style="color:#66d9ef">JOIN</span> invoices <span style="color:#66d9ef">AS</span> i <span style="color:#66d9ef">ON</span> i.CustomerId <span style="color:#f92672">=</span> <span style="color:#66d9ef">c</span>.CustomerId
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">c</span>.CustomerId, <span style="color:#66d9ef">c</span>.LastName;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">FROM</span> customer_spending <span style="color:#66d9ef">WHERE</span> total_spent <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">5</span>;
+</span></span></code></pre></div><blockquote>
+<p>출처: 내 글 — 서브쿼리 기본(단일·다중), JOIN vs 서브쿼리 선택, 서브쿼리 학습 마찰(2026-06-09), 스칼라·FROM 절 서브쿼리(2026-06-10), 서브쿼리 분류·VIEW(2026-06-11), 상관 서브쿼리(2026-09-21). 보강: EXISTS·ANY·ALL 메모(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 값 하나, 목록, 임시표 — 반환 모양으로 구분한다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 안쪽이 값 하나를 돌려주는지 여러 개인지 모르고 =를 썼다. / 앞 문제들은 &ldquo;값 하나면 =, 여러 개면 IN&quot;의 패턴 매칭이었는데, 부서별 인원 수 문제에서 갑자기 안쪽이 바깥…</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/sql-ref-07-set-cte/">결과표끼리 계산한다 — 집합 연산자와 재귀 CTE</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/sql-ref-05-join/">JOIN은 연결 고리부터 — 기준 테이블 고르기</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/sql-ref-07-set-cte/">결과표끼리 계산한다 — 집합 연산자와 재귀 CTE</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/sql-ref-00-hub/">SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/sql/">Sql</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%84%9C%EB%B8%8C%EC%BF%BC%EB%A6%AC/">서브쿼리</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/sql-ref-04-group-having/">
+    <span class="title">« Prev</span>
+    <span>묶고 나서 조건을 건다 — GROUP BY와 HAVING</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/">
+    <span class="title">Next »</span>
+    <span>테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
