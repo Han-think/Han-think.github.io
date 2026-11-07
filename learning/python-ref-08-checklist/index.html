@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 파이썬, 체크리스트와 자가 점검">
+<meta name="description" content="틀렸던 곳을 모아 둔다. ① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5)">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/python-ref-08-checklist/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/python-ref-08-checklist/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/python-ref-08-checklist/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검">
+  <meta property="og:description" content="틀렸던 곳을 모아 둔다. ① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5)">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="파이썬">
+    <meta property="article:tag" content="체크리스트와 자가 점검">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검">
+  <meta name="twitter:description" content="틀렸던 곳을 모아 둔다. ① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5)">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검",
+      "item": "https://Han-think.github.io/learning/python-ref-08-checklist/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검",
+  "name": "파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검",
+  "description": "틀렸던 곳을 모아 둔다. ① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5)",
+  "keywords": [
+    "레퍼런스북", "파이썬", "체크리스트와 자가 점검"
+  ],
+  "articleBody": "목차 막히면 이 순서로 내가 반복해서 틀린 곳 자가 점검 문제 총평 막히면 이 순서로 ① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5) ② 그 줄에서 쓰인 값의 타입과 모양을 찍어 본다 (type, len, shape, dtype) ③ 함수의 입력→출력을 따로 떼어 본다 (2.5) ④ 원본이 바뀌었는지, 복사본인지 확인한다 (2.3) ⑤ 작은 예시 하나로 줄여서 다시 해 본다 내가 반복해서 틀린 곳 상황 원인 처방 \"3\" + 4가 오류 문자열과 숫자 int()로 변환 (2.1) range(1, 5)가 5까지 안 간다 끝값 미포함 끝값+1 (2.1) 합계가 매번 초기화된다 누적 변수를 반복 안에서 0 반복문 밖에서 초기화 (2.1) 무한 반복 조건 변수를 안 바꿈 종료에 가까워지는 갱신 (2.1) FizzBuzz에서 15가 Fizz 조건 순서 좁은 조건을 먼저 (2.1) 함수 결과가 None print만 하고 return 없음 return (2.2) 전역 값이 안 바뀐다 지역 변수를 새로 만듦 return으로 돌려받기 (2.2) 기본값 리스트가 쌓인다 가변 기본값 None으로 받고 안에서 만든다 (2.2) 설치했는데 NameError import 안 함 import (2.2) 정렬하니 None sort()는 None 반환 sorted() (2.3) 복사했는데 원본이 바뀜 대입은 같은 객체 .copy() (2.3) 없는 키에서 KeyError 직접 읽기 d.get(키, 기본값) (2.3) self를 빼서 TypeError 메서드 첫 인자 self 추가, self.속성 (2.4) 클래스 변수가 안 오른다 self.n += 1은 인스턴스 변수 클래스.n += 1 (2.4) 부모 속성이 없다 super().__init__() 누락 호출 (2.4) 경계값에서 틀린다 \u003e와 \u003e= 경계값 테스트 (2.5) *의 결과가 다르다 리스트는 반복, 배열은 곱 타입을 확인 (2.6) axis가 헷갈린다 “그 축이 사라진다” (2.6) df[\"a\"]와 df[[\"a\"]] Series vs DataFrame 대괄호 수 (2.7) 평균이 안 나온다 숫자가 object to_numeric, dtype 확인 (2.7) 조건 결합 오류 and/or 사용 \u0026/|와 괄호 (2.7) df.loc['컬럼'] KeyError loc 첫 자리는 행 df[\"컬럼\"] (2.7) sum과 count 혼동 질문을 읽지 않음 총합인가 기록 수인가 (2.7) 자가 점검 문제 답을 보지 말고 직접 써 본 뒤 각 절로 돌아가 확인한다.\n1부터 100까지 3의 배수이면서 5의 배수가 아닌 수의 합을 구하라. (2.1) 점수를 받아 \"A\"/\"B\"/\"C\"를 돌려주는 순수 함수를 쓰고 경계값 3개로 시험하라. (2.1, 2.5) 함수 안에서 전역 변수를 바꾸지 않고 카운터를 올리는 방법을 쓰라. (2.2) 문자열 리스트에서 중복을 제거하되 처음 나온 순서를 지켜라. (2.3) 학생 딕셔너리 리스트를 점수 내림차순으로 정렬해 순위와 함께 출력하라. (2.3) Student에 클래스 변수로 전체 인원 수를 세고, from_string(\"민수,90\")으로 만들 수 있게 하라. (2.4) Employee를 상속한 Manager에서 role()을 오버라이드하고 isinstance로 확인하라. (2.4) (2, 3) 배열에서 열마다의 평균을 구하라. axis는 몇 번인가? (2.6) 요일별 매출 합계와 건수를 한 표로 만드는 groupby 코드를 쓰고, 같은 일을 하는 SQL을 쓰라. (2.7, 5.4) 점수가 6 이상 8 이하이고 상태가 approved가 아닌 행을 거르는 조건을 쓰라. (2.7) 출처: 이 장 전체의 “함정\"을 모았다. 내 글과 노트(2026-06 ~ 2026-10) 기반.\n총평 이 글의 한 줄: 틀렸던 곳을 모아 둔다\n내가 틀린 곳: 이 글은 틀린 곳을 모아 두는 쪽이다. 아래 표와 점검 문제가 그 목록이다.\n이어서: 이 장의 마지막 글이다. 연재 안내로 돌아가 다른 글을 고른다.\n이전 글: pandas — 표를 불러, 확인하고, 거르고, 묶는다\n연재 안내: 파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "471",
+  "inLanguage": "en",
+  "datePublished": "2026-11-02T00:00:00Z",
+  "dateModified": "2026-11-02T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/python-ref-08-checklist/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검
+    </h1>
+    <div class="post-description">
+      틀렸던 곳을 모아 둔다. ① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5)
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EB%A7%89%ED%9E%88%EB%A9%B4-%EC%9D%B4-%EC%88%9C%EC%84%9C%EB%A1%9C">막히면 이 순서로</a></li>
+<li><a href="#%EB%82%B4%EA%B0%80-%EB%B0%98%EB%B3%B5%ED%95%B4%EC%84%9C-%ED%8B%80%EB%A6%B0-%EA%B3%B3">내가 반복해서 틀린 곳</a></li>
+<li><a href="#%EC%9E%90%EA%B0%80-%EC%A0%90%EA%B2%80-%EB%AC%B8%EC%A0%9C">자가 점검 문제</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="막히면-이-순서로">막히면 이 순서로<a hidden class="anchor" aria-hidden="true" href="#막히면-이-순서로">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5)
+</span></span><span style="display:flex;"><span>② 그 줄에서 쓰인 값의 타입과 모양을 찍어 본다 (type, len, shape, dtype)
+</span></span><span style="display:flex;"><span>③ 함수의 입력→출력을 따로 떼어 본다 (2.5)
+</span></span><span style="display:flex;"><span>④ 원본이 바뀌었는지, 복사본인지 확인한다 (2.3)
+</span></span><span style="display:flex;"><span>⑤ 작은 예시 하나로 줄여서 다시 해 본다
+</span></span></code></pre></div><h2 id="내가-반복해서-틀린-곳">내가 반복해서 틀린 곳<a hidden class="anchor" aria-hidden="true" href="#내가-반복해서-틀린-곳">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>상황</th>
+					<th>원인</th>
+					<th>처방</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>&quot;3&quot; + 4</code>가 오류</td>
+					<td>문자열과 숫자</td>
+					<td><code>int()</code>로 변환 (<a href="/learning/python-ref-01-basics/">2.1</a>)</td>
+			</tr>
+			<tr>
+					<td><code>range(1, 5)</code>가 5까지 안 간다</td>
+					<td>끝값 미포함</td>
+					<td>끝값+1 (<a href="/learning/python-ref-01-basics/">2.1</a>)</td>
+			</tr>
+			<tr>
+					<td>합계가 매번 초기화된다</td>
+					<td>누적 변수를 반복 안에서 0</td>
+					<td>반복문 밖에서 초기화 (<a href="/learning/python-ref-01-basics/">2.1</a>)</td>
+			</tr>
+			<tr>
+					<td>무한 반복</td>
+					<td>조건 변수를 안 바꿈</td>
+					<td>종료에 가까워지는 갱신 (<a href="/learning/python-ref-01-basics/">2.1</a>)</td>
+			</tr>
+			<tr>
+					<td>FizzBuzz에서 15가 Fizz</td>
+					<td>조건 순서</td>
+					<td>좁은 조건을 먼저 (<a href="/learning/python-ref-01-basics/">2.1</a>)</td>
+			</tr>
+			<tr>
+					<td>함수 결과가 <code>None</code></td>
+					<td><code>print</code>만 하고 <code>return</code> 없음</td>
+					<td><code>return</code> (<a href="/learning/python-ref-02-functions-scope-modules/">2.2</a>)</td>
+			</tr>
+			<tr>
+					<td>전역 값이 안 바뀐다</td>
+					<td>지역 변수를 새로 만듦</td>
+					<td><code>return</code>으로 돌려받기 (<a href="/learning/python-ref-02-functions-scope-modules/">2.2</a>)</td>
+			</tr>
+			<tr>
+					<td>기본값 리스트가 쌓인다</td>
+					<td>가변 기본값</td>
+					<td><code>None</code>으로 받고 안에서 만든다 (<a href="/learning/python-ref-02-functions-scope-modules/">2.2</a>)</td>
+			</tr>
+			<tr>
+					<td>설치했는데 <code>NameError</code></td>
+					<td>import 안 함</td>
+					<td><code>import</code> (<a href="/learning/python-ref-02-functions-scope-modules/">2.2</a>)</td>
+			</tr>
+			<tr>
+					<td>정렬하니 <code>None</code></td>
+					<td><code>sort()</code>는 <code>None</code> 반환</td>
+					<td><code>sorted()</code> (<a href="/learning/python-ref-03-collections/">2.3</a>)</td>
+			</tr>
+			<tr>
+					<td>복사했는데 원본이 바뀜</td>
+					<td>대입은 같은 객체</td>
+					<td><code>.copy()</code> (<a href="/learning/python-ref-03-collections/">2.3</a>)</td>
+			</tr>
+			<tr>
+					<td>없는 키에서 <code>KeyError</code></td>
+					<td>직접 읽기</td>
+					<td><code>d.get(키, 기본값)</code> (<a href="/learning/python-ref-03-collections/">2.3</a>)</td>
+			</tr>
+			<tr>
+					<td><code>self</code>를 빼서 <code>TypeError</code></td>
+					<td>메서드 첫 인자</td>
+					<td><code>self</code> 추가, <code>self.속성</code> (<a href="/learning/python-ref-04-classes/">2.4</a>)</td>
+			</tr>
+			<tr>
+					<td>클래스 변수가 안 오른다</td>
+					<td><code>self.n += 1</code>은 인스턴스 변수</td>
+					<td><code>클래스.n += 1</code> (<a href="/learning/python-ref-04-classes/">2.4</a>)</td>
+			</tr>
+			<tr>
+					<td>부모 속성이 없다</td>
+					<td><code>super().__init__()</code> 누락</td>
+					<td>호출 (<a href="/learning/python-ref-04-classes/">2.4</a>)</td>
+			</tr>
+			<tr>
+					<td>경계값에서 틀린다</td>
+					<td><code>&gt;</code>와 <code>&gt;=</code></td>
+					<td>경계값 테스트 (<a href="/learning/python-ref-05-code-quality/">2.5</a>)</td>
+			</tr>
+			<tr>
+					<td><code>*</code>의 결과가 다르다</td>
+					<td>리스트는 반복, 배열은 곱</td>
+					<td>타입을 확인 (<a href="/learning/python-ref-06-numpy/">2.6</a>)</td>
+			</tr>
+			<tr>
+					<td><code>axis</code>가 헷갈린다</td>
+					<td></td>
+					<td>&ldquo;그 축이 사라진다&rdquo; (<a href="/learning/python-ref-06-numpy/">2.6</a>)</td>
+			</tr>
+			<tr>
+					<td><code>df[&quot;a&quot;]</code>와 <code>df[[&quot;a&quot;]]</code></td>
+					<td>Series vs DataFrame</td>
+					<td>대괄호 수 (<a href="/learning/python-ref-07-pandas/">2.7</a>)</td>
+			</tr>
+			<tr>
+					<td>평균이 안 나온다</td>
+					<td>숫자가 <code>object</code></td>
+					<td><code>to_numeric</code>, dtype 확인 (<a href="/learning/python-ref-07-pandas/">2.7</a>)</td>
+			</tr>
+			<tr>
+					<td>조건 결합 오류</td>
+					<td><code>and</code>/<code>or</code> 사용</td>
+					<td><code>&amp;</code>/<code>|</code>와 괄호 (<a href="/learning/python-ref-07-pandas/">2.7</a>)</td>
+			</tr>
+			<tr>
+					<td><code>df.loc['컬럼']</code> KeyError</td>
+					<td><code>loc</code> 첫 자리는 행</td>
+					<td><code>df[&quot;컬럼&quot;]</code> (<a href="/learning/python-ref-07-pandas/">2.7</a>)</td>
+			</tr>
+			<tr>
+					<td><code>sum</code>과 <code>count</code> 혼동</td>
+					<td>질문을 읽지 않음</td>
+					<td>총합인가 기록 수인가 (<a href="/learning/python-ref-07-pandas/">2.7</a>)</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="자가-점검-문제">자가 점검 문제<a hidden class="anchor" aria-hidden="true" href="#자가-점검-문제">#</a></h2>
+<p>답을 보지 말고 직접 써 본 뒤 각 절로 돌아가 확인한다.</p>
+<ol>
+<li>1부터 100까지 3의 배수이면서 5의 배수가 아닌 수의 합을 구하라. (<a href="/learning/python-ref-01-basics/">2.1</a>)</li>
+<li>점수를 받아 <code>&quot;A&quot;/&quot;B&quot;/&quot;C&quot;</code>를 돌려주는 순수 함수를 쓰고 경계값 3개로 시험하라. (<a href="/learning/python-ref-01-basics/">2.1</a>, <a href="/learning/python-ref-05-code-quality/">2.5</a>)</li>
+<li>함수 안에서 전역 변수를 바꾸지 않고 카운터를 올리는 방법을 쓰라. (<a href="/learning/python-ref-02-functions-scope-modules/">2.2</a>)</li>
+<li>문자열 리스트에서 중복을 제거하되 처음 나온 순서를 지켜라. (<a href="/learning/python-ref-03-collections/">2.3</a>)</li>
+<li>학생 딕셔너리 리스트를 점수 내림차순으로 정렬해 순위와 함께 출력하라. (<a href="/learning/python-ref-03-collections/">2.3</a>)</li>
+<li><code>Student</code>에 클래스 변수로 전체 인원 수를 세고, <code>from_string(&quot;민수,90&quot;)</code>으로 만들 수 있게 하라. (<a href="/learning/python-ref-04-classes/">2.4</a>)</li>
+<li><code>Employee</code>를 상속한 <code>Manager</code>에서 <code>role()</code>을 오버라이드하고 <code>isinstance</code>로 확인하라. (<a href="/learning/python-ref-04-classes/">2.4</a>)</li>
+<li><code>(2, 3)</code> 배열에서 열마다의 평균을 구하라. <code>axis</code>는 몇 번인가? (<a href="/learning/python-ref-06-numpy/">2.6</a>)</li>
+<li>요일별 매출 합계와 건수를 한 표로 만드는 <code>groupby</code> 코드를 쓰고, 같은 일을 하는 SQL을 쓰라. (<a href="/learning/python-ref-07-pandas/">2.7</a>, <a href="/learning/sql-ref-04-group-having/">5.4</a>)</li>
+<li>점수가 6 이상 8 이하이고 상태가 <code>approved</code>가 아닌 행을 거르는 조건을 쓰라. (<a href="/learning/python-ref-07-pandas/">2.7</a>)</li>
+</ol>
+<blockquote>
+<p>출처: 이 장 전체의 &ldquo;함정&quot;을 모았다. 내 글과 노트(2026-06 ~ 2026-10) 기반.</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 틀렸던 곳을 모아 둔다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 이 글은 틀린 곳을 모아 두는 쪽이다. 아래 표와 점검 문제가 그 목록이다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> 이 장의 마지막 글이다. <a href="/learning/python-ref-00-hub/">연재 안내</a>로 돌아가 다른 글을 고른다.</p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/python-ref-07-pandas/">pandas — 표를 불러, 확인하고, 거르고, 묶는다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/python-ref-00-hub/">파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%8C%8C%EC%9D%B4%EC%8D%AC/">파이썬</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%B2%B4%ED%81%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8%EC%99%80-%EC%9E%90%EA%B0%80-%EC%A0%90%EA%B2%80/">체크리스트와 자가 점검</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/python-ref-00-hub/">
+    <span class="title">« Prev</span>
+    <span>파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/env-ref-05-packaging-pypi/">
+    <span class="title">Next »</span>
+    <span>패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 개발환경, 로컬 서버와 실습 환경">
+<meta name="description" content="localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다. localhost는 지금 쓰는 내 컴퓨터를 가리키는 주소이고, 포트 번호는 그 안에서 어느 프로그램인지를 가리킨다(11.1).">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/env-ref-04-local-server-notebook/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/env-ref-04-local-server-notebook/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/env-ref-04-local-server-notebook/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다">
+  <meta property="og:description" content="localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다. localhost는 지금 쓰는 내 컴퓨터를 가리키는 주소이고, 포트 번호는 그 안에서 어느 프로그램인지를 가리킨다(11.1).">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="개발환경">
+    <meta property="article:tag" content="로컬 서버와 실습 환경">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다">
+  <meta name="twitter:description" content="localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다. localhost는 지금 쓰는 내 컴퓨터를 가리키는 주소이고, 포트 번호는 그 안에서 어느 프로그램인지를 가리킨다(11.1).">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다",
+      "item": "https://Han-think.github.io/learning/env-ref-04-local-server-notebook/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다",
+  "name": "로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다",
+  "description": "localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다. localhost는 지금 쓰는 내 컴퓨터를 가리키는 주소이고, 포트 번호는 그 안에서 어느 프로그램인지를 가리킨다(11.1).",
+  "keywords": [
+    "레퍼런스북", "개발환경", "로컬 서버와 실습 환경"
+  ],
+  "articleBody": "목차 localhost와 포트 .ipynb와 .py 로컬 서버는 임시 미리보기다 정적 사이트와 GitHub Pages 환경이 다르면 같은 코드도 다르게 돈다 총평 localhost와 포트 localhost는 지금 쓰는 내 컴퓨터를 가리키는 주소이고, 포트 번호는 그 안에서 어느 프로그램인지를 가리킨다(11.1). JupyterLab을 켜면 내 컴퓨터 안에 작은 서버가 열리고, 브라우저가 거기에 접속해 화면을 보여 준다.\njupyter lab # 터미널에서 서버를 켠다 → 브라우저가 http://localhost:8888 을 연다 터미널(서버 실행) ◀── 이게 켜져 있어야 ──▶ 브라우저 화면(localhost:8888) 함정 터미널 창을 닫았더니 브라우저의 JupyterLab이 멈췄다. 브라우저는 화면일 뿐이고, 서버는 터미널 안의 프로세스다. 서버를 끄는 것은 터미널을 닫거나 Ctrl+C를 누르는 것이다.\n.ipynb와 .py .ipynb (노트북) .py 모양 셀 단위로 코드·결과·글을 섞는다 일반 스크립트 실행 커널이 셀을 하나씩 실행하고 상태를 기억한다 위에서 아래로 한 번에 맞는 용도 탐색, 실습, 시각화 재사용·배포·서버 커널은 코드를 실제로 실행하는 엔진이다. 셀을 실행하는 순서가 뒤섞이면 변수의 상태가 눈에 보이는 코드와 달라진다. 의심스러우면 커널을 재시작하고 처음부터 실행해서 확인한다.\n로컬 서버는 임시 미리보기다 함정 “서버\"라는 말 때문에, 내 컴퓨터를 항상 켜 두어야 사이트가 보이는 줄 알았다. 로컬 서버는 내가 작업하는 동안에만 접속할 수 있는 임시 확인 도구다. 컴퓨터를 끄면 사라지고, 인터넷에는 공개되지 않는다.\n로컬 서버 GitHub Pages 접속 내 컴퓨터에서만 누구나 켜 두기 내가 켜 두어야 24시간(GitHub가 운영) 용도 개발·확인 정적 사이트 공개 정적 사이트와 GitHub Pages 정적 사이트는 미리 만들어 둔 HTML 파일을 그대로 보내 주는 방식이다. 로그인이나 댓글처럼 서버에서 계산해야 하는 기능이 없다면 파일만 있으면 된다.\nMarkdown 글 → Hugo가 HTML로 빌드 → GitHub에 올림 → GitHub Pages가 공개 내 PC가 꺼져 있어도 사이트가 보이는 이유는 파일을 GitHub 서버가 대신 제공하기 때문이다. GitHub Pages는 단순한 보관함이 아니라 공개 호스팅이다.\nHugo의 로컬 미리보기(hugo server)는 위의 “임시 서버\"이고, 올릴 때는 빌드된 결과물이 나간다. 공개하기 전에 로컬에서 먼저 확인하는 습관이 안전하다.\n환경이 다르면 같은 코드도 다르게 돈다 학습 중 repo나 노트북을 다른 컴퓨터, 다른 셸, 다른 Python에서 열면 같은 코드의 결과가 달라질 수 있다. 확인 순서:\n어느 Python인가(1.1) — 가상환경이 맞는가 라이브러리 버전은 같은가 경로와 줄바꿈이 같은가(Windows와 Linux의 경로 구분자 \\와 /) 작업 폴더는 어디인가(상대 경로의 기준) 출처: 내 글 — JupyterLab·localhost·VS Code·Git Bash(2026-06-02), Streamlit Toast 실습과 환경 적응(2026-06-04), 웹 서버·HTTP·GitHub Pages(2026-06-08), 오전 학습 환경 차이점(2026-06-29, 2026-07-30). 보강: 커널 재시작 점검, 환경 점검 순서.\n총평 이 글의 한 줄: localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다\n내가 틀린 곳: 터미널 창을 닫았더니 브라우저의 JupyterLab이 멈췄다. / “서버\"라는 말 때문에, 내 컴퓨터를 항상 켜 두어야 사이트가 보이는 줄 알았다.\n이어서: 패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포\n이전 글: Git과 GitHub — 내 컴퓨터의 저장소와 GitHub의 저장소는 별개다\n다음 글: 패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포\n연재 안내: 환경·도구·협업 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "424",
+  "inLanguage": "en",
+  "datePublished": "2026-11-02T00:00:00Z",
+  "dateModified": "2026-11-02T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/env-ref-04-local-server-notebook/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다
+    </h1>
+    <div class="post-description">
+      localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다. localhost는 지금 쓰는 내 컴퓨터를 가리키는 주소이고, 포트 번호는 그 안에서 어느 프로그램인지를 가리킨다(11.1).
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#localhost%EC%99%80-%ED%8F%AC%ED%8A%B8">localhost와 포트</a></li>
+<li><a href="#ipynb%EC%99%80-py"><code>.ipynb</code>와 <code>.py</code></a></li>
+<li><a href="#%EB%A1%9C%EC%BB%AC-%EC%84%9C%EB%B2%84%EB%8A%94-%EC%9E%84%EC%8B%9C-%EB%AF%B8%EB%A6%AC%EB%B3%B4%EA%B8%B0%EB%8B%A4">로컬 서버는 임시 미리보기다</a></li>
+<li><a href="#%EC%A0%95%EC%A0%81-%EC%82%AC%EC%9D%B4%ED%8A%B8%EC%99%80-github-pages">정적 사이트와 GitHub Pages</a></li>
+<li><a href="#%ED%99%98%EA%B2%BD%EC%9D%B4-%EB%8B%A4%EB%A5%B4%EB%A9%B4-%EA%B0%99%EC%9D%80-%EC%BD%94%EB%93%9C%EB%8F%84-%EB%8B%A4%EB%A5%B4%EA%B2%8C-%EB%8F%88%EB%8B%A4">환경이 다르면 같은 코드도 다르게 돈다</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="localhost와-포트">localhost와 포트<a hidden class="anchor" aria-hidden="true" href="#localhost와-포트">#</a></h2>
+<p><code>localhost</code>는 <strong>지금 쓰는 내 컴퓨터</strong>를 가리키는 주소이고, 포트 번호는 그 안에서 <strong>어느 프로그램</strong>인지를 가리킨다(11.1). JupyterLab을 켜면 내 컴퓨터 안에 작은 서버가 열리고, 브라우저가 거기에 접속해 화면을 보여 준다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>jupyter lab            <span style="color:#75715e"># 터미널에서 서버를 켠다 → 브라우저가 http://localhost:8888 을 연다</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>터미널(서버 실행) ◀── 이게 켜져 있어야 ──▶ 브라우저 화면(localhost:8888)
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 터미널 창을 닫았더니 브라우저의 JupyterLab이 멈췄다. 브라우저는 <strong>화면일 뿐</strong>이고, 서버는 <strong>터미널 안의 프로세스</strong>다. 서버를 끄는 것은 터미널을 닫거나 <code>Ctrl+C</code>를 누르는 것이다.</p>
+</blockquote>
+<h2 id="ipynb와-py"><code>.ipynb</code>와 <code>.py</code><a hidden class="anchor" aria-hidden="true" href="#ipynb와-py">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th><code>.ipynb</code> (노트북)</th>
+					<th><code>.py</code></th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>모양</td>
+					<td>셀 단위로 코드·결과·글을 섞는다</td>
+					<td>일반 스크립트</td>
+			</tr>
+			<tr>
+					<td>실행</td>
+					<td><strong>커널</strong>이 셀을 하나씩 실행하고 상태를 기억한다</td>
+					<td>위에서 아래로 한 번에</td>
+			</tr>
+			<tr>
+					<td>맞는 용도</td>
+					<td>탐색, 실습, 시각화</td>
+					<td>재사용·배포·서버</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>커널</strong>은 코드를 실제로 실행하는 엔진이다. 셀을 실행하는 순서가 뒤섞이면 변수의 상태가 눈에 보이는 코드와 달라진다. 의심스러우면 <strong>커널을 재시작하고 처음부터 실행</strong>해서 확인한다.</p>
+<h2 id="로컬-서버는-임시-미리보기다">로컬 서버는 임시 미리보기다<a hidden class="anchor" aria-hidden="true" href="#로컬-서버는-임시-미리보기다">#</a></h2>
+<blockquote>
+<p><strong>함정</strong> &ldquo;서버&quot;라는 말 때문에, 내 컴퓨터를 항상 켜 두어야 사이트가 보이는 줄 알았다. <strong>로컬 서버</strong>는 내가 작업하는 동안에만 접속할 수 있는 <strong>임시 확인 도구</strong>다. 컴퓨터를 끄면 사라지고, 인터넷에는 공개되지 않는다.</p>
+</blockquote>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>로컬 서버</th>
+					<th>GitHub Pages</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>접속</td>
+					<td>내 컴퓨터에서만</td>
+					<td>누구나</td>
+			</tr>
+			<tr>
+					<td>켜 두기</td>
+					<td>내가 켜 두어야</td>
+					<td>24시간(GitHub가 운영)</td>
+			</tr>
+			<tr>
+					<td>용도</td>
+					<td>개발·확인</td>
+					<td>정적 사이트 공개</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="정적-사이트와-github-pages">정적 사이트와 GitHub Pages<a hidden class="anchor" aria-hidden="true" href="#정적-사이트와-github-pages">#</a></h2>
+<p><strong>정적 사이트</strong>는 미리 만들어 둔 HTML 파일을 그대로 보내 주는 방식이다. 로그인이나 댓글처럼 <strong>서버에서 계산해야 하는 기능이 없다면</strong> 파일만 있으면 된다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Markdown 글 → Hugo가 HTML로 빌드 → GitHub에 올림 → GitHub Pages가 공개
+</span></span></code></pre></div><p>내 PC가 꺼져 있어도 사이트가 보이는 이유는 <strong>파일을 GitHub 서버가 대신 제공</strong>하기 때문이다. GitHub Pages는 단순한 보관함이 아니라 <strong>공개 호스팅</strong>이다.</p>
+<p>Hugo의 로컬 미리보기(<code>hugo server</code>)는 위의 &ldquo;임시 서버&quot;이고, 올릴 때는 빌드된 결과물이 나간다. 공개하기 전에 <strong>로컬에서 먼저 확인</strong>하는 습관이 안전하다.</p>
+<h2 id="환경이-다르면-같은-코드도-다르게-돈다">환경이 다르면 같은 코드도 다르게 돈다<a hidden class="anchor" aria-hidden="true" href="#환경이-다르면-같은-코드도-다르게-돈다">#</a></h2>
+<p>학습 중 <code>repo</code>나 노트북을 다른 컴퓨터, 다른 셸, 다른 Python에서 열면 같은 코드의 결과가 달라질 수 있다. 확인 순서:</p>
+<ol>
+<li><strong>어느 Python인가</strong>(<a href="/learning/env-ref-01-python-uv/">1.1</a>) — 가상환경이 맞는가</li>
+<li><strong>라이브러리 버전</strong>은 같은가</li>
+<li><strong>경로와 줄바꿈</strong>이 같은가(Windows와 Linux의 경로 구분자 <code>\</code>와 <code>/</code>)</li>
+<li><strong>작업 폴더</strong>는 어디인가(상대 경로의 기준)</li>
+</ol>
+<blockquote>
+<p>출처: 내 글 — JupyterLab·localhost·VS Code·Git Bash(2026-06-02), Streamlit Toast 실습과 환경 적응(2026-06-04), 웹 서버·HTTP·GitHub Pages(2026-06-08), 오전 학습 환경 차이점(2026-06-29, 2026-07-30). 보강: 커널 재시작 점검, 환경 점검 순서.</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 터미널 창을 닫았더니 브라우저의 JupyterLab이 멈췄다. / &ldquo;서버&quot;라는 말 때문에, 내 컴퓨터를 항상 켜 두어야 사이트가 보이는 줄 알았다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/env-ref-05-packaging-pypi/">패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/env-ref-03-git-github/">Git과 GitHub — 내 컴퓨터의 저장소와 GitHub의 저장소는 별개다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/env-ref-05-packaging-pypi/">패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/env-ref-00-hub/">환경·도구·협업 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EA%B0%9C%EB%B0%9C%ED%99%98%EA%B2%BD/">개발환경</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EB%A1%9C%EC%BB%AC-%EC%84%9C%EB%B2%84%EC%99%80-%EC%8B%A4%EC%8A%B5-%ED%99%98%EA%B2%BD/">로컬 서버와 실습 환경</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/python-ref-05-code-quality/">
+    <span class="title">« Prev</span>
+    <span>구조·테스트·문서 읽기 — 테스트할 수 있게 쪼갠다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/python-ref-03-collections/">
+    <span class="title">Next »</span>
+    <span>리스트·딕셔너리·컴프리헨션 — 모아서 걸러내고 바꾼다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

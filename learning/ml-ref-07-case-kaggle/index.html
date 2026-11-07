@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 머신러닝, 사례">
+<meta name="description" content="로컬 최고점이 Public 최저점이 된 날. 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/ml-ref-07-case-kaggle/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/ml-ref-07-case-kaggle/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/ml-ref-07-case-kaggle/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날">
+  <meta property="og:description" content="로컬 최고점이 Public 최저점이 된 날. 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-04T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-04T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="머신러닝">
+    <meta property="article:tag" content="사례">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날">
+  <meta name="twitter:description" content="로컬 최고점이 Public 최저점이 된 날. 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날",
+      "item": "https://Han-think.github.io/learning/ml-ref-07-case-kaggle/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날",
+  "name": "사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날",
+  "description": "로컬 최고점이 Public 최저점이 된 날. 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다.",
+  "keywords": [
+    "레퍼런스북", "머신러닝", "사례"
+  ],
+  "articleBody": "목차 문제와 지표 단계 1 — 베이스라인을 의심한다 단계 2 — 치명적 버그: 수치형을 LabelEncoder로 단계 3 — 확률 보정과 nested 검증 단계 4 — 앙상블: 더하는 모델의 질이 중요하다 단계 5 — 튜닝은 시간부터 재고, 결과의 “모양\"을 읽는다 단계 6 — “더 안 오르는 거 아냐?“라는 질문과 EDA 단계 7 — 로컬 최고점이 Public 최저점이 된 날 실패를 분류하고, 증거에 등급을 매긴다 이 사례에서 가져갈 것 총평 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다. 숫자는 내 블로그 회고 글에 적은 값이다. 앞 절의 원리가 실제 프로젝트에서 어떻게 나타났는지 보는 것이 목적이다.\n문제와 지표 목표: 학생의 health_condition을 at-risk, fit, unhealthy 3개로 분류. 데이터: 훈련 690,088행, 테스트 295,753행, 원본 입력 13개(수치형 7, 범주형 6). 클래스: at-risk 약 85.9%, unhealthy 약 8.4%, fit 약 5.8% — 강한 불균형. 평가지표: Balanced Accuracy(6.3) — 클래스별 재현율의 평균. 함정 처음에는 “분포가 종 모양이니 그래프 몇 개로 경계가 보이겠다\"고 생각했다. 분포가 그럴듯한 것과 점수가 오르는 것은 다른 문제였다. 그리고 이 지표에서는 모든 행의 가치가 같지 않다(희소 클래스 한 행이 다수 클래스 한 행보다 훨씬 비싸다). 모델링이라기보다 지표의 경제학에 가까웠다.\n단계 1 — 베이스라인을 의심한다 기존에 받아 둔 코드 두 벌을 먼저 뜯어봤다. 실제로 실행되어 숫자가 나온 것은 SGD 베이스라인(홀드아웃 balanced accuracy 0.884) 하나뿐이었고, 나머지는 한 번도 전체 데이터로 돌려 보지 않은 아이디어였다.\n교훈: “있는 코드\"와 “검증된 결과\"는 다르다. 무엇이 실제로 실행되어 숫자가 나왔는지부터 가른다.\n단계 2 — 치명적 버그: 수치형을 LabelEncoder로 모든 컬럼을 문자열로 읽어 수치형까지 전부 LabelEncoder로 바꾸고 있었다. sleep_duration = 7.23이 “문자열 7.23“으로 취급되어 알파벳 순서의 임의의 정수가 되었다. 모델은 수면 시간의 크기와 순서 정보를 완전히 잃었다. 결측은 모두 0으로 채워졌다.\n수정: 수치형은 진짜 숫자로 읽고 결측은 NaN 그대로 두어 LightGBM이 결측 방향을 직접 배우게 했고, 범주형은 훈련+테스트 어휘로 Categorical 처리했다. 거기에 class_weight='balanced'와 전체 데이터 5-Fold OOF를 붙였다. 결과는 로컬 OOF 0.932, Public 0.934로 원래 0.882에서 +0.05 이상이었다.\n교훈: 6.1의 “범주를 숫자로 바꿀 때 순서를 만들지 않는다\"의 실사례. 모델을 바꾸기 전에 입력부터 점검한다. 큰 개선은 알고리즘이 아니라 버그 수정에서 나왔다.\n단계 3 — 확률 보정과 nested 검증 클래스별 확률에 가중치를 곱하고 argmax를 다시 취하면 결정 경계가 소수 클래스 쪽으로 움직인다.\ndef predict_with_weights(prob_rows, weights): out = [] for row in prob_rows: scaled = [p * w for p, w in zip(row, weights)] out.append(scaled.index(max(scaled))) return out def balanced_acc(actual, pred, classes=(0, 1, 2)): rec = [] for c in classes: idx = [i for i, a in enumerate(actual) if a == c] rec.append(sum(pred[i] == c for i in idx) / len(idx)) return sum(rec) / len(rec) # 클래스 0이 다수. 모델이 소수 클래스(1, 2)를 확률적으로는 높게 보지만 argmax에서는 밀린다 actual = [0] * 8 + [1] * 2 + [2] * 2 probs = ([[0.70, 0.20, 0.10]] * 8 + [[0.45, 0.50, 0.05]] + [[0.52, 0.43, 0.05]] + [[0.45, 0.05, 0.50]] + [[0.52, 0.05, 0.43]]) raw = predict_with_weights(probs, (1, 1, 1)) tuned = predict_with_weights(probs, (0.8, 1.3, 1.3)) # 다수 클래스를 누르고 소수를 올린다 assert balanced_acc(actual, tuned) \u003e balanced_acc(actual, raw) assert balanced_acc(actual, raw) \u003c 0.7 and balanced_acc(actual, tuned) \u003e 0.8 학습에 몇십 분이 걸리므로 학습 단계와 보정 단계를 분리했다. 학습이 끝나면 OOF 확률·테스트 확률·fold 정보를 캐시로 저장하고, 보정 스크립트는 캐시만 읽어 몇 초 만에 반복 탐색했다.\n그런데 탐색 범위를 넓힐 때마다 가중치가 범위 경계에 딱 붙었다. 이것은 “범위를 넓히면 진짜 좋아진다\"일 수도, “탐색한 데이터와 채점한 데이터가 같아서 낙관적\"일 수도 있다. 이를 가르려고 nested CV(6.5)로 정직성을 확인했다.\n교훈: ① 비싼 단계와 싼 단계를 캐시로 분리하면 실험 속도가 달라진다. ② 경계에 붙는 하이퍼파라미터는 경고 신호다. ③ 고르는 데이터와 채점하는 데이터를 분리한다.\n단계 4 — 앙상블: 더하는 모델의 질이 중요하다 보정만 쥐어짜면 개선폭이 +0.5 → +0.3 → +0.1점으로 줄었다. 같은 모델의 확률을 더 짜는 대신 다른 모델을 더하기로 했다. CatBoost(범주형을 네이티브로 처리, Balanced 클래스 가중)는 단독 raw OOF 0.949로 LightGBM 단독(0.923)보다 훨씬 높았다. 학습 단계의 불균형 처리가 후처리 보정의 상당 부분을 대신했다. LightGBM + CatBoost 블렌드는 nested 0.9495로 단독보다 확실히 나았다. 이번에는 가중치가 범위 안쪽에서 멈췄고, 이를 진짜 최적점의 신호로 읽었다. XGBoost를 세 번째로 더했더니 단독이 0.9236로 약해서, 3모델 스태킹(0.9494)이 2모델 블렌드(0.9495)보다 낮았다. 채택하지 않았다. 교훈: 6.4의 “약한 모델을 더하면 희석된다\"의 실측. 실패한 시도(negative result)도 결과로 기록한다. fold를 모델들이 똑같이 쓰도록 캐시한 것이 블렌드의 전제였다.\n단계 5 — 튜닝은 시간부터 재고, 결과의 “모양\"을 읽는다 CatBoost 튜닝에서 트리 깊이 상한을 10까지 열어 둔 것이 첫 실수였다. 대칭 트리는 리프 수가 2^깊이라 깊이가 늘면 시간이 비선형으로 폭증한다. 13 트라이얼에 56분이 걸려 예상(20~40분)과 완전히 어긋났다.\n40개 트라이얼의 점수가 0.947~0.9488에 촘촘히 몰렸다(차이 0.002 미만). 이는 이 모델은 하이퍼파라미터에 둔감하고, 기본값이 이미 최적점 근처라는 뜻이었다. 전체 재학습 효과도 +0.0003에 그쳤다.\n교훈: ① 탐색을 시작하기 전에 트라이얼 하나의 시간을 재서 전체를 추정한다. ② 점수가 촘촘히 몰려 있다는 것은 “이 레버는 이미 거의 당겨졌다\"는 정보다.\n단계 6 — “더 안 오르는 거 아냐?“라는 질문과 EDA 튜닝 이득이 작자 스스로 물었다. “안 해본 것에서 더 오를 가능성이 정말 없는가?” 정직하게 답하려고 EDA를 처음부터 다시 했다. 피처 엔지니어링을 “기대 효과 낮음\"으로 미리 낮춘 것은 남의 코드가 “신호가 별로 없다\"고 한 것에 기댄 성급한 판단이었다.\n상호정보량(MI): 수치형 1위 sleep_duration, 범주형 1위 stress_level. diet_type, gender는 거의 잡음. stress_level = medium이면 **99.4%가 at-risk**로 사실상 결정적이었다. stress_level × physical_activity_level 9개 조합 중 딱 하나(저스트레스+활동적)만 fit 비율이 57.9%로 튀고, 나머지는 거의 규칙처럼 깨끗했다. 앞선 코드들은 개별 분포는 그렸지만 클래스별로 쪼개거나 두 범주형을 조합해 본 적이 없었다. 그래서 아무도 먼저 못 봤다.\n교훈: 남의 결론을 내가 직접 확인하기 전에는 가정으로 둔다. 교차표(두 범주형의 조합)는 트리 앙상블도 자동으로는 잘 못 찾는 구조를 드러낸다.\n단계 7 — 로컬 최고점이 Public 최저점이 된 날 재현 가능한 LightGBM+CatBoost 블렌드가 Public 0.95005로 첫 챔피언이 되었다. 이후 아이디어를 하나씩 시험했다.\n후보 로컬 Public 해석 블렌드(챔피언) 약 0.9498 0.95005 기준 ExactTE beta 1.15 0.949961 0.94981 로컬 양수, Public 음수 ExactTE beta 1.00 0.950192 0.94924 가장 큰 불일치 블렌드+ExactTE 30% 0.950119 0.94967 주입할수록 악화 가장 높은 로컬 점수가 가장 낮은 Public 점수가 되었다(6.5). 이 밖에 seed 앙상블, OVR, 외부 원본 데이터 추가, LDA 피처, pairwise 모델, 전역 모델 주입이 모두 최종적으로 기각되었다. 좋아 보였던 sleep 상호작용(+0.000675)은 seed와 fold를 반복하자 -0.000035가 되었다.\n한 번 강하게 나온 상호작용은 발견이지 증명이 아니다.\n그 뒤에는 Public 점수가 파일명에 적힌 외부 제출을 새 기준점(anchor)으로 삼고, 모델이 매우 확신하는 희소한 한 행만 고치는 실험을 했다. 한 행을 fit → at-risk로 바꾼 제출이 0.95112 → 0.95113을 만들었지만, 이 성공을 넓은 규칙으로 일반화하면 모두 실패했다.\n실패를 분류하고, 증거에 등급을 매긴다 모든 실패가 같은 실패는 아니었다.\n종류 예 대응 소표본 우연 한 표본에서만 좋았던 상호작용 seed 반복, 분리된 표본 탐색-확인 과적합 OVR(+0.000227 → -0.000526), ExactTE 탐색 표본과 확인 표본 분리 단독 모델과 최종 조합의 불일치 단독 +0.000023, 블렌드 -0.000078 최종 소비자 점수로 확인 해상도 한계 같은 소수점 5자리 같은 점수 ≠ 증거 증거 등급을 따로 둔 이유는, 많이 실행한 것이 곧 선명한 결론이 아니기 때문이다.\n등급 의미 확인됨 분리된 표본과 Public에서 모두 재현 좁은 범위에서만 일부 검증에서만 양수 반복해서 부정적 여러 번 시험해 기각 미해결 표시 점수가 같아 판단 불가 최소 319개의 base/보조 fit(메타 모델까지 339개)을 추적했고, 측정된 학습 시간만 약 3시간 56분이었다.\n이 사례에서 가져갈 것 입력부터 점검한다(수치형 LabelEncoder 같은 버그가 큰 개선을 숨긴다). 고르는 데이터와 채점하는 데이터를 분리한다(nested, 새 fold, 별도 표본). 로컬과 Public이 갈리면 원인 후보를 목록으로 쓰고 하나씩 검증한다. 약한 모델을 더하지 않는다. 앙상블은 틀리는 방식이 다르고 충분히 강해야 한다. 실험은 재현 가능하게 운영한다(fold·확률 캐시, 설정·결과 기록). 작은 차이는 잡음일 수 있다. 같은 숫자는 증명이 아니다. 실패와 기각을 기록하는 것이 다음 실험의 지도를 만든다. 출처: 내 글 — Kaggle Playground S6E7 개인 도전 회고 16편(2026-07-12), 711편(2026-07-15: Balanced Accuracy와 기준점, 피처 실험과 앙상블, 외부 anchor와 한 행의 교정, 실패 분류와 증거 등급, 최종 제출과 재현 가능한 운영), 팀 프로젝트 12~14편(2026-07-17), 0.88188에서 0.95005까지(2026-07-20), Kaggle House Prices 첫 프로젝트 회고(2026-07-06). 보강: 확률 가중치 보정 원리의 순수 Python 재현.\n총평 이 글의 한 줄: 로컬 최고점이 Public 최저점이 된 날\n내가 틀린 곳: 처음에는 “분포가 종 모양이니 그래프 몇 개로 경계가 보이겠다\"고 생각했다.\n이어서: 머신러닝에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검\n이전 글: 비지도 학습과 시계열 — 정답 없이 구조를 찾고, 시간 순서를 지킨다\n다음 글: 머신러닝에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검\n연재 안내: 머신러닝 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "1303",
+  "inLanguage": "en",
+  "datePublished": "2026-11-04T00:00:00Z",
+  "dateModified": "2026-11-04T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/ml-ref-07-case-kaggle/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날
+    </h1>
+    <div class="post-description">
+      로컬 최고점이 Public 최저점이 된 날. 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>7 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EB%AC%B8%EC%A0%9C%EC%99%80-%EC%A7%80%ED%91%9C">문제와 지표</a></li>
+<li><a href="#%EB%8B%A8%EA%B3%84-1-%EB%B2%A0%EC%9D%B4%EC%8A%A4%EB%9D%BC%EC%9D%B8%EC%9D%84-%EC%9D%98%EC%8B%AC%ED%95%9C%EB%8B%A4">단계 1 — 베이스라인을 의심한다</a></li>
+<li><a href="#%EB%8B%A8%EA%B3%84-2-%EC%B9%98%EB%AA%85%EC%A0%81-%EB%B2%84%EA%B7%B8-%EC%88%98%EC%B9%98%ED%98%95%EC%9D%84-labelencoder%EB%A1%9C">단계 2 — 치명적 버그: 수치형을 LabelEncoder로</a></li>
+<li><a href="#%EB%8B%A8%EA%B3%84-3-%ED%99%95%EB%A5%A0-%EB%B3%B4%EC%A0%95%EA%B3%BC-nested-%EA%B2%80%EC%A6%9D">단계 3 — 확률 보정과 nested 검증</a></li>
+<li><a href="#%EB%8B%A8%EA%B3%84-4-%EC%95%99%EC%83%81%EB%B8%94-%EB%8D%94%ED%95%98%EB%8A%94-%EB%AA%A8%EB%8D%B8%EC%9D%98-%EC%A7%88%EC%9D%B4-%EC%A4%91%EC%9A%94%ED%95%98%EB%8B%A4">단계 4 — 앙상블: 더하는 모델의 질이 중요하다</a></li>
+<li><a href="#%EB%8B%A8%EA%B3%84-5-%ED%8A%9C%EB%8B%9D%EC%9D%80-%EC%8B%9C%EA%B0%84%EB%B6%80%ED%84%B0-%EC%9E%AC%EA%B3%A0-%EA%B2%B0%EA%B3%BC%EC%9D%98-%EB%AA%A8%EC%96%91%EC%9D%84-%EC%9D%BD%EB%8A%94%EB%8B%A4">단계 5 — 튜닝은 시간부터 재고, 결과의 &ldquo;모양&quot;을 읽는다</a></li>
+<li><a href="#%EB%8B%A8%EA%B3%84-6-%EB%8D%94-%EC%95%88-%EC%98%A4%EB%A5%B4%EB%8A%94-%EA%B1%B0-%EC%95%84%EB%83%90%EB%9D%BC%EB%8A%94-%EC%A7%88%EB%AC%B8%EA%B3%BC-eda">단계 6 — &ldquo;더 안 오르는 거 아냐?&ldquo;라는 질문과 EDA</a></li>
+<li><a href="#%EB%8B%A8%EA%B3%84-7-%EB%A1%9C%EC%BB%AC-%EC%B5%9C%EA%B3%A0%EC%A0%90%EC%9D%B4-public-%EC%B5%9C%EC%A0%80%EC%A0%90%EC%9D%B4-%EB%90%9C-%EB%82%A0">단계 7 — 로컬 최고점이 Public 최저점이 된 날</a></li>
+<li><a href="#%EC%8B%A4%ED%8C%A8%EB%A5%BC-%EB%B6%84%EB%A5%98%ED%95%98%EA%B3%A0-%EC%A6%9D%EA%B1%B0%EC%97%90-%EB%93%B1%EA%B8%89%EC%9D%84-%EB%A7%A4%EA%B8%B4%EB%8B%A4">실패를 분류하고, 증거에 등급을 매긴다</a></li>
+<li><a href="#%EC%9D%B4-%EC%82%AC%EB%A1%80%EC%97%90%EC%84%9C-%EA%B0%80%EC%A0%B8%EA%B0%88-%EA%B2%83">이 사례에서 가져갈 것</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<blockquote>
+<p>이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 <strong>교훈만</strong> 추려 쓴 것이다. 숫자는 내 블로그 회고 글에 적은 값이다. 앞 절의 원리가 실제 프로젝트에서 어떻게 나타났는지 보는 것이 목적이다.</p>
+</blockquote>
+<h2 id="문제와-지표">문제와 지표<a hidden class="anchor" aria-hidden="true" href="#문제와-지표">#</a></h2>
+<ul>
+<li>목표: 학생의 <code>health_condition</code>을 <code>at-risk</code>, <code>fit</code>, <code>unhealthy</code> 3개로 분류.</li>
+<li>데이터: 훈련 690,088행, 테스트 295,753행, 원본 입력 13개(수치형 7, 범주형 6).</li>
+<li>클래스: <code>at-risk</code> 약 85.9%, <code>unhealthy</code> 약 8.4%, <code>fit</code> 약 5.8% — <strong>강한 불균형</strong>.</li>
+<li>평가지표: <strong>Balanced Accuracy</strong>(<a href="/learning/ml-ref-03-classification/">6.3</a>) — 클래스별 재현율의 평균.</li>
+</ul>
+<blockquote>
+<p><strong>함정</strong> 처음에는 &ldquo;분포가 종 모양이니 그래프 몇 개로 경계가 보이겠다&quot;고 생각했다. 분포가 그럴듯한 것과 <strong>점수가 오르는 것은 다른 문제</strong>였다. 그리고 이 지표에서는 <strong>모든 행의 가치가 같지 않다</strong>(희소 클래스 한 행이 다수 클래스 한 행보다 훨씬 비싸다). 모델링이라기보다 <strong>지표의 경제학</strong>에 가까웠다.</p>
+</blockquote>
+<h2 id="단계-1--베이스라인을-의심한다">단계 1 — 베이스라인을 의심한다<a hidden class="anchor" aria-hidden="true" href="#단계-1--베이스라인을-의심한다">#</a></h2>
+<p>기존에 받아 둔 코드 두 벌을 <strong>먼저 뜯어봤다.</strong> 실제로 실행되어 숫자가 나온 것은 SGD 베이스라인(홀드아웃 balanced accuracy 0.884) 하나뿐이었고, 나머지는 <strong>한 번도 전체 데이터로 돌려 보지 않은 아이디어</strong>였다.</p>
+<p><strong>교훈:</strong> &ldquo;있는 코드&quot;와 &ldquo;검증된 결과&quot;는 다르다. 무엇이 <strong>실제로 실행되어 숫자가 나왔는지</strong>부터 가른다.</p>
+<h2 id="단계-2--치명적-버그-수치형을-labelencoder로">단계 2 — 치명적 버그: 수치형을 LabelEncoder로<a hidden class="anchor" aria-hidden="true" href="#단계-2--치명적-버그-수치형을-labelencoder로">#</a></h2>
+<p>모든 컬럼을 문자열로 읽어 <strong>수치형까지 전부 LabelEncoder</strong>로 바꾸고 있었다. <code>sleep_duration = 7.23</code>이 &ldquo;문자열 <code>7.23</code>&ldquo;으로 취급되어 <strong>알파벳 순서의 임의의 정수</strong>가 되었다. 모델은 수면 시간의 <strong>크기와 순서 정보를 완전히 잃었다.</strong> 결측은 모두 0으로 채워졌다.</p>
+<p>수정: 수치형은 <strong>진짜 숫자로 읽고 결측은 NaN 그대로</strong> 두어 LightGBM이 결측 방향을 직접 배우게 했고, 범주형은 훈련+테스트 어휘로 <code>Categorical</code> 처리했다. 거기에 <code>class_weight='balanced'</code>와 <strong>전체 데이터 5-Fold OOF</strong>를 붙였다. 결과는 로컬 OOF 0.932, Public 0.934로 <strong>원래 0.882에서 +0.05 이상</strong>이었다.</p>
+<p><strong>교훈:</strong> 6.1의 &ldquo;범주를 숫자로 바꿀 때 순서를 만들지 않는다&quot;의 실사례. <strong>모델을 바꾸기 전에 입력부터 점검</strong>한다. 큰 개선은 알고리즘이 아니라 버그 수정에서 나왔다.</p>
+<h2 id="단계-3--확률-보정과-nested-검증">단계 3 — 확률 보정과 nested 검증<a hidden class="anchor" aria-hidden="true" href="#단계-3--확률-보정과-nested-검증">#</a></h2>
+<p>클래스별 확률에 <strong>가중치를 곱하고 argmax</strong>를 다시 취하면 결정 경계가 소수 클래스 쪽으로 움직인다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">predict_with_weights</span>(prob_rows, weights):
+</span></span><span style="display:flex;"><span>    out <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> prob_rows:
+</span></span><span style="display:flex;"><span>        scaled <span style="color:#f92672">=</span> [p <span style="color:#f92672">*</span> w <span style="color:#66d9ef">for</span> p, w <span style="color:#f92672">in</span> zip(row, weights)]
+</span></span><span style="display:flex;"><span>        out<span style="color:#f92672">.</span>append(scaled<span style="color:#f92672">.</span>index(max(scaled)))
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> out
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">balanced_acc</span>(actual, pred, classes<span style="color:#f92672">=</span>(<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>)):
+</span></span><span style="display:flex;"><span>    rec <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> c <span style="color:#f92672">in</span> classes:
+</span></span><span style="display:flex;"><span>        idx <span style="color:#f92672">=</span> [i <span style="color:#66d9ef">for</span> i, a <span style="color:#f92672">in</span> enumerate(actual) <span style="color:#66d9ef">if</span> a <span style="color:#f92672">==</span> c]
+</span></span><span style="display:flex;"><span>        rec<span style="color:#f92672">.</span>append(sum(pred[i] <span style="color:#f92672">==</span> c <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> idx) <span style="color:#f92672">/</span> len(idx))
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> sum(rec) <span style="color:#f92672">/</span> len(rec)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 클래스 0이 다수. 모델이 소수 클래스(1, 2)를 확률적으로는 높게 보지만 argmax에서는 밀린다</span>
+</span></span><span style="display:flex;"><span>actual <span style="color:#f92672">=</span> [<span style="color:#ae81ff">0</span>] <span style="color:#f92672">*</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">+</span> [<span style="color:#ae81ff">1</span>] <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">+</span> [<span style="color:#ae81ff">2</span>] <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span>
+</span></span><span style="display:flex;"><span>probs <span style="color:#f92672">=</span> ([[<span style="color:#ae81ff">0.70</span>, <span style="color:#ae81ff">0.20</span>, <span style="color:#ae81ff">0.10</span>]] <span style="color:#f92672">*</span> <span style="color:#ae81ff">8</span>
+</span></span><span style="display:flex;"><span>         <span style="color:#f92672">+</span> [[<span style="color:#ae81ff">0.45</span>, <span style="color:#ae81ff">0.50</span>, <span style="color:#ae81ff">0.05</span>]] <span style="color:#f92672">+</span> [[<span style="color:#ae81ff">0.52</span>, <span style="color:#ae81ff">0.43</span>, <span style="color:#ae81ff">0.05</span>]]
+</span></span><span style="display:flex;"><span>         <span style="color:#f92672">+</span> [[<span style="color:#ae81ff">0.45</span>, <span style="color:#ae81ff">0.05</span>, <span style="color:#ae81ff">0.50</span>]] <span style="color:#f92672">+</span> [[<span style="color:#ae81ff">0.52</span>, <span style="color:#ae81ff">0.05</span>, <span style="color:#ae81ff">0.43</span>]])
+</span></span><span style="display:flex;"><span>raw <span style="color:#f92672">=</span> predict_with_weights(probs, (<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>))
+</span></span><span style="display:flex;"><span>tuned <span style="color:#f92672">=</span> predict_with_weights(probs, (<span style="color:#ae81ff">0.8</span>, <span style="color:#ae81ff">1.3</span>, <span style="color:#ae81ff">1.3</span>))        <span style="color:#75715e"># 다수 클래스를 누르고 소수를 올린다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> balanced_acc(actual, tuned) <span style="color:#f92672">&gt;</span> balanced_acc(actual, raw)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> balanced_acc(actual, raw) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0.7</span> <span style="color:#f92672">and</span> balanced_acc(actual, tuned) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0.8</span>
+</span></span></code></pre></div><p>학습에 몇십 분이 걸리므로 <strong>학습 단계와 보정 단계를 분리</strong>했다. 학습이 끝나면 OOF 확률·테스트 확률·fold 정보를 <strong>캐시로 저장</strong>하고, 보정 스크립트는 캐시만 읽어 <strong>몇 초 만에 반복 탐색</strong>했다.</p>
+<p>그런데 탐색 범위를 넓힐 때마다 <strong>가중치가 범위 경계에 딱 붙었다.</strong> 이것은 &ldquo;범위를 넓히면 진짜 좋아진다&quot;일 수도, &ldquo;탐색한 데이터와 채점한 데이터가 같아서 낙관적&quot;일 수도 있다. 이를 가르려고 <strong>nested CV</strong>(<a href="/learning/ml-ref-05-validation/">6.5</a>)로 정직성을 확인했다.</p>
+<p><strong>교훈:</strong> ① 비싼 단계와 싼 단계를 <strong>캐시로 분리</strong>하면 실험 속도가 달라진다. ② <strong>경계에 붙는 하이퍼파라미터</strong>는 경고 신호다. ③ 고르는 데이터와 채점하는 데이터를 분리한다.</p>
+<h2 id="단계-4--앙상블-더하는-모델의-질이-중요하다">단계 4 — 앙상블: 더하는 모델의 질이 중요하다<a hidden class="anchor" aria-hidden="true" href="#단계-4--앙상블-더하는-모델의-질이-중요하다">#</a></h2>
+<ul>
+<li>보정만 쥐어짜면 개선폭이 +0.5 → +0.3 → +0.1점으로 <strong>줄었다.</strong> 같은 모델의 확률을 더 짜는 대신 <strong>다른 모델</strong>을 더하기로 했다.</li>
+<li><strong>CatBoost</strong>(범주형을 네이티브로 처리, <code>Balanced</code> 클래스 가중)는 단독 raw OOF 0.949로 LightGBM 단독(0.923)보다 <strong>훨씬 높았다.</strong> 학습 단계의 불균형 처리가 후처리 보정의 상당 부분을 대신했다.</li>
+<li><strong>LightGBM + CatBoost 블렌드</strong>는 nested 0.9495로 단독보다 확실히 나았다. 이번에는 가중치가 범위 <strong>안쪽</strong>에서 멈췄고, 이를 진짜 최적점의 신호로 읽었다.</li>
+<li><strong>XGBoost</strong>를 세 번째로 더했더니 단독이 0.9236로 약해서, 3모델 스태킹(0.9494)이 <strong>2모델 블렌드(0.9495)보다 낮았다.</strong> 채택하지 않았다.</li>
+</ul>
+<p><strong>교훈:</strong> 6.4의 &ldquo;약한 모델을 더하면 희석된다&quot;의 실측. <strong>실패한 시도(negative result)도 결과</strong>로 기록한다. fold를 모델들이 <strong>똑같이</strong> 쓰도록 캐시한 것이 블렌드의 전제였다.</p>
+<h2 id="단계-5--튜닝은-시간부터-재고-결과의-모양을-읽는다">단계 5 — 튜닝은 시간부터 재고, 결과의 &ldquo;모양&quot;을 읽는다<a hidden class="anchor" aria-hidden="true" href="#단계-5--튜닝은-시간부터-재고-결과의-모양을-읽는다">#</a></h2>
+<p>CatBoost 튜닝에서 트리 깊이 상한을 10까지 열어 둔 것이 첫 실수였다. 대칭 트리는 리프 수가 <code>2^깊이</code>라 <strong>깊이가 늘면 시간이 비선형으로 폭증</strong>한다. 13 트라이얼에 56분이 걸려 <strong>예상(20~40분)과 완전히 어긋났다.</strong></p>
+<p>40개 트라이얼의 점수가 0.947~0.9488에 <strong>촘촘히</strong> 몰렸다(차이 0.002 미만). 이는 <strong>이 모델은 하이퍼파라미터에 둔감하고, 기본값이 이미 최적점 근처</strong>라는 뜻이었다. 전체 재학습 효과도 +0.0003에 그쳤다.</p>
+<p><strong>교훈:</strong> ① 탐색을 시작하기 전에 <strong>트라이얼 하나의 시간</strong>을 재서 전체를 추정한다. ② 점수가 촘촘히 몰려 있다는 것은 &ldquo;이 레버는 이미 거의 당겨졌다&quot;는 <strong>정보</strong>다.</p>
+<h2 id="단계-6--더-안-오르는-거-아냐라는-질문과-eda">단계 6 — &ldquo;더 안 오르는 거 아냐?&ldquo;라는 질문과 EDA<a hidden class="anchor" aria-hidden="true" href="#단계-6--더-안-오르는-거-아냐라는-질문과-eda">#</a></h2>
+<p>튜닝 이득이 작자 스스로 물었다. &ldquo;안 해본 것에서 더 오를 가능성이 정말 없는가?&rdquo; 정직하게 답하려고 <strong>EDA를 처음부터</strong> 다시 했다. 피처 엔지니어링을 &ldquo;기대 효과 낮음&quot;으로 미리 낮춘 것은 <strong>남의 코드가 &ldquo;신호가 별로 없다&quot;고 한 것에 기댄 성급한 판단</strong>이었다.</p>
+<ul>
+<li>상호정보량(MI): 수치형 1위 <code>sleep_duration</code>, 범주형 1위 <code>stress_level</code>. <code>diet_type</code>, <code>gender</code>는 거의 잡음.</li>
+<li><code>stress_level = medium</code>이면 **99.4%가 <code>at-risk</code>**로 사실상 결정적이었다.</li>
+<li><code>stress_level × physical_activity_level</code> 9개 조합 중 <strong>딱 하나</strong>(저스트레스+활동적)만 <code>fit</code> 비율이 57.9%로 튀고, 나머지는 거의 규칙처럼 깨끗했다.</li>
+</ul>
+<p>앞선 코드들은 개별 분포는 그렸지만 <strong>클래스별로 쪼개거나 두 범주형을 조합해 본 적이 없었다.</strong> 그래서 아무도 먼저 못 봤다.</p>
+<p><strong>교훈:</strong> 남의 결론을 <strong>내가 직접 확인하기 전에는 가정</strong>으로 둔다. 교차표(두 범주형의 조합)는 트리 앙상블도 자동으로는 잘 못 찾는 구조를 드러낸다.</p>
+<h2 id="단계-7--로컬-최고점이-public-최저점이-된-날">단계 7 — 로컬 최고점이 Public 최저점이 된 날<a hidden class="anchor" aria-hidden="true" href="#단계-7--로컬-최고점이-public-최저점이-된-날">#</a></h2>
+<p>재현 가능한 <strong>LightGBM+CatBoost 블렌드</strong>가 Public <strong>0.95005</strong>로 첫 챔피언이 되었다. 이후 아이디어를 하나씩 시험했다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>후보</th>
+					<th style="text-align: right">로컬</th>
+					<th style="text-align: right">Public</th>
+					<th>해석</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>블렌드(챔피언)</td>
+					<td style="text-align: right">약 0.9498</td>
+					<td style="text-align: right">0.95005</td>
+					<td>기준</td>
+			</tr>
+			<tr>
+					<td>ExactTE beta 1.15</td>
+					<td style="text-align: right">0.949961</td>
+					<td style="text-align: right">0.94981</td>
+					<td>로컬 양수, Public 음수</td>
+			</tr>
+			<tr>
+					<td>ExactTE beta 1.00</td>
+					<td style="text-align: right"><strong>0.950192</strong></td>
+					<td style="text-align: right"><strong>0.94924</strong></td>
+					<td>가장 큰 불일치</td>
+			</tr>
+			<tr>
+					<td>블렌드+ExactTE 30%</td>
+					<td style="text-align: right">0.950119</td>
+					<td style="text-align: right">0.94967</td>
+					<td>주입할수록 악화</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>가장 높은 로컬 점수가 가장 낮은 Public 점수</strong>가 되었다(<a href="/learning/ml-ref-05-validation/">6.5</a>). 이 밖에 seed 앙상블, OVR, 외부 원본 데이터 추가, LDA 피처, pairwise 모델, 전역 모델 주입이 모두 <strong>최종적으로 기각</strong>되었다. 좋아 보였던 <code>sleep</code> 상호작용(<code>+0.000675</code>)은 seed와 fold를 반복하자 <code>-0.000035</code>가 되었다.</p>
+<blockquote>
+<p>한 번 강하게 나온 상호작용은 <strong>발견</strong>이지 <strong>증명</strong>이 아니다.</p>
+</blockquote>
+<p>그 뒤에는 Public 점수가 파일명에 적힌 <strong>외부 제출을 새 기준점(anchor)으로 삼고</strong>, 모델이 매우 확신하는 <strong>희소한 한 행만 고치는</strong> 실험을 했다. 한 행을 <code>fit → at-risk</code>로 바꾼 제출이 0.95112 → 0.95113을 만들었지만, 이 성공을 <strong>넓은 규칙으로 일반화하면 모두 실패</strong>했다.</p>
+<h2 id="실패를-분류하고-증거에-등급을-매긴다">실패를 분류하고, 증거에 등급을 매긴다<a hidden class="anchor" aria-hidden="true" href="#실패를-분류하고-증거에-등급을-매긴다">#</a></h2>
+<p>모든 실패가 같은 실패는 아니었다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>종류</th>
+					<th>예</th>
+					<th>대응</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>소표본 우연</td>
+					<td>한 표본에서만 좋았던 상호작용</td>
+					<td>seed 반복, 분리된 표본</td>
+			</tr>
+			<tr>
+					<td>탐색-확인 과적합</td>
+					<td>OVR(<code>+0.000227 → -0.000526</code>), ExactTE</td>
+					<td>탐색 표본과 확인 표본 분리</td>
+			</tr>
+			<tr>
+					<td>단독 모델과 최종 조합의 불일치</td>
+					<td>단독 <code>+0.000023</code>, 블렌드 <code>-0.000078</code></td>
+					<td><strong>최종 소비자 점수</strong>로 확인</td>
+			</tr>
+			<tr>
+					<td>해상도 한계</td>
+					<td>같은 소수점 5자리</td>
+					<td>같은 점수 ≠ 증거</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>증거 등급</strong>을 따로 둔 이유는, 많이 실행한 것이 곧 선명한 결론이 아니기 때문이다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>등급</th>
+					<th>의미</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>확인됨</td>
+					<td>분리된 표본과 Public에서 모두 재현</td>
+			</tr>
+			<tr>
+					<td>좁은 범위에서만</td>
+					<td>일부 검증에서만 양수</td>
+			</tr>
+			<tr>
+					<td>반복해서 부정적</td>
+					<td>여러 번 시험해 기각</td>
+			</tr>
+			<tr>
+					<td>미해결</td>
+					<td>표시 점수가 같아 판단 불가</td>
+			</tr>
+	</tbody>
+</table>
+<p>최소 <strong>319개의 base/보조 fit</strong>(메타 모델까지 339개)을 추적했고, 측정된 학습 시간만 약 <strong>3시간 56분</strong>이었다.</p>
+<h2 id="이-사례에서-가져갈-것">이 사례에서 가져갈 것<a hidden class="anchor" aria-hidden="true" href="#이-사례에서-가져갈-것">#</a></h2>
+<ol>
+<li><strong>입력부터 점검</strong>한다(수치형 LabelEncoder 같은 버그가 큰 개선을 숨긴다).</li>
+<li><strong>고르는 데이터와 채점하는 데이터를 분리</strong>한다(nested, 새 fold, 별도 표본).</li>
+<li><strong>로컬과 Public이 갈리면</strong> 원인 후보를 목록으로 쓰고 하나씩 검증한다.</li>
+<li><strong>약한 모델을 더하지 않는다.</strong> 앙상블은 틀리는 방식이 다르고 충분히 강해야 한다.</li>
+<li><strong>실험은 재현 가능하게</strong> 운영한다(fold·확률 캐시, 설정·결과 기록).</li>
+<li><strong>작은 차이는 잡음일 수 있다.</strong> 같은 숫자는 증명이 아니다.</li>
+<li><strong>실패와 기각을 기록</strong>하는 것이 다음 실험의 지도를 만든다.</li>
+</ol>
+<blockquote>
+<p>출처: 내 글 — Kaggle Playground S6E7 개인 도전 회고 1<del>6편(2026-07-12), 7</del>11편(2026-07-15: Balanced Accuracy와 기준점, 피처 실험과 앙상블, 외부 anchor와 한 행의 교정, 실패 분류와 증거 등급, 최종 제출과 재현 가능한 운영), 팀 프로젝트 12~14편(2026-07-17), 0.88188에서 0.95005까지(2026-07-20), Kaggle House Prices 첫 프로젝트 회고(2026-07-06). 보강: 확률 가중치 보정 원리의 순수 Python 재현.</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 로컬 최고점이 Public 최저점이 된 날</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 처음에는 &ldquo;분포가 종 모양이니 그래프 몇 개로 경계가 보이겠다&quot;고 생각했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/ml-ref-08-checklist/">머신러닝에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/ml-ref-06-unsupervised-timeseries/">비지도 학습과 시계열 — 정답 없이 구조를 찾고, 시간 순서를 지킨다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/ml-ref-08-checklist/">머신러닝에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/ml-ref-00-hub/">머신러닝 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/">머신러닝</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%82%AC%EB%A1%80/">사례</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/ml-ref-06-unsupervised-timeseries/">
+    <span class="title">« Prev</span>
+    <span>비지도 학습과 시계열 — 정답 없이 구조를 찾고, 시간 순서를 지킨다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/dl-ref-01-neural-basics/">
+    <span class="title">Next »</span>
+    <span>신경망의 기본 단위 — 뉴런 = 가중합 &#43; 활성화, 한 층으로는 XOR을 못 푼다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

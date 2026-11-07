@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 딥러닝, 학습의 원리">
+<meta name="description" content="손실을 거꾸로 흘려 가중치를 고친다. 순전파(forward) : 입력 → 층들을 지나 → 예측">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/dl-ref-02-training/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/dl-ref-02-training/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/dl-ref-02-training/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다">
+  <meta property="og:description" content="손실을 거꾸로 흘려 가중치를 고친다. 순전파(forward) : 입력 → 층들을 지나 → 예측">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-04T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-04T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="딥러닝">
+    <meta property="article:tag" content="학습의 원리">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다">
+  <meta name="twitter:description" content="손실을 거꾸로 흘려 가중치를 고친다. 순전파(forward) : 입력 → 층들을 지나 → 예측">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다",
+      "item": "https://Han-think.github.io/learning/dl-ref-02-training/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다",
+  "name": "학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다",
+  "description": "손실을 거꾸로 흘려 가중치를 고친다. 순전파(forward) : 입력 → 층들을 지나 → 예측",
+  "keywords": [
+    "레퍼런스북", "딥러닝", "학습의 원리"
+  ],
+  "articleBody": "목차 학습 = 손실을 줄이는 방향으로 가중치를 고치기 역전파: 연쇄 법칙으로 기울기를 거꾸로 전한다 에포크, 배치, 반복 옵티마이저와 학습률 기울기 소실과 활성화 함수 두 가지 “정규화\"는 다른 것이다 손실 지형과 조기 종료 훈련 로그를 읽는 법 총평 학습 = 손실을 줄이는 방향으로 가중치를 고치기 순전파(forward) : 입력 → 층들을 지나 → 예측 손실(loss) : 예측이 정답과 얼마나 다른가 (숫자 하나) 역전파(backward): 손실을 줄이려면 각 가중치를 어느 쪽으로 얼마 고칠지 계산 (기울기) 갱신(step) : 가중치 ← 가중치 − 학습률 × 기울기 함정 순전파와 역전파가 동시에 일어나는 줄 알았다. 순서대로다. 먼저 순전파로 예측과 손실을 구하고, 그다음 역전파로 기울기를 구하고, 마지막에 옵티마이저가 가중치를 갱신한다.\n역전파: 연쇄 법칙으로 기울기를 거꾸로 전한다 손실은 여러 함수가 합성된 결과다. 합성 함수의 미분은 연쇄 법칙(곱)으로 구한다. 계산 그래프는 “어떤 값이 어떤 값에서 나왔는가\"를 기록해 두고, 역전파는 그 그래프를 거꾸로 따라가며 기울기를 곱해 나간다.\n함정 계산 그래프를 “프로그램이 실행된 로그\"로, 역전파를 “모델의 오류를 찾아내는 검출기\"로 오해했다. 계산 그래프는 미분에 필요한 연결 정보이고, 역전파는 각 가중치가 손실에 얼마나 기여했는지(기울기) 를 계산하는 알고리즘이다. 이 계산을 자동으로 해 주는 것이 자동 미분(autograd) 이다.\n작은 신경망 하나(입력 → w1 → 시그모이드 → w2 → 손실)의 역전파를 손으로 구현하고, 수치 미분과 맞는지(기울기 검사) 확인한다.\nfrom math import exp sigmoid = lambda z: 1 / (1 + exp(-z)) def forward(x, y, w1, w2): z1 = w1 * x a1 = sigmoid(z1) pred = w2 * a1 loss = (pred - y) ** 2 return z1, a1, pred, loss def backward(x, y, w1, w2): z1, a1, pred, loss = forward(x, y, w1, w2) d_pred = 2 * (pred - y) # dL/dpred d_w2 = d_pred * a1 # dL/dw2 = dL/dpred · dpred/dw2 d_a1 = d_pred * w2 # 뒤로 한 칸 전달 d_z1 = d_a1 * a1 * (1 - a1) # 시그모이드의 미분: a(1−a) d_w1 = d_z1 * x # dL/dw1 return d_w1, d_w2 x, y, w1, w2 = 1.5, 0.7, 0.4, -0.3 g1, g2 = backward(x, y, w1, w2) def numeric(f, h=1e-6): return (f(h) - f(-h)) / (2 * h) n1 = numeric(lambda h: forward(x, y, w1 + h, w2)[3]) n2 = numeric(lambda h: forward(x, y, w1, w2 + h)[3]) assert abs(g1 - n1) \u003c 1e-7 and abs(g2 - n2) \u003c 1e-7 # 손으로 구한 기울기 = 수치 미분 이 검사(gradient check)는 직접 구현한 역전파가 맞는지 확인하는 표준 방법이다.\n학습 루프를 돌리면 손실이 줄어든다 w1, w2, lr = 0.4, -0.3, 0.5 losses = [] for _ in range(200): g1, g2 = backward(x, y, w1, w2) w1, w2 = w1 - lr * g1, w2 - lr * g2 # 기울기 반대 방향으로 losses.append(forward(x, y, w1, w2)[3]) assert losses[-1] \u003c losses[0] / 10 assert all(b \u003c= a + 1e-12 for a, b in zip(losses, losses[1:])) # 이 작은 예에서는 매 걸음 손실이 줄어든다 에포크, 배치, 반복 용어 뜻 에포크(epoch) 전체 데이터를 한 번 모두 본 것 배치(batch) 한 번 갱신에 쓰는 데이터 묶음 반복(iteration, step) 배치 하나로 갱신한 횟수 from math import ceil n, batch = 60000, 64 steps_per_epoch = ceil(n / batch) # 한 에포크의 갱신 횟수 assert steps_per_epoch == 938 assert ceil(n / 128) \u003c steps_per_epoch # 배치가 커지면 에포크당 갱신 횟수는 줄어든다 assert steps_per_epoch * 10 == 9380 # 10 에포크 동안의 총 갱신 횟수 함정 미니배치 학습을 “데이터의 일부만 골라 학습하는 것\"으로 알았다. 그렇지 않다. 전체 데이터를 작은 묶음으로 나눠 묶음마다 갱신하고, 한 에포크에 전체를 한 번 다 본다. 배치가 크면 갱신 한 번이 안정적이지만 메모리를 더 쓰고 갱신 횟수가 줄며, 작으면 갱신은 많지만 흔들린다. GPU 메모리가 배치 크기의 상한을 정한다.\n옵티마이저와 학습률 옵티마이저는 기울기를 받아 가중치를 어떻게 바꿀지 정하는 규칙이다(손실 함수는 얼마나 틀렸는지를 재는 것으로 역할이 다르다).\n옵티마이저 아이디어 SGD w ← w − η·g 기본형 Momentum 이전 방향의 관성을 더해 계곡에서 덜 흔들린다 Adam 기울기의 이동 평균과 크기를 이용해 파라미터마다 보폭을 조절 함정 Adam이 만능이라고 생각했다. 대체로 무난하지만 문제·데이터에 따라 SGD+Momentum이 더 낫기도 하다. 중요한 것은 옵티마이저 이름보다 학습률이다(3.5: 너무 크면 발산, 너무 작으면 느림).\n기울기 소실과 활성화 함수 층이 깊으면 역전파에서 기울기가 여러 번 곱해진다. 각 곱이 1보다 작으면 앞쪽 층으로 갈수록 기울기가 0에 가까워져 학습이 멈춘다(기울기 소실).\n시그모이드의 기울기는 최대 0.25다.\nfrom math import exp sigmoid = lambda z: 1 / (1 + exp(-z)) d_sigmoid = lambda z: sigmoid(z) * (1 - sigmoid(z)) assert abs(d_sigmoid(0) - 0.25) \u003c 1e-12 # 최대가 0.25 assert d_sigmoid(10) \u003c 1e-4 and d_sigmoid(-10) \u003c 1e-4 # 양 끝에서는 거의 0 (포화) layers = 10 assert d_sigmoid(0) ** layers \u003c 1e-6 # 시그모이드 10층을 지나면 기울기가 100만분의 1 이하 d_relu = lambda z: 1.0 if z \u003e 0 else 0.0 assert d_relu(3.0) ** layers == 1.0 # ReLU는 양수 구간에서 기울기가 1로 유지 함정 시그모이드의 기울기가 “항상 0\"이라고 생각했다. 0 근처에서는 가장 크고(0.25), 양 끝에서 0에 가까워지는 것이다. 그래서 값이 크게 벗어난 입력에서 학습이 멈춘다. 은닉층에는 ReLU 계열을 기본으로 쓴다(단, 음수 구간의 기울기가 0이라 죽는 뉴런이 생길 수 있다).\n초기화 가중치의 초기 크기가 너무 크거나 작으면 신호가 층을 지나며 폭발하거나 사라진다. 층의 입력 수에 맞춰 분산을 정한다.\n초기화 분산 짝 Xavier(Glorot) ≈ 1/n (입출력 수 평균) 시그모이드·tanh He ≈ 2/n ReLU (ReLU가 절반을 0으로 만드는 것을 보정) import random, statistics as st def propagate(init_var_scale, n=256, layers=20, seed=0): rng = random.Random(seed) x = [rng.gauss(0, 1) for _ in range(n)] for _ in range(layers): sigma = (init_var_scale / n) ** 0.5 z = [sum(rng.gauss(0, sigma) * xi for xi in x) for _ in range(n)] x = [max(0.0, v) for v in z] # ReLU return st.pvariance(x) small = propagate(0.5) # 너무 작게 초기화 → 신호가 사라진다 he = propagate(2.0) # He 초기화 → 크기가 유지된다 big = propagate(8.0) # 너무 크게 → 폭발한다 assert small \u003c 1e-3 * he and big \u003e 1e3 * he 두 가지 “정규화\"는 다른 것이다 함정 이름이 같아 둘을 구분하지 못했고, Batch Normalization이 과적합 방지의 핵심이라고 잘못 생각했다.\n영어 하는 일 대표 규제 Regularization 과적합을 줄이려고 모델의 복잡도에 벌점 L1/L2, Dropout, 조기 종료, 데이터 증강 정규화 Normalization 값의 분포를 안정화해 학습을 쉽게 입력 스케일링, Batch Normalization Batch Norm의 주목적은 학습을 안정·가속하는 것이고, 부수적으로 약한 규제 효과가 있을 뿐이다.\nimport random def dropout(xs, p, rng, training=True): if not training: return list(xs) # 추론 때는 끄지 않고 그대로 keep = 1 - p return [x / keep if rng.random() \u003c keep else 0.0 for x in xs] # 살린 값은 1/keep배로 키운다 rng = random.Random(0) xs = [1.0] * 10000 out = dropout(xs, 0.5, rng) assert 0.45 \u003c sum(v == 0.0 for v in out) / len(out) \u003c 0.55 # 약 절반이 꺼진다 assert abs(sum(out) / len(out) - 1.0) \u003c 0.05 # 기대값은 유지된다 assert dropout(xs, 0.5, rng, training=False) == xs # 평가·추론에서는 끄지 않는다 손실 지형과 조기 종료 손실 함수의 모양(지형)은 포물선처럼 단순하지 않고 골짜기, 평평한 구간, 안장점이 있다. 경사하강법은 지금 자리의 기울기를 따라갈 뿐이다.\n함정 학습이 멈추면 전역 최솟값에 도달했다고 생각했다. 기울기가 작아져서 멈춘 것일 수 있다(평평한 구간). 또 조기 종료를 “파라미터가 최적화되었다는 뜻\"으로 오해했다. 조기 종료는 검증 성능이 더 이상 좋아지지 않을 때 학습을 멈추는 규칙이다(6.4의 early stopping). 초기값에 따라 도착하는 곳이 달라서 여러 초기값(시드) 으로 확인한다.\n훈련 로그를 읽는 법 함정 훈련 손실만 감소하면 모델이 좋아지는 것이라고 믿었다. 검증 손실과 지표를 함께 본다. 훈련 손실은 내려가는데 검증 손실이 올라가면 과적합이다(6.2). 실험마다 설정·시드·결과·체크포인트를 기록해야 비교와 재현이 된다.\n출처: 내 글 — 도함수와 경사하강법(2026-07-20), 역전파와 자동 미분(2026-07-20 오후), 에포크·배치·GPU 환경(2026-07-20 오후), 옵티마이저와 기울기 흐름, 활성화 함수·초기화·기울기 소실, 과적합 방지와 값 정규화(2026-07-21), 손실 지형과 초기값(2026-07-20 오후), PyTorch MLP로 XOR 해결(2026-07-20), 모델 훈련 및 실험 관리 기초(2026-07-20). 보강: 기울기 검사, 시그모이드 기울기 곱, 초기화 분산 실험, Dropout 구현(코드 실행 검증).\n총평 이 글의 한 줄: 손실을 거꾸로 흘려 가중치를 고친다\n내가 틀린 곳: 순전파와 역전파가 동시에 일어나는 줄 알았다. / 계산 그래프를 “프로그램이 실행된 로그\"로, 역전파를 “모델의 오류를 찾아내는 검출기\"로 오해했다.\n이어서: PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다\n이전 글: 신경망의 기본 단위 — 뉴런 = 가중합 + 활성화, 한 층으로는 XOR을 못 푼다\n다음 글: PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다\n연재 안내: 딥러닝·컴퓨터 비전 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "1302",
+  "inLanguage": "en",
+  "datePublished": "2026-11-04T00:00:00Z",
+  "dateModified": "2026-11-04T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/dl-ref-02-training/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다
+    </h1>
+    <div class="post-description">
+      손실을 거꾸로 흘려 가중치를 고친다. 순전파(forward) : 입력 → 층들을 지나 → 예측
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>7 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%ED%95%99%EC%8A%B5-%EC%86%90%EC%8B%A4%EC%9D%84-%EC%A4%84%EC%9D%B4%EB%8A%94-%EB%B0%A9%ED%96%A5%EC%9C%BC%EB%A1%9C-%EA%B0%80%EC%A4%91%EC%B9%98%EB%A5%BC-%EA%B3%A0%EC%B9%98%EA%B8%B0">학습 = 손실을 줄이는 방향으로 가중치를 고치기</a></li>
+<li><a href="#%EC%97%AD%EC%A0%84%ED%8C%8C-%EC%97%B0%EC%87%84-%EB%B2%95%EC%B9%99%EC%9C%BC%EB%A1%9C-%EA%B8%B0%EC%9A%B8%EA%B8%B0%EB%A5%BC-%EA%B1%B0%EA%BE%B8%EB%A1%9C-%EC%A0%84%ED%95%9C%EB%8B%A4">역전파: 연쇄 법칙으로 기울기를 거꾸로 전한다</a></li>
+<li><a href="#%EC%97%90%ED%8F%AC%ED%81%AC-%EB%B0%B0%EC%B9%98-%EB%B0%98%EB%B3%B5">에포크, 배치, 반복</a></li>
+<li><a href="#%EC%98%B5%ED%8B%B0%EB%A7%88%EC%9D%B4%EC%A0%80%EC%99%80-%ED%95%99%EC%8A%B5%EB%A5%A0">옵티마이저와 학습률</a></li>
+<li><a href="#%EA%B8%B0%EC%9A%B8%EA%B8%B0-%EC%86%8C%EC%8B%A4%EA%B3%BC-%ED%99%9C%EC%84%B1%ED%99%94-%ED%95%A8%EC%88%98">기울기 소실과 활성화 함수</a></li>
+<li><a href="#%EB%91%90-%EA%B0%80%EC%A7%80-%EC%A0%95%EA%B7%9C%ED%99%94%EB%8A%94-%EB%8B%A4%EB%A5%B8-%EA%B2%83%EC%9D%B4%EB%8B%A4">두 가지 &ldquo;정규화&quot;는 다른 것이다</a></li>
+<li><a href="#%EC%86%90%EC%8B%A4-%EC%A7%80%ED%98%95%EA%B3%BC-%EC%A1%B0%EA%B8%B0-%EC%A2%85%EB%A3%8C">손실 지형과 조기 종료</a></li>
+<li><a href="#%ED%9B%88%EB%A0%A8-%EB%A1%9C%EA%B7%B8%EB%A5%BC-%EC%9D%BD%EB%8A%94-%EB%B2%95">훈련 로그를 읽는 법</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="학습--손실을-줄이는-방향으로-가중치를-고치기">학습 = 손실을 줄이는 방향으로 가중치를 고치기<a hidden class="anchor" aria-hidden="true" href="#학습--손실을-줄이는-방향으로-가중치를-고치기">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>순전파(forward) : 입력 → 층들을 지나 → 예측
+</span></span><span style="display:flex;"><span>손실(loss)      : 예측이 정답과 얼마나 다른가 (숫자 하나)
+</span></span><span style="display:flex;"><span>역전파(backward): 손실을 줄이려면 각 가중치를 어느 쪽으로 얼마 고칠지 계산 (기울기)
+</span></span><span style="display:flex;"><span>갱신(step)      : 가중치 ← 가중치 − 학습률 × 기울기
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 순전파와 역전파가 <strong>동시에</strong> 일어나는 줄 알았다. <strong>순서대로</strong>다. 먼저 순전파로 예측과 손실을 구하고, 그다음 역전파로 기울기를 구하고, 마지막에 옵티마이저가 가중치를 갱신한다.</p>
+</blockquote>
+<h2 id="역전파-연쇄-법칙으로-기울기를-거꾸로-전한다">역전파: 연쇄 법칙으로 기울기를 거꾸로 전한다<a hidden class="anchor" aria-hidden="true" href="#역전파-연쇄-법칙으로-기울기를-거꾸로-전한다">#</a></h2>
+<p>손실은 여러 함수가 <strong>합성</strong>된 결과다. 합성 함수의 미분은 <strong>연쇄 법칙</strong>(곱)으로 구한다. 계산 그래프는 &ldquo;어떤 값이 어떤 값에서 나왔는가&quot;를 기록해 두고, 역전파는 그 그래프를 <strong>거꾸로</strong> 따라가며 기울기를 곱해 나간다.</p>
+<blockquote>
+<p><strong>함정</strong> 계산 그래프를 &ldquo;프로그램이 실행된 로그&quot;로, 역전파를 &ldquo;모델의 오류를 찾아내는 검출기&quot;로 오해했다. 계산 그래프는 <strong>미분에 필요한 연결 정보</strong>이고, 역전파는 <strong>각 가중치가 손실에 얼마나 기여했는지(기울기)</strong> 를 계산하는 알고리즘이다. 이 계산을 자동으로 해 주는 것이 <strong>자동 미분(autograd)</strong> 이다.</p>
+</blockquote>
+<p>작은 신경망 하나(<code>입력 → w1 → 시그모이드 → w2 → 손실</code>)의 역전파를 손으로 구현하고, <strong>수치 미분과 맞는지</strong>(기울기 검사) 확인한다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> math <span style="color:#f92672">import</span> exp
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sigmoid <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> z: <span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> exp(<span style="color:#f92672">-</span>z))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">forward</span>(x, y, w1, w2):
+</span></span><span style="display:flex;"><span>    z1 <span style="color:#f92672">=</span> w1 <span style="color:#f92672">*</span> x
+</span></span><span style="display:flex;"><span>    a1 <span style="color:#f92672">=</span> sigmoid(z1)
+</span></span><span style="display:flex;"><span>    pred <span style="color:#f92672">=</span> w2 <span style="color:#f92672">*</span> a1
+</span></span><span style="display:flex;"><span>    loss <span style="color:#f92672">=</span> (pred <span style="color:#f92672">-</span> y) <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> z1, a1, pred, loss
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">backward</span>(x, y, w1, w2):
+</span></span><span style="display:flex;"><span>    z1, a1, pred, loss <span style="color:#f92672">=</span> forward(x, y, w1, w2)
+</span></span><span style="display:flex;"><span>    d_pred <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> (pred <span style="color:#f92672">-</span> y)                 <span style="color:#75715e"># dL/dpred</span>
+</span></span><span style="display:flex;"><span>    d_w2 <span style="color:#f92672">=</span> d_pred <span style="color:#f92672">*</span> a1                      <span style="color:#75715e"># dL/dw2 = dL/dpred · dpred/dw2</span>
+</span></span><span style="display:flex;"><span>    d_a1 <span style="color:#f92672">=</span> d_pred <span style="color:#f92672">*</span> w2                      <span style="color:#75715e"># 뒤로 한 칸 전달</span>
+</span></span><span style="display:flex;"><span>    d_z1 <span style="color:#f92672">=</span> d_a1 <span style="color:#f92672">*</span> a1 <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> a1)             <span style="color:#75715e"># 시그모이드의 미분: a(1−a)</span>
+</span></span><span style="display:flex;"><span>    d_w1 <span style="color:#f92672">=</span> d_z1 <span style="color:#f92672">*</span> x                         <span style="color:#75715e"># dL/dw1</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> d_w1, d_w2
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>x, y, w1, w2 <span style="color:#f92672">=</span> <span style="color:#ae81ff">1.5</span>, <span style="color:#ae81ff">0.7</span>, <span style="color:#ae81ff">0.4</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">0.3</span>
+</span></span><span style="display:flex;"><span>g1, g2 <span style="color:#f92672">=</span> backward(x, y, w1, w2)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">numeric</span>(f, h<span style="color:#f92672">=</span><span style="color:#ae81ff">1e-6</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> (f(h) <span style="color:#f92672">-</span> f(<span style="color:#f92672">-</span>h)) <span style="color:#f92672">/</span> (<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> h)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>n1 <span style="color:#f92672">=</span> numeric(<span style="color:#66d9ef">lambda</span> h: forward(x, y, w1 <span style="color:#f92672">+</span> h, w2)[<span style="color:#ae81ff">3</span>])
+</span></span><span style="display:flex;"><span>n2 <span style="color:#f92672">=</span> numeric(<span style="color:#66d9ef">lambda</span> h: forward(x, y, w1, w2 <span style="color:#f92672">+</span> h)[<span style="color:#ae81ff">3</span>])
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> abs(g1 <span style="color:#f92672">-</span> n1) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-7</span> <span style="color:#f92672">and</span> abs(g2 <span style="color:#f92672">-</span> n2) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-7</span>          <span style="color:#75715e"># 손으로 구한 기울기 = 수치 미분</span>
+</span></span></code></pre></div><p>이 검사(gradient check)는 직접 구현한 역전파가 맞는지 확인하는 표준 방법이다.</p>
+<h3 id="학습-루프를-돌리면-손실이-줄어든다">학습 루프를 돌리면 손실이 줄어든다<a hidden class="anchor" aria-hidden="true" href="#학습-루프를-돌리면-손실이-줄어든다">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>w1, w2, lr <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.4</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">0.3</span>, <span style="color:#ae81ff">0.5</span>
+</span></span><span style="display:flex;"><span>losses <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">200</span>):
+</span></span><span style="display:flex;"><span>    g1, g2 <span style="color:#f92672">=</span> backward(x, y, w1, w2)
+</span></span><span style="display:flex;"><span>    w1, w2 <span style="color:#f92672">=</span> w1 <span style="color:#f92672">-</span> lr <span style="color:#f92672">*</span> g1, w2 <span style="color:#f92672">-</span> lr <span style="color:#f92672">*</span> g2          <span style="color:#75715e"># 기울기 반대 방향으로</span>
+</span></span><span style="display:flex;"><span>    losses<span style="color:#f92672">.</span>append(forward(x, y, w1, w2)[<span style="color:#ae81ff">3</span>])
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> losses[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>] <span style="color:#f92672">&lt;</span> losses[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">/</span> <span style="color:#ae81ff">10</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> all(b <span style="color:#f92672">&lt;=</span> a <span style="color:#f92672">+</span> <span style="color:#ae81ff">1e-12</span> <span style="color:#66d9ef">for</span> a, b <span style="color:#f92672">in</span> zip(losses, losses[<span style="color:#ae81ff">1</span>:]))   <span style="color:#75715e"># 이 작은 예에서는 매 걸음 손실이 줄어든다</span>
+</span></span></code></pre></div><h2 id="에포크-배치-반복">에포크, 배치, 반복<a hidden class="anchor" aria-hidden="true" href="#에포크-배치-반복">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>용어</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>에포크(epoch)</strong></td>
+					<td>전체 데이터를 <strong>한 번</strong> 모두 본 것</td>
+			</tr>
+			<tr>
+					<td><strong>배치(batch)</strong></td>
+					<td>한 번 갱신에 쓰는 데이터 <strong>묶음</strong></td>
+			</tr>
+			<tr>
+					<td><strong>반복(iteration, step)</strong></td>
+					<td>배치 하나로 갱신한 <strong>횟수</strong></td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> math <span style="color:#f92672">import</span> ceil
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>n, batch <span style="color:#f92672">=</span> <span style="color:#ae81ff">60000</span>, <span style="color:#ae81ff">64</span>
+</span></span><span style="display:flex;"><span>steps_per_epoch <span style="color:#f92672">=</span> ceil(n <span style="color:#f92672">/</span> batch)                 <span style="color:#75715e"># 한 에포크의 갱신 횟수</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> steps_per_epoch <span style="color:#f92672">==</span> <span style="color:#ae81ff">938</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> ceil(n <span style="color:#f92672">/</span> <span style="color:#ae81ff">128</span>) <span style="color:#f92672">&lt;</span> steps_per_epoch            <span style="color:#75715e"># 배치가 커지면 에포크당 갱신 횟수는 줄어든다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> steps_per_epoch <span style="color:#f92672">*</span> <span style="color:#ae81ff">10</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">9380</span>               <span style="color:#75715e"># 10 에포크 동안의 총 갱신 횟수</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 미니배치 학습을 &ldquo;데이터의 <strong>일부만 골라</strong> 학습하는 것&quot;으로 알았다. 그렇지 않다. <strong>전체 데이터를 작은 묶음으로 나눠</strong> 묶음마다 갱신하고, <strong>한 에포크에 전체를 한 번 다 본다.</strong> 배치가 크면 갱신 한 번이 안정적이지만 메모리를 더 쓰고 갱신 횟수가 줄며, 작으면 갱신은 많지만 흔들린다. GPU 메모리가 배치 크기의 상한을 정한다.</p>
+</blockquote>
+<h2 id="옵티마이저와-학습률">옵티마이저와 학습률<a hidden class="anchor" aria-hidden="true" href="#옵티마이저와-학습률">#</a></h2>
+<p>옵티마이저는 <strong>기울기를 받아 가중치를 어떻게 바꿀지</strong> 정하는 규칙이다(손실 함수는 <strong>얼마나 틀렸는지</strong>를 재는 것으로 역할이 다르다).</p>
+<table>
+	<thead>
+			<tr>
+					<th>옵티마이저</th>
+					<th>아이디어</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>SGD</td>
+					<td><code>w ← w − η·g</code> 기본형</td>
+			</tr>
+			<tr>
+					<td>Momentum</td>
+					<td>이전 방향의 <strong>관성</strong>을 더해 계곡에서 덜 흔들린다</td>
+			</tr>
+			<tr>
+					<td>Adam</td>
+					<td>기울기의 <strong>이동 평균</strong>과 크기를 이용해 <strong>파라미터마다 보폭</strong>을 조절</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> Adam이 <strong>만능</strong>이라고 생각했다. 대체로 무난하지만 문제·데이터에 따라 SGD+Momentum이 더 낫기도 하다. 중요한 것은 옵티마이저 이름보다 <strong>학습률</strong>이다(3.5: 너무 크면 발산, 너무 작으면 느림).</p>
+</blockquote>
+<h2 id="기울기-소실과-활성화-함수">기울기 소실과 활성화 함수<a hidden class="anchor" aria-hidden="true" href="#기울기-소실과-활성화-함수">#</a></h2>
+<p>층이 깊으면 역전파에서 기울기가 <strong>여러 번 곱해진다.</strong> 각 곱이 1보다 작으면 <strong>앞쪽 층으로 갈수록 기울기가 0에 가까워져</strong> 학습이 멈춘다(<strong>기울기 소실</strong>).</p>
+<p>시그모이드의 기울기는 최대 0.25다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> math <span style="color:#f92672">import</span> exp
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sigmoid <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> z: <span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> exp(<span style="color:#f92672">-</span>z))
+</span></span><span style="display:flex;"><span>d_sigmoid <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> z: sigmoid(z) <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> sigmoid(z))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> abs(d_sigmoid(<span style="color:#ae81ff">0</span>) <span style="color:#f92672">-</span> <span style="color:#ae81ff">0.25</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-12</span>                  <span style="color:#75715e"># 최대가 0.25</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> d_sigmoid(<span style="color:#ae81ff">10</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-4</span> <span style="color:#f92672">and</span> d_sigmoid(<span style="color:#f92672">-</span><span style="color:#ae81ff">10</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-4</span>    <span style="color:#75715e"># 양 끝에서는 거의 0 (포화)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>layers <span style="color:#f92672">=</span> <span style="color:#ae81ff">10</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> d_sigmoid(<span style="color:#ae81ff">0</span>) <span style="color:#f92672">**</span> layers <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-6</span>                     <span style="color:#75715e"># 시그모이드 10층을 지나면 기울기가 100만분의 1 이하</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>d_relu <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> z: <span style="color:#ae81ff">1.0</span> <span style="color:#66d9ef">if</span> z <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span> <span style="color:#66d9ef">else</span> <span style="color:#ae81ff">0.0</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> d_relu(<span style="color:#ae81ff">3.0</span>) <span style="color:#f92672">**</span> layers <span style="color:#f92672">==</span> <span style="color:#ae81ff">1.0</span>                      <span style="color:#75715e"># ReLU는 양수 구간에서 기울기가 1로 유지</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 시그모이드의 기울기가 &ldquo;항상 0&quot;이라고 생각했다. <strong>0 근처에서는 가장 크고(0.25), 양 끝에서 0에 가까워지는</strong> 것이다. 그래서 값이 크게 벗어난 입력에서 학습이 멈춘다. 은닉층에는 <strong>ReLU 계열</strong>을 기본으로 쓴다(단, 음수 구간의 기울기가 0이라 죽는 뉴런이 생길 수 있다).</p>
+</blockquote>
+<h3 id="초기화">초기화<a hidden class="anchor" aria-hidden="true" href="#초기화">#</a></h3>
+<p>가중치의 <strong>초기 크기</strong>가 너무 크거나 작으면 신호가 층을 지나며 <strong>폭발하거나 사라진다.</strong> 층의 입력 수에 맞춰 분산을 정한다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>초기화</th>
+					<th>분산</th>
+					<th>짝</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>Xavier(Glorot)</strong></td>
+					<td><code>≈ 1/n</code> (입출력 수 평균)</td>
+					<td>시그모이드·tanh</td>
+			</tr>
+			<tr>
+					<td><strong>He</strong></td>
+					<td><code>≈ 2/n</code></td>
+					<td><strong>ReLU</strong> (ReLU가 절반을 0으로 만드는 것을 보정)</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> random<span style="color:#f92672">,</span> statistics <span style="color:#66d9ef">as</span> st
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">propagate</span>(init_var_scale, n<span style="color:#f92672">=</span><span style="color:#ae81ff">256</span>, layers<span style="color:#f92672">=</span><span style="color:#ae81ff">20</span>, seed<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>):
+</span></span><span style="display:flex;"><span>    rng <span style="color:#f92672">=</span> random<span style="color:#f92672">.</span>Random(seed)
+</span></span><span style="display:flex;"><span>    x <span style="color:#f92672">=</span> [rng<span style="color:#f92672">.</span>gauss(<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>) <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(n)]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(layers):
+</span></span><span style="display:flex;"><span>        sigma <span style="color:#f92672">=</span> (init_var_scale <span style="color:#f92672">/</span> n) <span style="color:#f92672">**</span> <span style="color:#ae81ff">0.5</span>
+</span></span><span style="display:flex;"><span>        z <span style="color:#f92672">=</span> [sum(rng<span style="color:#f92672">.</span>gauss(<span style="color:#ae81ff">0</span>, sigma) <span style="color:#f92672">*</span> xi <span style="color:#66d9ef">for</span> xi <span style="color:#f92672">in</span> x) <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(n)]
+</span></span><span style="display:flex;"><span>        x <span style="color:#f92672">=</span> [max(<span style="color:#ae81ff">0.0</span>, v) <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> z]                         <span style="color:#75715e"># ReLU</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> st<span style="color:#f92672">.</span>pvariance(x)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>small <span style="color:#f92672">=</span> propagate(<span style="color:#ae81ff">0.5</span>)      <span style="color:#75715e"># 너무 작게 초기화 → 신호가 사라진다</span>
+</span></span><span style="display:flex;"><span>he <span style="color:#f92672">=</span> propagate(<span style="color:#ae81ff">2.0</span>)         <span style="color:#75715e"># He 초기화 → 크기가 유지된다</span>
+</span></span><span style="display:flex;"><span>big <span style="color:#f92672">=</span> propagate(<span style="color:#ae81ff">8.0</span>)        <span style="color:#75715e"># 너무 크게 → 폭발한다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> small <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-3</span> <span style="color:#f92672">*</span> he <span style="color:#f92672">and</span> big <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1e3</span> <span style="color:#f92672">*</span> he
+</span></span></code></pre></div><h2 id="두-가지-정규화는-다른-것이다">두 가지 &ldquo;정규화&quot;는 다른 것이다<a hidden class="anchor" aria-hidden="true" href="#두-가지-정규화는-다른-것이다">#</a></h2>
+<blockquote>
+<p><strong>함정</strong> 이름이 같아 둘을 구분하지 못했고, <strong>Batch Normalization이 과적합 방지의 핵심</strong>이라고 잘못 생각했다.</p>
+</blockquote>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>영어</th>
+					<th>하는 일</th>
+					<th>대표</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>규제</strong></td>
+					<td>Regularization</td>
+					<td><strong>과적합을 줄이려고</strong> 모델의 복잡도에 벌점</td>
+					<td>L1/L2, <strong>Dropout</strong>, 조기 종료, 데이터 증강</td>
+			</tr>
+			<tr>
+					<td><strong>정규화</strong></td>
+					<td>Normalization</td>
+					<td>값의 <strong>분포를 안정화</strong>해 학습을 쉽게</td>
+					<td>입력 스케일링, <strong>Batch Normalization</strong></td>
+			</tr>
+	</tbody>
+</table>
+<p>Batch Norm의 주목적은 <strong>학습을 안정·가속</strong>하는 것이고, 부수적으로 약한 규제 효과가 있을 뿐이다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> random
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">dropout</span>(xs, p, rng, training<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> <span style="color:#f92672">not</span> training:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> list(xs)                                    <span style="color:#75715e"># 추론 때는 끄지 않고 그대로</span>
+</span></span><span style="display:flex;"><span>    keep <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> p
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [x <span style="color:#f92672">/</span> keep <span style="color:#66d9ef">if</span> rng<span style="color:#f92672">.</span>random() <span style="color:#f92672">&lt;</span> keep <span style="color:#66d9ef">else</span> <span style="color:#ae81ff">0.0</span> <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> xs]   <span style="color:#75715e"># 살린 값은 1/keep배로 키운다</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>rng <span style="color:#f92672">=</span> random<span style="color:#f92672">.</span>Random(<span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>xs <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1.0</span>] <span style="color:#f92672">*</span> <span style="color:#ae81ff">10000</span>
+</span></span><span style="display:flex;"><span>out <span style="color:#f92672">=</span> dropout(xs, <span style="color:#ae81ff">0.5</span>, rng)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#ae81ff">0.45</span> <span style="color:#f92672">&lt;</span> sum(v <span style="color:#f92672">==</span> <span style="color:#ae81ff">0.0</span> <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> out) <span style="color:#f92672">/</span> len(out) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0.55</span>         <span style="color:#75715e"># 약 절반이 꺼진다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> abs(sum(out) <span style="color:#f92672">/</span> len(out) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1.0</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0.05</span>                        <span style="color:#75715e"># 기대값은 유지된다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> dropout(xs, <span style="color:#ae81ff">0.5</span>, rng, training<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>) <span style="color:#f92672">==</span> xs                  <span style="color:#75715e"># 평가·추론에서는 끄지 않는다</span>
+</span></span></code></pre></div><h2 id="손실-지형과-조기-종료">손실 지형과 조기 종료<a hidden class="anchor" aria-hidden="true" href="#손실-지형과-조기-종료">#</a></h2>
+<p>손실 함수의 모양(지형)은 포물선처럼 단순하지 않고 <strong>골짜기, 평평한 구간, 안장점</strong>이 있다. 경사하강법은 <strong>지금 자리의 기울기</strong>를 따라갈 뿐이다.</p>
+<blockquote>
+<p><strong>함정</strong> 학습이 멈추면 <strong>전역 최솟값에 도달했다</strong>고 생각했다. <strong>기울기가 작아져서 멈춘</strong> 것일 수 있다(평평한 구간). 또 <strong>조기 종료</strong>를 &ldquo;파라미터가 최적화되었다는 뜻&quot;으로 오해했다. 조기 종료는 <strong>검증 성능이 더 이상 좋아지지 않을 때 학습을 멈추는</strong> 규칙이다(6.4의 early stopping). 초기값에 따라 도착하는 곳이 달라서 <strong>여러 초기값(시드)</strong> 으로 확인한다.</p>
+</blockquote>
+<h2 id="훈련-로그를-읽는-법">훈련 로그를 읽는 법<a hidden class="anchor" aria-hidden="true" href="#훈련-로그를-읽는-법">#</a></h2>
+<blockquote>
+<p><strong>함정</strong> 훈련 손실만 감소하면 모델이 좋아지는 것이라고 믿었다. <strong>검증 손실과 지표를 함께</strong> 본다. 훈련 손실은 내려가는데 검증 손실이 올라가면 과적합이다(<a href="/learning/ml-ref-02-regression/">6.2</a>). 실험마다 <strong>설정·시드·결과·체크포인트를 기록</strong>해야 비교와 재현이 된다.</p>
+</blockquote>
+<blockquote>
+<p>출처: 내 글 — 도함수와 경사하강법(2026-07-20), 역전파와 자동 미분(2026-07-20 오후), 에포크·배치·GPU 환경(2026-07-20 오후), 옵티마이저와 기울기 흐름, 활성화 함수·초기화·기울기 소실, 과적합 방지와 값 정규화(2026-07-21), 손실 지형과 초기값(2026-07-20 오후), PyTorch MLP로 XOR 해결(2026-07-20), 모델 훈련 및 실험 관리 기초(2026-07-20). 보강: 기울기 검사, 시그모이드 기울기 곱, 초기화 분산 실험, Dropout 구현(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 손실을 거꾸로 흘려 가중치를 고친다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 순전파와 역전파가 동시에 일어나는 줄 알았다. / 계산 그래프를 &ldquo;프로그램이 실행된 로그&quot;로, 역전파를 &ldquo;모델의 오류를 찾아내는 검출기&quot;로 오해했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/dl-ref-03-frameworks/">PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/dl-ref-01-neural-basics/">신경망의 기본 단위 — 뉴런 = 가중합 + 활성화, 한 층으로는 XOR을 못 푼다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/dl-ref-03-frameworks/">PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/dl-ref-00-hub/">딥러닝·컴퓨터 비전 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EB%94%A5%EB%9F%AC%EB%8B%9D/">딥러닝</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%95%99%EC%8A%B5%EC%9D%98-%EC%9B%90%EB%A6%AC/">학습의 원리</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/ml-ref-04-trees-ensembles/">
+    <span class="title">« Prev</span>
+    <span>트리와 앙상블 — 틀리는 방식이 다른 모델을 섞는다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/ml-ref-02-regression/">
+    <span class="title">Next »</span>
+    <span>회귀와 과적합 — 오차를 재고, 복잡도를 조절한다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

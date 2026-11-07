@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 파이썬, 값, 출력, 조건, 반복">
+<meta name="description" content="타입을 알고, 흐름을 조립한다. print(type(3), type(3.0), type(&#34;3&#34;), type(True), type(None))">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/python-ref-01-basics/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/python-ref-01-basics/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/python-ref-01-basics/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다">
+  <meta property="og:description" content="타입을 알고, 흐름을 조립한다. print(type(3), type(3.0), type(&#34;3&#34;), type(True), type(None))">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="파이썬">
+    <meta property="article:tag" content="값, 출력, 조건, 반복">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다">
+  <meta name="twitter:description" content="타입을 알고, 흐름을 조립한다. print(type(3), type(3.0), type(&#34;3&#34;), type(True), type(None))">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다",
+      "item": "https://Han-think.github.io/learning/python-ref-01-basics/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다",
+  "name": "값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다",
+  "description": "타입을 알고, 흐름을 조립한다. print(type(3), type(3.0), type(\"3\"), type(True), type(None))",
+  "keywords": [
+    "레퍼런스북", "파이썬", "값, 출력, 조건, 반복"
+  ],
+  "articleBody": "목차 값에는 타입이 있다 f-string: 값을 문장에 끼워 넣기 조건문: 참/거짓을 다루는 법 반복문 총평 값에는 타입이 있다 타입 예 메모 int 3 정수 float 3.14 실수 (근사값) str \"안녕\" 문자열 bool True, False 참/거짓 None None 값이 없음 print(type(3), type(3.0), type(\"3\"), type(True), type(None)) print(\"3\" + \"4\") # \"34\" — 문자열끼리는 이어 붙인다 print(3 + 4) # 7 assert \"3\" + \"4\" == \"34\" and 3 + 4 == 7 함정 입력으로 받은 \"3\"과 숫자 3이 같다고 생각했다. 겉모양이 같아도 타입이 다르면 연산이 다르다. input()은 항상 문자열을 돌려주므로 계산 전에 int()·float()로 바꾼다.\nprint()의 sep(구분자)와 end(끝 문자)로 출력 모양을 정할 수 있다.\nprint(\"a\", \"b\", \"c\", sep=\"-\", end=\"!\\n\") # a-b-c! f-string: 값을 문장에 끼워 넣기 name, score, ratio = \"민수\", 92.456, 0.8734 print(f\"{name}님의 점수는 {score:.1f}점\") # 소수 첫째 자리까지 print(f\"합격률 {ratio:.1%}\") # 백분율 print(f\"{'번호':\u003e4} {'이름':\u003c6}|\") # 오른쪽/왼쪽 정렬 print(f\"{1234567:,}\") # 천 단위 쉼표 assert f\"{score:.1f}\" == \"92.5\" and f\"{ratio:.1%}\" == \"87.3%\" and f\"{1234567:,}\" == \"1,234,567\" 형식 의미 {x:.2f} 소수 둘째 자리 {x:,} 천 단위 쉼표 {x:\u003e8} / {x:\u003c8} 폭 8로 오른쪽/왼쪽 정렬 {x:.1%} 백분율 구구단처럼 모양이 같은 줄을 반복 출력할 때 정렬 지정자가 특히 쓸모가 있다.\n조건문: 참/거짓을 다루는 법 def bmi_label(bmi): if bmi \u003c 18.5: return \"저체중\" elif bmi \u003c 25: return \"정상\" else: return \"과체중 이상\" assert [bmi_label(x) for x in (17, 22, 30)] == [\"저체중\", \"정상\", \"과체중 이상\"] if → elif → else는 위에서부터 처음 참인 한 곳만 실행한다. 조건에서는 ==(같은지 비교)이고 =(대입)이 아니다. and, or, not으로 조건을 합친다. 함정 구간 조건(예: 18.5 이상 25 미만)을 if bmi \u003e 18.5 and bmi \u003c 25로 쓰고 경계값이 빠졌다. 경계가 어느 쪽에 포함되는지(\u003c와 \u003c=)를 먼저 정하고 쓴다. [보강] 파이썬은 18.5 \u003c= bmi \u003c 25처럼 연쇄 비교를 쓸 수 있다.\nbmi = 22 assert (18.5 \u003c= bmi \u003c 25) is True 빈 값은 거짓이다 for v in (0, \"\", [], {}, None): assert not v # 모두 False로 취급된다 assert bool(\"0\") is True # 문자열 \"0\"은 비어 있지 않으므로 True 함정 \"0\"이 거짓일 줄 알았다. 숫자 0은 거짓이지만 문자열 \"0\"은 내용이 있어 참이다.\n반복문 for와 range total = 0 for i in range(1, 6): # 1, 2, 3, 4, 5 (끝값 6은 포함하지 않는다) total += i assert total == 15 assert list(range(0, 10, 3)) == [0, 3, 6, 9] # 시작, 끝(미포함), 증감 함정 range(1, 5)가 5까지 간다고 생각했다. 끝값은 포함하지 않는다. 합계 같은 누적(accumulator)은 반복문 밖에서 0으로 시작해야 한다(반복 안에서 0으로 만들면 매번 초기화된다).\nwhile과 break n = 0 while True: n += 1 if n % 7 == 0: break # 조건이 맞으면 반복을 끝낸다 assert n == 7 # 메뉴 반복의 기본형: 종료 선택이 나올 때까지 choices = iter([\"1\", \"2\", \"q\"]) done = [] while True: c = next(choices) if c == \"q\": break done.append(c) assert done == [\"1\", \"2\"] 함정 while 안에서 조건에 쓰이는 변수를 갱신하지 않아 무한 반복이 됐다. 반복마다 종료 조건에 가까워지는 무언가(카운터 증가, 입력 갱신)가 있어야 한다. break는 조건문 안에서 반복을 즉시 끝내는 장치다.\nenumerate로 순위 매기기 scores = {\"A\": 90, \"B\": 85, \"C\": 70} for rank, (name, s) in enumerate(sorted(scores.items(), key=lambda kv: kv[1], reverse=True), start=1): print(f\"{rank}위 {name} {s}\") assert [n for n, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True)] == [\"A\", \"B\", \"C\"] enumerate(iterable, start=1)은 번호와 값을 함께 돌려준다. 인덱스를 직접 세는 변수가 필요 없다.\nFizzBuzz로 조건 순서 배우기 def fizzbuzz(n): if n % 15 == 0: # 가장 좁은 조건을 먼저 return \"FizzBuzz\" if n % 3 == 0: return \"Fizz\" if n % 5 == 0: return \"Buzz\" return str(n) assert [fizzbuzz(i) for i in (3, 5, 15, 7)] == [\"Fizz\", \"Buzz\", \"FizzBuzz\", \"7\"] 함정 3의 배수 조건을 먼저 쓰면 15가 “Fizz\"로 끝난다. 더 좁은(더 구체적인) 조건을 먼저 검사한다. 조건 순서는 결과를 바꾼다.\n출처: 내 글 — 기본 타입·print·변수, f-string·구구단·출력 포맷(2026-06-02, 06-08), 조건·Boolean·BMI(2026-06-02), for·range·누적(2026-06-02), while·break·FizzBuzz(2026-06-02), enumerate 순위 출력(2026-06-08), while 메뉴 설계(2026-06-08). 보강: 연쇄 비교, 거짓으로 취급되는 값(코드 실행 검증).\n총평 이 글의 한 줄: 타입을 알고, 흐름을 조립한다\n내가 틀린 곳: 입력으로 받은 “3\"과 숫자 3이 같다고 생각했다. / 구간 조건(예: 18.5 이상 25 미만)을 if bmi \u003e 18.5 and bmi \u003c 25로 쓰고 경계값이 빠졌…\n이어서: 함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다\n다음 글: 함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다\n연재 안내: 파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "702",
+  "inLanguage": "en",
+  "datePublished": "2026-11-02T00:00:00Z",
+  "dateModified": "2026-11-02T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/python-ref-01-basics/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다
+    </h1>
+    <div class="post-description">
+      타입을 알고, 흐름을 조립한다. print(type(3), type(3.0), type(&#34;3&#34;), type(True), type(None))
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>4 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EA%B0%92%EC%97%90%EB%8A%94-%ED%83%80%EC%9E%85%EC%9D%B4-%EC%9E%88%EB%8B%A4">값에는 타입이 있다</a></li>
+<li><a href="#f-string-%EA%B0%92%EC%9D%84-%EB%AC%B8%EC%9E%A5%EC%97%90-%EB%81%BC%EC%9B%8C-%EB%84%A3%EA%B8%B0">f-string: 값을 문장에 끼워 넣기</a></li>
+<li><a href="#%EC%A1%B0%EA%B1%B4%EB%AC%B8-%EC%B0%B8%EA%B1%B0%EC%A7%93%EC%9D%84-%EB%8B%A4%EB%A3%A8%EB%8A%94-%EB%B2%95">조건문: 참/거짓을 다루는 법</a></li>
+<li><a href="#%EB%B0%98%EB%B3%B5%EB%AC%B8">반복문</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="값에는-타입이-있다">값에는 타입이 있다<a hidden class="anchor" aria-hidden="true" href="#값에는-타입이-있다">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>타입</th>
+					<th>예</th>
+					<th>메모</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>int</code></td>
+					<td><code>3</code></td>
+					<td>정수</td>
+			</tr>
+			<tr>
+					<td><code>float</code></td>
+					<td><code>3.14</code></td>
+					<td>실수 (근사값)</td>
+			</tr>
+			<tr>
+					<td><code>str</code></td>
+					<td><code>&quot;안녕&quot;</code></td>
+					<td>문자열</td>
+			</tr>
+			<tr>
+					<td><code>bool</code></td>
+					<td><code>True</code>, <code>False</code></td>
+					<td>참/거짓</td>
+			</tr>
+			<tr>
+					<td><code>None</code></td>
+					<td><code>None</code></td>
+					<td>값이 없음</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>print(type(<span style="color:#ae81ff">3</span>), type(<span style="color:#ae81ff">3.0</span>), type(<span style="color:#e6db74">&#34;3&#34;</span>), type(<span style="color:#66d9ef">True</span>), type(<span style="color:#66d9ef">None</span>))
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#34;3&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;4&#34;</span>)        <span style="color:#75715e"># &#34;34&#34; — 문자열끼리는 이어 붙인다</span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#ae81ff">3</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">4</span>)            <span style="color:#75715e"># 7</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#e6db74">&#34;3&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;4&#34;</span> <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;34&#34;</span> <span style="color:#f92672">and</span> <span style="color:#ae81ff">3</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">4</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">7</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 입력으로 받은 <code>&quot;3&quot;</code>과 숫자 <code>3</code>이 같다고 생각했다. 겉모양이 같아도 <strong>타입이 다르면 연산이 다르다.</strong> <code>input()</code>은 항상 문자열을 돌려주므로 계산 전에 <code>int()</code>·<code>float()</code>로 바꾼다.</p>
+</blockquote>
+<p><code>print()</code>의 <code>sep</code>(구분자)와 <code>end</code>(끝 문자)로 출력 모양을 정할 수 있다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>print(<span style="color:#e6db74">&#34;a&#34;</span>, <span style="color:#e6db74">&#34;b&#34;</span>, <span style="color:#e6db74">&#34;c&#34;</span>, sep<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;-&#34;</span>, end<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;!</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>)   <span style="color:#75715e"># a-b-c!</span>
+</span></span></code></pre></div><h2 id="f-string-값을-문장에-끼워-넣기">f-string: 값을 문장에 끼워 넣기<a hidden class="anchor" aria-hidden="true" href="#f-string-값을-문장에-끼워-넣기">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>name, score, ratio <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;민수&#34;</span>, <span style="color:#ae81ff">92.456</span>, <span style="color:#ae81ff">0.8734</span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>name<span style="color:#e6db74">}</span><span style="color:#e6db74">님의 점수는 </span><span style="color:#e6db74">{</span>score<span style="color:#e6db74">:</span><span style="color:#e6db74">.1f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">점&#34;</span>)          <span style="color:#75715e"># 소수 첫째 자리까지</span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;합격률 </span><span style="color:#e6db74">{</span>ratio<span style="color:#e6db74">:</span><span style="color:#e6db74">.1%</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)                          <span style="color:#75715e"># 백분율</span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#e6db74">&#39;번호&#39;</span><span style="color:#e6db74">:</span><span style="color:#e6db74">&gt;4</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> </span><span style="color:#e6db74">{</span><span style="color:#e6db74">&#39;이름&#39;</span><span style="color:#e6db74">:</span><span style="color:#e6db74">&lt;6</span><span style="color:#e6db74">}</span><span style="color:#e6db74">|&#34;</span>)                    <span style="color:#75715e"># 오른쪽/왼쪽 정렬</span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#ae81ff">1234567</span><span style="color:#e6db74">:</span><span style="color:#e6db74">,</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)                                 <span style="color:#75715e"># 천 단위 쉼표</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>score<span style="color:#e6db74">:</span><span style="color:#e6db74">.1f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;92.5&#34;</span> <span style="color:#f92672">and</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>ratio<span style="color:#e6db74">:</span><span style="color:#e6db74">.1%</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;87.3%&#34;</span> <span style="color:#f92672">and</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#ae81ff">1234567</span><span style="color:#e6db74">:</span><span style="color:#e6db74">,</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;1,234,567&#34;</span>
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>형식</th>
+					<th>의미</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>{x:.2f}</code></td>
+					<td>소수 둘째 자리</td>
+			</tr>
+			<tr>
+					<td><code>{x:,}</code></td>
+					<td>천 단위 쉼표</td>
+			</tr>
+			<tr>
+					<td><code>{x:&gt;8}</code> / <code>{x:&lt;8}</code></td>
+					<td>폭 8로 오른쪽/왼쪽 정렬</td>
+			</tr>
+			<tr>
+					<td><code>{x:.1%}</code></td>
+					<td>백분율</td>
+			</tr>
+	</tbody>
+</table>
+<p>구구단처럼 모양이 같은 줄을 반복 출력할 때 정렬 지정자가 특히 쓸모가 있다.</p>
+<h2 id="조건문-참거짓을-다루는-법">조건문: 참/거짓을 다루는 법<a hidden class="anchor" aria-hidden="true" href="#조건문-참거짓을-다루는-법">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">bmi_label</span>(bmi):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> bmi <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">18.5</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;저체중&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">elif</span> bmi <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">25</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;정상&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;과체중 이상&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [bmi_label(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> (<span style="color:#ae81ff">17</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">30</span>)] <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;저체중&#34;</span>, <span style="color:#e6db74">&#34;정상&#34;</span>, <span style="color:#e6db74">&#34;과체중 이상&#34;</span>]
+</span></span></code></pre></div><ul>
+<li><code>if</code> → <code>elif</code> → <code>else</code>는 <strong>위에서부터 처음 참인 한 곳만</strong> 실행한다.</li>
+<li>조건에서는 <code>==</code>(같은지 비교)이고 <code>=</code>(대입)이 아니다.</li>
+<li><code>and</code>, <code>or</code>, <code>not</code>으로 조건을 합친다.</li>
+</ul>
+<blockquote>
+<p><strong>함정</strong> 구간 조건(예: 18.5 이상 25 미만)을 <code>if bmi &gt; 18.5 and bmi &lt; 25</code>로 쓰고 경계값이 빠졌다. <strong>경계가 어느 쪽에 포함되는지</strong>(<code>&lt;</code>와 <code>&lt;=</code>)를 먼저 정하고 쓴다. <strong>[보강]</strong> 파이썬은 <code>18.5 &lt;= bmi &lt; 25</code>처럼 <strong>연쇄 비교</strong>를 쓸 수 있다.</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>bmi <span style="color:#f92672">=</span> <span style="color:#ae81ff">22</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> (<span style="color:#ae81ff">18.5</span> <span style="color:#f92672">&lt;=</span> bmi <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">25</span>) <span style="color:#f92672">is</span> <span style="color:#66d9ef">True</span>
+</span></span></code></pre></div><h3 id="빈-값은-거짓이다">빈 값은 거짓이다<a hidden class="anchor" aria-hidden="true" href="#빈-값은-거짓이다">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> (<span style="color:#ae81ff">0</span>, <span style="color:#e6db74">&#34;&#34;</span>, [], {}, <span style="color:#66d9ef">None</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">assert</span> <span style="color:#f92672">not</span> v          <span style="color:#75715e"># 모두 False로 취급된다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> bool(<span style="color:#e6db74">&#34;0&#34;</span>) <span style="color:#f92672">is</span> <span style="color:#66d9ef">True</span>   <span style="color:#75715e"># 문자열 &#34;0&#34;은 비어 있지 않으므로 True</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>&quot;0&quot;</code>이 거짓일 줄 알았다. <strong>숫자 0은 거짓이지만 문자열 <code>&quot;0&quot;</code>은 내용이 있어 참</strong>이다.</p>
+</blockquote>
+<h2 id="반복문">반복문<a hidden class="anchor" aria-hidden="true" href="#반복문">#</a></h2>
+<h3 id="for와-range"><code>for</code>와 <code>range</code><a hidden class="anchor" aria-hidden="true" href="#for와-range">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>total <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">6</span>):        <span style="color:#75715e"># 1, 2, 3, 4, 5  (끝값 6은 포함하지 않는다)</span>
+</span></span><span style="display:flex;"><span>    total <span style="color:#f92672">+=</span> i
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> total <span style="color:#f92672">==</span> <span style="color:#ae81ff">15</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> list(range(<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">3</span>)) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">9</span>]    <span style="color:#75715e"># 시작, 끝(미포함), 증감</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>range(1, 5)</code>가 5까지 간다고 생각했다. <strong>끝값은 포함하지 않는다.</strong> 합계 같은 누적(accumulator)은 <strong>반복문 밖에서 0으로 시작</strong>해야 한다(반복 안에서 0으로 만들면 매번 초기화된다).</p>
+</blockquote>
+<h3 id="while과-break"><code>while</code>과 <code>break</code><a hidden class="anchor" aria-hidden="true" href="#while과-break">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>n <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
+</span></span><span style="display:flex;"><span>    n <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> n <span style="color:#f92672">%</span> <span style="color:#ae81ff">7</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">break</span>          <span style="color:#75715e"># 조건이 맞으면 반복을 끝낸다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> n <span style="color:#f92672">==</span> <span style="color:#ae81ff">7</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 메뉴 반복의 기본형: 종료 선택이 나올 때까지</span>
+</span></span><span style="display:flex;"><span>choices <span style="color:#f92672">=</span> iter([<span style="color:#e6db74">&#34;1&#34;</span>, <span style="color:#e6db74">&#34;2&#34;</span>, <span style="color:#e6db74">&#34;q&#34;</span>])
+</span></span><span style="display:flex;"><span>done <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
+</span></span><span style="display:flex;"><span>    c <span style="color:#f92672">=</span> next(choices)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> c <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;q&#34;</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">break</span>
+</span></span><span style="display:flex;"><span>    done<span style="color:#f92672">.</span>append(c)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> done <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;1&#34;</span>, <span style="color:#e6db74">&#34;2&#34;</span>]
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>while</code> 안에서 <strong>조건에 쓰이는 변수를 갱신하지 않아</strong> 무한 반복이 됐다. 반복마다 <strong>종료 조건에 가까워지는 무언가</strong>(카운터 증가, 입력 갱신)가 있어야 한다. <code>break</code>는 조건문 안에서 반복을 <strong>즉시 끝내는</strong> 장치다.</p>
+</blockquote>
+<h3 id="enumerate로-순위-매기기"><code>enumerate</code>로 순위 매기기<a hidden class="anchor" aria-hidden="true" href="#enumerate로-순위-매기기">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>scores <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;A&#34;</span>: <span style="color:#ae81ff">90</span>, <span style="color:#e6db74">&#34;B&#34;</span>: <span style="color:#ae81ff">85</span>, <span style="color:#e6db74">&#34;C&#34;</span>: <span style="color:#ae81ff">70</span>}
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> rank, (name, s) <span style="color:#f92672">in</span> enumerate(sorted(scores<span style="color:#f92672">.</span>items(), key<span style="color:#f92672">=</span><span style="color:#66d9ef">lambda</span> kv: kv[<span style="color:#ae81ff">1</span>], reverse<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>), start<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>rank<span style="color:#e6db74">}</span><span style="color:#e6db74">위 </span><span style="color:#e6db74">{</span>name<span style="color:#e6db74">}</span><span style="color:#e6db74"> </span><span style="color:#e6db74">{</span>s<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [n <span style="color:#66d9ef">for</span> n, _ <span style="color:#f92672">in</span> sorted(scores<span style="color:#f92672">.</span>items(), key<span style="color:#f92672">=</span><span style="color:#66d9ef">lambda</span> kv: kv[<span style="color:#ae81ff">1</span>], reverse<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)] <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;A&#34;</span>, <span style="color:#e6db74">&#34;B&#34;</span>, <span style="color:#e6db74">&#34;C&#34;</span>]
+</span></span></code></pre></div><p><code>enumerate(iterable, start=1)</code>은 <strong>번호와 값을 함께</strong> 돌려준다. 인덱스를 직접 세는 변수가 필요 없다.</p>
+<h3 id="fizzbuzz로-조건-순서-배우기">FizzBuzz로 조건 순서 배우기<a hidden class="anchor" aria-hidden="true" href="#fizzbuzz로-조건-순서-배우기">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">fizzbuzz</span>(n):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> n <span style="color:#f92672">%</span> <span style="color:#ae81ff">15</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:      <span style="color:#75715e"># 가장 좁은 조건을 먼저</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;FizzBuzz&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> n <span style="color:#f92672">%</span> <span style="color:#ae81ff">3</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;Fizz&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> n <span style="color:#f92672">%</span> <span style="color:#ae81ff">5</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;Buzz&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> str(n)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [fizzbuzz(i) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> (<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">15</span>, <span style="color:#ae81ff">7</span>)] <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;Fizz&#34;</span>, <span style="color:#e6db74">&#34;Buzz&#34;</span>, <span style="color:#e6db74">&#34;FizzBuzz&#34;</span>, <span style="color:#e6db74">&#34;7&#34;</span>]
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 3의 배수 조건을 먼저 쓰면 15가 &ldquo;Fizz&quot;로 끝난다. <strong>더 좁은(더 구체적인) 조건을 먼저</strong> 검사한다. 조건 순서는 결과를 바꾼다.</p>
+</blockquote>
+<blockquote>
+<p>출처: 내 글 — 기본 타입·print·변수, f-string·구구단·출력 포맷(2026-06-02, 06-08), 조건·Boolean·BMI(2026-06-02), for·range·누적(2026-06-02), while·break·FizzBuzz(2026-06-02), enumerate 순위 출력(2026-06-08), while 메뉴 설계(2026-06-08). 보강: 연쇄 비교, 거짓으로 취급되는 값(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 타입을 알고, 흐름을 조립한다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 입력으로 받은 &ldquo;3&quot;과 숫자 3이 같다고 생각했다. / 구간 조건(예: 18.5 이상 25 미만)을 if bmi &gt; 18.5 and bmi &lt; 25로 쓰고 경계값이 빠졌…</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/python-ref-02-functions-scope-modules/">함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/python-ref-02-functions-scope-modules/">함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/python-ref-00-hub/">파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%8C%8C%EC%9D%B4%EC%8D%AC/">파이썬</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EA%B0%92-%EC%B6%9C%EB%A0%A5-%EC%A1%B0%EA%B1%B4-%EB%B0%98%EB%B3%B5/">값, 출력, 조건, 반복</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/env-ref-01-python-uv/">
+    <span class="title">« Prev</span>
+    <span>Python 환경과 uv — 환경은 프로젝트마다 따로, 선언은 `pyproject.toml`, 고정은 `uv.lock`</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/python-ref-05-code-quality/">
+    <span class="title">Next »</span>
+    <span>구조·테스트·문서 읽기 — 테스트할 수 있게 쪼갠다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

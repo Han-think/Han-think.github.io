@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 통계, 시각화">
+<meta name="description" content="그림은 패턴을 찾는 도구, 색은 의미를 담는다. 이 절의 그래프 코드는 검증 환경에 matplotlib·seaborn이 없어 실행하지 않았다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/stats-ref-03-visualization/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/stats-ref-03-visualization/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/stats-ref-03-visualization/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다">
+  <meta property="og:description" content="그림은 패턴을 찾는 도구, 색은 의미를 담는다. 이 절의 그래프 코드는 검증 환경에 matplotlib·seaborn이 없어 실행하지 않았다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-03T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-03T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="통계">
+    <meta property="article:tag" content="시각화">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다">
+  <meta name="twitter:description" content="그림은 패턴을 찾는 도구, 색은 의미를 담는다. 이 절의 그래프 코드는 검증 환경에 matplotlib·seaborn이 없어 실행하지 않았다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다",
+      "item": "https://Han-think.github.io/learning/stats-ref-03-visualization/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다",
+  "name": "시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다",
+  "description": "그림은 패턴을 찾는 도구, 색은 의미를 담는다. 이 절의 그래프 코드는 검증 환경에 matplotlib·seaborn이 없어 실행하지 않았다.",
+  "keywords": [
+    "레퍼런스북", "통계", "시각화"
+  ],
+  "articleBody": "목차 그림은 패턴을 찾는 도구다 fig, ax: 캔버스와 그림칸 표에서 안 보이던 것이 산점도에서 보인다 색은 의미를 담는다 그래프를 그린 뒤 점검할 것 총평 이 절의 그래프 코드는 검증 환경에 matplotlib·seaborn이 없어 실행하지 않았다. 순수 Python으로 확인할 수 있는 부분만 실행했다.\n그림은 패턴을 찾는 도구다 표는 정확한 값을 확인하는 데, 그래프는 패턴·추세·이상값을 찾는 데 쓴다. 같은 데이터를 표로 보면 지나치지만 그림으로 그리면 한눈에 보이는 것들이 있다.\n표 = 정확한 값 확인 그래프 = 추세, 군집, 이상값 발견 그리기 전에 누가 볼 것이고(청중), 무엇을 말하고 싶은지(질문) 를 정한다. 같은 데이터라도 팀 프로젝트 회의용과 보고서용 그림이 다르다. 질문 → 그래프 종류 → 보기 좋게 다듬기 순서다.\n질문 그래프 값의 분포는? 히스토그램, 상자그림 두 수치의 관계는? 산점도 시간에 따라 어떻게? 선 그래프 범주별 크기 비교? 막대 그래프 fig, ax: 캔버스와 그림칸 matplotlib에는 편한 방법(plt.plot(...))과 정확한 방법(fig, ax)이 있다. 앞의 것은 지금 활성화된 그림에 그리기 때문에, 그림이 여러 개이거나 반복문·함수 안에서는 어느 그림에 그려지는지 헷갈린다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport matplotlib.pyplot as plt fig, ax = plt.subplots(figsize=(7, 5)) # fig = 전체 캔버스, ax = 그림이 그려지는 한 칸 ax.plot(x, y) ax.set_title(\"제목\") ax.set_xlabel(\"x축\") ax.set_ylabel(\"y축\") plt.show() fig = 전체 캔버스 ax = 실제 그래프가 그려지는 칸 함정 import matplotlib.pyplot as plt만 있으면 어디서든 그릴 수 있어서 plt.plot을 계속 썼다. 그러다 그림이 엉뚱한 칸에 그려지거나 두 그림이 겹쳤다. fig, ax로 어느 칸에 그리는지 명시하면 반복문이나 여러 그림에서도 안전하다.\nseaborn: figure-level과 axes-level 예 특징 figure-level relplot, displot, catplot 자기가 캔버스까지 만든다(ax=를 받지 않는다) axes-level scatterplot, lineplot, barplot, histplot 내가 준 칸(ax=ax)에 그린다 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport seaborn as sns tips = sns.load_dataset(\"tips\") fig, ax = plt.subplots(figsize=(8, 5)) sns.scatterplot(data=tips, x=\"total_bill\", y=\"tip\", hue=\"smoker\", style=\"smoker\", s=70, alpha=0.8, ax=ax) # 내가 만든 칸에 그린다 ax.set_title(\"Total Bill이 클수록 Tip도 커지는가?\") plt.tight_layout() plt.show() 함정 relplot으로 그린 그림에 ax.set_title()을 쓰려다 안 맞았다. relplot은 figure-level이라 칸을 직접 주지 못한다. 칸을 제어하고 싶으면 axes-level 함수(scatterplot)에 ax=를 넘긴다.\n표에서 안 보이던 것이 산점도에서 보인다 total_bill, tip, smoker 세 열이 숫자와 문자로 놓인 표에서는 관계가 바로 보이지 않는다. 산점도로 그리면 다음이 한눈에 들어온다.\n- total_bill이 커질수록 tip도 커지는 경향이 있는가? - 흡연자와 비흡연자의 점이 다른 모양으로 퍼져 있는가? - 유난히 튀는 점(이상값)이 있는가? # 순수 Python으로 \"경향\"을 숫자로 확인: 상관계수 import statistics as st bill = [10, 20, 30, 40, 50] tip = [1.5, 3.0, 4.2, 6.1, 7.4] r = st.correlation(bill, tip) assert 0.99 \u003c r \u003c= 1.0 # 거의 완벽한 양의 관계 assert st.correlation(bill, [5, 4, 3, 2, 1]) \u003c -0.99 # 반대 방향이면 −1에 가깝다 함정 산점도에서 “관계가 보인다\"를 곧 원인으로 읽었다. 그래프와 상관계수는 같이 움직인다는 것만 알려 준다. 한쪽이 다른 쪽을 일으킨다는 증거가 아니다.\n점이 너무 많을 때: 겹침과 hexbin 데이터가 많으면 점이 서로 겹쳐 덩어리로 보여 밀도를 읽을 수 없다.\n데이터가 적을 때 → scatterplot 데이터가 많아 겹칠 때 → hexbin / 2D 히스토그램 (칸마다 점이 몇 개인지를 색으로) 투명도(alpha)를 낮추거나 hexbin으로 바꾸면 어디에 데이터가 몰려 있는지가 보인다.\n색은 의미를 담는다 색은 예쁘게 꾸미려는 것이 아니라 정보를 전달하는 수단이다. 색의 용도는 셋이다.\n용도 예 팔레트 종류 구분(Distinguish) 범주, 브랜드, 성별 질적(qualitative) — 서로 다른 색 값 표현(Represent) 인구 밀도, 온도, 가격 순차(sequential) — 한 색의 진하기 변화 강조(Highlight) 이상값, 특정 지역 강조색(accent) — 나머지는 회색 값이 0을 중심으로 양쪽으로 갈릴 때(증가/감소)는 발산(diverging) 팔레트를 쓴다.\n함정 색이 다양하면 구분이 잘 되는 줄 알았다. 무지개(rainbow, jet) 계열은 밝기가 들쭉날쭉해서 값의 크기를 왜곡한다(“나쁜 무지개”). 데이터의 종류에 맞는 팔레트를 쓴다.\n색만으로 구분하지 않는다 색각 이상 사용자는 색으로만 구분된 그림을 읽지 못한다. 색 + 모양 / 색 + 라벨 / 색 + 패턴 / 색 + 위치 / 색 + 선 종류처럼 중복 인코딩을 한다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nsns.scatterplot(data=tips, x=\"total_bill\", y=\"tip\", hue=\"smoker\", style=\"smoker\") # 색(hue)과 마커 모양(style)을 함께 — 색을 못 봐도 구분된다 관점: 접근성은 “배려\"가 아니라 그림의 완성도다. 잘못 쓴 색은 데이터를 속이고, 잘 쓴 색은 데이터를 말하게 한다.\n그래프를 그린 뒤 점검할 것 제목이 질문이나 주장을 말하는가 축 이름과 단위가 있는가 범례가 필요한 만큼만 있는가 색을 못 봐도 구분되는가 축이 0에서 시작하지 않아 차이를 과장하지는 않는가 [보강] 출처: 내 노트 — 시각화의 청중과 팀 프로젝트(2026-06-19), 색 접근성과 나쁜 무지개(2026-06-19), fig·ax와 seaborn axes-level(2026-06-19), scatterplot·relplot·hexbin과 패턴 읽기(2026-06-19). 보강: 상관계수와 인과의 구분, 축 점검(코드 실행 검증).\n총평 이 글의 한 줄: 그림은 패턴을 찾는 도구, 색은 의미를 담는다\n내가 틀린 곳: import matplotlib.pyplot as plt만 있으면 어디서든 그릴 수 있어서 plt.plot을 계속… / relplot으로 그린 그림에 ax.set_title()을 쓰려다\n이어서: 가설검정 — 차이가 우연인지 묻는다\n이전 글: 기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다\n다음 글: 가설검정 — 차이가 우연인지 묻는다\n연재 안내: 통계·데이터 시각화 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "767",
+  "inLanguage": "en",
+  "datePublished": "2026-11-03T00:00:00Z",
+  "dateModified": "2026-11-03T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/stats-ref-03-visualization/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다
+    </h1>
+    <div class="post-description">
+      그림은 패턴을 찾는 도구, 색은 의미를 담는다. 이 절의 그래프 코드는 검증 환경에 matplotlib·seaborn이 없어 실행하지 않았다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EA%B7%B8%EB%A6%BC%EC%9D%80-%ED%8C%A8%ED%84%B4%EC%9D%84-%EC%B0%BE%EB%8A%94-%EB%8F%84%EA%B5%AC%EB%8B%A4">그림은 패턴을 찾는 도구다</a></li>
+<li><a href="#fig-ax-%EC%BA%94%EB%B2%84%EC%8A%A4%EC%99%80-%EA%B7%B8%EB%A6%BC%EC%B9%B8"><code>fig, ax</code>: 캔버스와 그림칸</a></li>
+<li><a href="#%ED%91%9C%EC%97%90%EC%84%9C-%EC%95%88-%EB%B3%B4%EC%9D%B4%EB%8D%98-%EA%B2%83%EC%9D%B4-%EC%82%B0%EC%A0%90%EB%8F%84%EC%97%90%EC%84%9C-%EB%B3%B4%EC%9D%B8%EB%8B%A4">표에서 안 보이던 것이 산점도에서 보인다</a></li>
+<li><a href="#%EC%83%89%EC%9D%80-%EC%9D%98%EB%AF%B8%EB%A5%BC-%EB%8B%B4%EB%8A%94%EB%8B%A4">색은 의미를 담는다</a></li>
+<li><a href="#%EA%B7%B8%EB%9E%98%ED%94%84%EB%A5%BC-%EA%B7%B8%EB%A6%B0-%EB%92%A4-%EC%A0%90%EA%B2%80%ED%95%A0-%EA%B2%83">그래프를 그린 뒤 점검할 것</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<blockquote>
+<p>이 절의 그래프 코드는 검증 환경에 matplotlib·seaborn이 없어 실행하지 않았다. 순수 Python으로 확인할 수 있는 부분만 실행했다.</p>
+</blockquote>
+<h2 id="그림은-패턴을-찾는-도구다">그림은 패턴을 찾는 도구다<a hidden class="anchor" aria-hidden="true" href="#그림은-패턴을-찾는-도구다">#</a></h2>
+<p>표는 <strong>정확한 값을 확인</strong>하는 데, 그래프는 <strong>패턴·추세·이상값을 찾는</strong> 데 쓴다. 같은 데이터를 표로 보면 지나치지만 그림으로 그리면 한눈에 보이는 것들이 있다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>표      = 정확한 값 확인
+</span></span><span style="display:flex;"><span>그래프  = 추세, 군집, 이상값 발견
+</span></span></code></pre></div><p>그리기 전에 <strong>누가 볼 것이고(청중), 무엇을 말하고 싶은지(질문)</strong> 를 정한다. 같은 데이터라도 팀 프로젝트 회의용과 보고서용 그림이 다르다. <strong>질문 → 그래프 종류 → 보기 좋게 다듬기</strong> 순서다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>질문</th>
+					<th>그래프</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>값의 분포는?</td>
+					<td>히스토그램, 상자그림</td>
+			</tr>
+			<tr>
+					<td>두 수치의 관계는?</td>
+					<td>산점도</td>
+			</tr>
+			<tr>
+					<td>시간에 따라 어떻게?</td>
+					<td>선 그래프</td>
+			</tr>
+			<tr>
+					<td>범주별 크기 비교?</td>
+					<td>막대 그래프</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="fig-ax-캔버스와-그림칸"><code>fig, ax</code>: 캔버스와 그림칸<a hidden class="anchor" aria-hidden="true" href="#fig-ax-캔버스와-그림칸">#</a></h2>
+<p>matplotlib에는 편한 방법(<code>plt.plot(...)</code>)과 정확한 방법(<code>fig, ax</code>)이 있다. 앞의 것은 <strong>지금 활성화된 그림</strong>에 그리기 때문에, 그림이 여러 개이거나 반복문·함수 안에서는 <strong>어느 그림에 그려지는지</strong> 헷갈린다.</p>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> matplotlib.pyplot <span style="color:#66d9ef">as</span> plt
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>fig, ax <span style="color:#f92672">=</span> plt<span style="color:#f92672">.</span>subplots(figsize<span style="color:#f92672">=</span>(<span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">5</span>))     <span style="color:#75715e"># fig = 전체 캔버스, ax = 그림이 그려지는 한 칸</span>
+</span></span><span style="display:flex;"><span>ax<span style="color:#f92672">.</span>plot(x, y)
+</span></span><span style="display:flex;"><span>ax<span style="color:#f92672">.</span>set_title(<span style="color:#e6db74">&#34;제목&#34;</span>)
+</span></span><span style="display:flex;"><span>ax<span style="color:#f92672">.</span>set_xlabel(<span style="color:#e6db74">&#34;x축&#34;</span>)
+</span></span><span style="display:flex;"><span>ax<span style="color:#f92672">.</span>set_ylabel(<span style="color:#e6db74">&#34;y축&#34;</span>)
+</span></span><span style="display:flex;"><span>plt<span style="color:#f92672">.</span>show()
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>fig = 전체 캔버스
+</span></span><span style="display:flex;"><span>ax  = 실제 그래프가 그려지는 칸
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>import matplotlib.pyplot as plt</code>만 있으면 어디서든 그릴 수 있어서 <code>plt.plot</code>을 계속 썼다. 그러다 그림이 <strong>엉뚱한 칸에 그려지거나 두 그림이 겹쳤다.</strong> <code>fig, ax</code>로 <strong>어느 칸에 그리는지 명시</strong>하면 반복문이나 여러 그림에서도 안전하다.</p>
+</blockquote>
+<h3 id="seaborn-figure-level과-axes-level">seaborn: figure-level과 axes-level<a hidden class="anchor" aria-hidden="true" href="#seaborn-figure-level과-axes-level">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>예</th>
+					<th>특징</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>figure-level</strong></td>
+					<td><code>relplot</code>, <code>displot</code>, <code>catplot</code></td>
+					<td>자기가 <strong>캔버스까지</strong> 만든다(<code>ax=</code>를 받지 않는다)</td>
+			</tr>
+			<tr>
+					<td><strong>axes-level</strong></td>
+					<td><code>scatterplot</code>, <code>lineplot</code>, <code>barplot</code>, <code>histplot</code></td>
+					<td><strong>내가 준 칸(<code>ax=ax</code>)에</strong> 그린다</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> seaborn <span style="color:#66d9ef">as</span> sns
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>tips <span style="color:#f92672">=</span> sns<span style="color:#f92672">.</span>load_dataset(<span style="color:#e6db74">&#34;tips&#34;</span>)
+</span></span><span style="display:flex;"><span>fig, ax <span style="color:#f92672">=</span> plt<span style="color:#f92672">.</span>subplots(figsize<span style="color:#f92672">=</span>(<span style="color:#ae81ff">8</span>, <span style="color:#ae81ff">5</span>))
+</span></span><span style="display:flex;"><span>sns<span style="color:#f92672">.</span>scatterplot(data<span style="color:#f92672">=</span>tips, x<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;total_bill&#34;</span>, y<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;tip&#34;</span>,
+</span></span><span style="display:flex;"><span>                hue<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;smoker&#34;</span>, style<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;smoker&#34;</span>, s<span style="color:#f92672">=</span><span style="color:#ae81ff">70</span>, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.8</span>, ax<span style="color:#f92672">=</span>ax)   <span style="color:#75715e"># 내가 만든 칸에 그린다</span>
+</span></span><span style="display:flex;"><span>ax<span style="color:#f92672">.</span>set_title(<span style="color:#e6db74">&#34;Total Bill이 클수록 Tip도 커지는가?&#34;</span>)
+</span></span><span style="display:flex;"><span>plt<span style="color:#f92672">.</span>tight_layout()
+</span></span><span style="display:flex;"><span>plt<span style="color:#f92672">.</span>show()
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>relplot</code>으로 그린 그림에 <code>ax.set_title()</code>을 쓰려다 안 맞았다. <code>relplot</code>은 figure-level이라 <strong>칸을 직접 주지 못한다.</strong> 칸을 제어하고 싶으면 axes-level 함수(<code>scatterplot</code>)에 <code>ax=</code>를 넘긴다.</p>
+</blockquote>
+<h2 id="표에서-안-보이던-것이-산점도에서-보인다">표에서 안 보이던 것이 산점도에서 보인다<a hidden class="anchor" aria-hidden="true" href="#표에서-안-보이던-것이-산점도에서-보인다">#</a></h2>
+<p><code>total_bill</code>, <code>tip</code>, <code>smoker</code> 세 열이 숫자와 문자로 놓인 표에서는 관계가 바로 보이지 않는다. <strong>산점도로 그리면</strong> 다음이 한눈에 들어온다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>- total_bill이 커질수록 tip도 커지는 경향이 있는가?
+</span></span><span style="display:flex;"><span>- 흡연자와 비흡연자의 점이 다른 모양으로 퍼져 있는가?
+</span></span><span style="display:flex;"><span>- 유난히 튀는 점(이상값)이 있는가?
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># 순수 Python으로 &#34;경향&#34;을 숫자로 확인: 상관계수</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> statistics <span style="color:#66d9ef">as</span> st
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>bill <span style="color:#f92672">=</span> [<span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">20</span>, <span style="color:#ae81ff">30</span>, <span style="color:#ae81ff">40</span>, <span style="color:#ae81ff">50</span>]
+</span></span><span style="display:flex;"><span>tip <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1.5</span>, <span style="color:#ae81ff">3.0</span>, <span style="color:#ae81ff">4.2</span>, <span style="color:#ae81ff">6.1</span>, <span style="color:#ae81ff">7.4</span>]
+</span></span><span style="display:flex;"><span>r <span style="color:#f92672">=</span> st<span style="color:#f92672">.</span>correlation(bill, tip)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#ae81ff">0.99</span> <span style="color:#f92672">&lt;</span> r <span style="color:#f92672">&lt;=</span> <span style="color:#ae81ff">1.0</span>                       <span style="color:#75715e"># 거의 완벽한 양의 관계</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> st<span style="color:#f92672">.</span>correlation(bill, [<span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>]) <span style="color:#f92672">&lt;</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">0.99</span>      <span style="color:#75715e"># 반대 방향이면 −1에 가깝다</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 산점도에서 &ldquo;관계가 보인다&quot;를 곧 <strong>원인</strong>으로 읽었다. 그래프와 상관계수는 <strong>같이 움직인다</strong>는 것만 알려 준다. 한쪽이 다른 쪽을 일으킨다는 증거가 아니다.</p>
+</blockquote>
+<h3 id="점이-너무-많을-때-겹침과-hexbin">점이 너무 많을 때: 겹침과 hexbin<a hidden class="anchor" aria-hidden="true" href="#점이-너무-많을-때-겹침과-hexbin">#</a></h3>
+<p>데이터가 많으면 점이 서로 겹쳐 <strong>덩어리</strong>로 보여 밀도를 읽을 수 없다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>데이터가 적을 때    → scatterplot
+</span></span><span style="display:flex;"><span>데이터가 많아 겹칠 때 → hexbin / 2D 히스토그램 (칸마다 점이 몇 개인지를 색으로)
+</span></span></code></pre></div><p>투명도(<code>alpha</code>)를 낮추거나 hexbin으로 바꾸면 <strong>어디에 데이터가 몰려 있는지</strong>가 보인다.</p>
+<h2 id="색은-의미를-담는다">색은 의미를 담는다<a hidden class="anchor" aria-hidden="true" href="#색은-의미를-담는다">#</a></h2>
+<p>색은 예쁘게 꾸미려는 것이 아니라 <strong>정보를 전달</strong>하는 수단이다. 색의 용도는 셋이다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>용도</th>
+					<th>예</th>
+					<th>팔레트 종류</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>구분</strong>(Distinguish)</td>
+					<td>범주, 브랜드, 성별</td>
+					<td><strong>질적(qualitative)</strong> — 서로 다른 색</td>
+			</tr>
+			<tr>
+					<td><strong>값 표현</strong>(Represent)</td>
+					<td>인구 밀도, 온도, 가격</td>
+					<td><strong>순차(sequential)</strong> — 한 색의 진하기 변화</td>
+			</tr>
+			<tr>
+					<td><strong>강조</strong>(Highlight)</td>
+					<td>이상값, 특정 지역</td>
+					<td><strong>강조색(accent)</strong> — 나머지는 회색</td>
+			</tr>
+	</tbody>
+</table>
+<p>값이 0을 중심으로 양쪽으로 갈릴 때(증가/감소)는 <strong>발산(diverging)</strong> 팔레트를 쓴다.</p>
+<blockquote>
+<p><strong>함정</strong> 색이 다양하면 구분이 잘 되는 줄 알았다. 무지개(rainbow, jet) 계열은 <strong>밝기가 들쭉날쭉</strong>해서 값의 크기를 <strong>왜곡</strong>한다(&ldquo;나쁜 무지개&rdquo;). 데이터의 종류에 맞는 팔레트를 쓴다.</p>
+</blockquote>
+<h3 id="색만으로-구분하지-않는다">색만으로 구분하지 않는다<a hidden class="anchor" aria-hidden="true" href="#색만으로-구분하지-않는다">#</a></h3>
+<p>색각 이상 사용자는 색으로만 구분된 그림을 읽지 못한다. <strong>색 + 모양 / 색 + 라벨 / 색 + 패턴 / 색 + 위치 / 색 + 선 종류</strong>처럼 <strong>중복 인코딩</strong>을 한다.</p>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>sns<span style="color:#f92672">.</span>scatterplot(data<span style="color:#f92672">=</span>tips, x<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;total_bill&#34;</span>, y<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;tip&#34;</span>,
+</span></span><span style="display:flex;"><span>                hue<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;smoker&#34;</span>, style<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;smoker&#34;</span>)      <span style="color:#75715e"># 색(hue)과 마커 모양(style)을 함께 — 색을 못 봐도 구분된다</span>
+</span></span></code></pre></div><blockquote>
+<p>관점: 접근성은 &ldquo;배려&quot;가 아니라 <strong>그림의 완성도</strong>다. 잘못 쓴 색은 데이터를 속이고, 잘 쓴 색은 데이터를 말하게 한다.</p>
+</blockquote>
+<h2 id="그래프를-그린-뒤-점검할-것">그래프를 그린 뒤 점검할 것<a hidden class="anchor" aria-hidden="true" href="#그래프를-그린-뒤-점검할-것">#</a></h2>
+<ol>
+<li>제목이 <strong>질문이나 주장</strong>을 말하는가</li>
+<li>축 이름과 <strong>단위</strong>가 있는가</li>
+<li>범례가 필요한 만큼만 있는가</li>
+<li>색을 못 봐도 구분되는가</li>
+<li>축이 0에서 시작하지 않아 <strong>차이를 과장</strong>하지는 않는가 [보강]</li>
+</ol>
+<blockquote>
+<p>출처: 내 노트 — 시각화의 청중과 팀 프로젝트(2026-06-19), 색 접근성과 나쁜 무지개(2026-06-19), fig·ax와 seaborn axes-level(2026-06-19), scatterplot·relplot·hexbin과 패턴 읽기(2026-06-19). 보강: 상관계수와 인과의 구분, 축 점검(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 그림은 패턴을 찾는 도구, 색은 의미를 담는다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> import matplotlib.pyplot as plt만 있으면 어디서든 그릴 수 있어서 plt.plot을 계속… / relplot으로 그린 그림에 ax.set_title()을 쓰려다</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/stats-ref-04-hypothesis-tests/">가설검정 — 차이가 우연인지 묻는다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/stats-ref-02-descriptive/">기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/stats-ref-04-hypothesis-tests/">가설검정 — 차이가 우연인지 묻는다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/stats-ref-00-hub/">통계·데이터 시각화 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%86%B5%EA%B3%84/">통계</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%8B%9C%EA%B0%81%ED%99%94/">시각화</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/math-ref-07-checklist/">
+    <span class="title">« Prev</span>
+    <span>선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/math-ref-06-probability/">
+    <span class="title">Next »</span>
+    <span>조건부확률, 베이즈, 정규분포 — 믿음을 새 정보로 갱신한다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

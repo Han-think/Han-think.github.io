@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 통계, 기술통계">
+<meta name="description" content="중심, 흩어짐, 이상값을 숫자로 말한다. 처음에는 &#34;컬럼의 값을 하나하나 본다&#34;고 생각했지만, 기술통계의 목적은 컬럼 전체를 요약해 중심·흩어짐·이상값 후보를 한눈에 보는 것이다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/stats-ref-02-descriptive/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/stats-ref-02-descriptive/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/stats-ref-02-descriptive/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다">
+  <meta property="og:description" content="중심, 흩어짐, 이상값을 숫자로 말한다. 처음에는 &#34;컬럼의 값을 하나하나 본다&#34;고 생각했지만, 기술통계의 목적은 컬럼 전체를 요약해 중심·흩어짐·이상값 후보를 한눈에 보는 것이다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-03T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-03T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="통계">
+    <meta property="article:tag" content="기술통계">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다">
+  <meta name="twitter:description" content="중심, 흩어짐, 이상값을 숫자로 말한다. 처음에는 &#34;컬럼의 값을 하나하나 본다&#34;고 생각했지만, 기술통계의 목적은 컬럼 전체를 요약해 중심·흩어짐·이상값 후보를 한눈에 보는 것이다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다",
+      "item": "https://Han-think.github.io/learning/stats-ref-02-descriptive/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다",
+  "name": "기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다",
+  "description": "중심, 흩어짐, 이상값을 숫자로 말한다. 처음에는 \"컬럼의 값을 하나하나 본다\"고 생각했지만, 기술통계의 목적은 컬럼 전체를 요약해 중심·흩어짐·이상값 후보를 한눈에 보는 것이다.",
+  "keywords": [
+    "레퍼런스북", "통계", "기술통계"
+  ],
+  "articleBody": "목차 컬럼 하나를 숫자 몇 개로 말한다 표본과 모집단의 표준편차 [보강] 총평 컬럼 하나를 숫자 몇 개로 말한다 처음에는 “컬럼의 값을 하나하나 본다\"고 생각했지만, 기술통계의 목적은 컬럼 전체를 요약해 중심·흩어짐·이상값 후보를 한눈에 보는 것이다.\n통계량 묻는 것 뜻 평균 중심 전체의 대표값(이상값에 민감) 중앙값 중심 줄 세웠을 때 가운데 값(이상값에 덜 민감) 분산 흩어짐 평균에서 떨어진 정도의 제곱 평균 표준편차 흩어짐 분산의 제곱근 — 원래 단위 사분위수 위치 데이터를 4등분하는 지점(Q1, Q2=중앙값, Q3) IQR 흩어짐 Q3 − Q1, 가운데 50%의 폭 변동계수(CV) 상대적 흩어짐 표준편차 / 평균 — 단위가 다른 것끼리 비교 import statistics as st heights = [160, 165, 170, 175, 180] assert st.mean(heights) == 170 and st.median(heights) == 170 assert st.pvariance(heights) == 50 # 평균에서 떨어진 정도의 제곱 평균 assert abs(st.pstdev(heights) - 50 ** 0.5) \u003c 1e-12 # 표준편차 = √분산, 단위는 cm q1, q2, q3 = st.quantiles(heights, n=4, method=\"inclusive\") assert (q1, q2, q3) == (165, 170, 175) assert q3 - q1 == 10 # IQR 함정 분산을 “평균처럼 하나의 숫자\"로만 봤다. 정확히는 평균에서 떨어진 정도를 제곱해 평균낸 것이다. 그래서 단위가 제곱이 되어(키가 cm이면 분산은 cm²) 해석이 어렵고, 그 제곱근인 표준편차를 쓰면 원래 단위(cm)로 돌아와 읽기 쉽다.\n평균은 이상값에 끌려간다 income = [30, 32, 35, 36, 38] with_outlier = income + [1000] assert st.mean(with_outlier) \u003e 2 * st.mean(income) # 평균이 크게 올라간다 assert st.median(with_outlier) - st.median(income) \u003c 2 # 중앙값은 거의 그대로 분포가 한쪽으로 길게 늘어졌거나 이상값이 많으면 평균보다 중앙값과 IQR이 대표값으로 안전하다.\n이상값 후보: IQR 규칙 Q1 − 1.5·IQR 보다 작거나 Q3 + 1.5·IQR 보다 크면 이상값 \"후보\" data = income + [1000] q1, _, q3 = st.quantiles(data, n=4, method=\"inclusive\") iqr = q3 - q1 low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr assert [x for x in data if x \u003c low or x \u003e high] == [1000] 함정 이상값 후보를 곧바로 지워도 되는 오류로 취급했다. 후보일 뿐이다. 입력 실수인지, 실제로 드문 사건인지 원인을 확인한 뒤 제거·변환·유지를 정한다.\n변동계수: 단위가 다른 것의 흩어짐 비교 height = [160, 165, 170, 175, 180] # cm weight = [50, 60, 70, 80, 90] # kg cv = lambda xs: st.pstdev(xs) / st.mean(xs) assert cv(weight) \u003e cv(height) # 몸무게가 키보다 상대적으로 더 흩어져 있다 표준편차만 비교하면 단위가 다른 값(cm와 kg)은 비교할 수 없다. 평균 대비 비율인 CV로 비교한다.\n표본과 모집단의 표준편차 [보강] 표본(statistics.stdev)은 n−1로, 모집단 전체(pstdev)는 n으로 나눈다. 표본의 분산이 모집단보다 작게 나오는 경향을 보정하기 위해서다.\nsample = [2, 4, 4, 4, 5, 5, 7, 9] assert st.pstdev(sample) == 2.0 # 모집단: n으로 나눔 assert st.stdev(sample) \u003e st.pstdev(sample) # 표본: n−1로 나눠 조금 더 크다 출처: 내 노트 — 기술통계: 평균·중앙값·분산·표준편차·사분위수·IQR·변동계수(2026-06-19). 내 글 — 통계 분석 핵심 개념 정립(2026-06-22). 보강: IQR 이상값 규칙, 표본 표준편차(코드 실행 검증).\n총평 이 글의 한 줄: 중심, 흩어짐, 이상값을 숫자로 말한다\n내가 틀린 곳: 분산을 “평균처럼 하나의 숫자\"로만 봤다. / 이상값 후보를 곧바로 지워도 되는 오류로 취급했다.\n이어서: 시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다\n이전 글: 데이터 먼저 보기와 결측치 — 결측은 “빈칸\"이 아니라 처리 정책이다\n다음 글: 시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다\n연재 안내: 통계·데이터 시각화 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "513",
+  "inLanguage": "en",
+  "datePublished": "2026-11-03T00:00:00Z",
+  "dateModified": "2026-11-03T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/stats-ref-02-descriptive/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다
+    </h1>
+    <div class="post-description">
+      중심, 흩어짐, 이상값을 숫자로 말한다. 처음에는 &#34;컬럼의 값을 하나하나 본다&#34;고 생각했지만, 기술통계의 목적은 컬럼 전체를 요약해 중심·흩어짐·이상값 후보를 한눈에 보는 것이다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>3 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EC%BB%AC%EB%9F%BC-%ED%95%98%EB%82%98%EB%A5%BC-%EC%88%AB%EC%9E%90-%EB%AA%87-%EA%B0%9C%EB%A1%9C-%EB%A7%90%ED%95%9C%EB%8B%A4">컬럼 하나를 숫자 몇 개로 말한다</a></li>
+<li><a href="#%ED%91%9C%EB%B3%B8%EA%B3%BC-%EB%AA%A8%EC%A7%91%EB%8B%A8%EC%9D%98-%ED%91%9C%EC%A4%80%ED%8E%B8%EC%B0%A8-%EB%B3%B4%EA%B0%95">표본과 모집단의 표준편차 [보강]</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="컬럼-하나를-숫자-몇-개로-말한다">컬럼 하나를 숫자 몇 개로 말한다<a hidden class="anchor" aria-hidden="true" href="#컬럼-하나를-숫자-몇-개로-말한다">#</a></h2>
+<p>처음에는 &ldquo;컬럼의 값을 하나하나 본다&quot;고 생각했지만, 기술통계의 목적은 <strong>컬럼 전체를 요약해 중심·흩어짐·이상값 후보를 한눈에 보는 것</strong>이다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>통계량</th>
+					<th>묻는 것</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>평균</td>
+					<td>중심</td>
+					<td>전체의 대표값(이상값에 민감)</td>
+			</tr>
+			<tr>
+					<td>중앙값</td>
+					<td>중심</td>
+					<td>줄 세웠을 때 가운데 값(이상값에 덜 민감)</td>
+			</tr>
+			<tr>
+					<td>분산</td>
+					<td>흩어짐</td>
+					<td>평균에서 떨어진 정도의 <strong>제곱</strong> 평균</td>
+			</tr>
+			<tr>
+					<td>표준편차</td>
+					<td>흩어짐</td>
+					<td>분산의 제곱근 — <strong>원래 단위</strong></td>
+			</tr>
+			<tr>
+					<td>사분위수</td>
+					<td>위치</td>
+					<td>데이터를 4등분하는 지점(Q1, Q2=중앙값, Q3)</td>
+			</tr>
+			<tr>
+					<td>IQR</td>
+					<td>흩어짐</td>
+					<td><code>Q3 − Q1</code>, 가운데 50%의 폭</td>
+			</tr>
+			<tr>
+					<td>변동계수(CV)</td>
+					<td>상대적 흩어짐</td>
+					<td><code>표준편차 / 평균</code> — 단위가 다른 것끼리 비교</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> statistics <span style="color:#66d9ef">as</span> st
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>heights <span style="color:#f92672">=</span> [<span style="color:#ae81ff">160</span>, <span style="color:#ae81ff">165</span>, <span style="color:#ae81ff">170</span>, <span style="color:#ae81ff">175</span>, <span style="color:#ae81ff">180</span>]
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> st<span style="color:#f92672">.</span>mean(heights) <span style="color:#f92672">==</span> <span style="color:#ae81ff">170</span> <span style="color:#f92672">and</span> st<span style="color:#f92672">.</span>median(heights) <span style="color:#f92672">==</span> <span style="color:#ae81ff">170</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> st<span style="color:#f92672">.</span>pvariance(heights) <span style="color:#f92672">==</span> <span style="color:#ae81ff">50</span>                      <span style="color:#75715e"># 평균에서 떨어진 정도의 제곱 평균</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> abs(st<span style="color:#f92672">.</span>pstdev(heights) <span style="color:#f92672">-</span> <span style="color:#ae81ff">50</span> <span style="color:#f92672">**</span> <span style="color:#ae81ff">0.5</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-12</span>      <span style="color:#75715e"># 표준편차 = √분산, 단위는 cm</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>q1, q2, q3 <span style="color:#f92672">=</span> st<span style="color:#f92672">.</span>quantiles(heights, n<span style="color:#f92672">=</span><span style="color:#ae81ff">4</span>, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;inclusive&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> (q1, q2, q3) <span style="color:#f92672">==</span> (<span style="color:#ae81ff">165</span>, <span style="color:#ae81ff">170</span>, <span style="color:#ae81ff">175</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> q3 <span style="color:#f92672">-</span> q1 <span style="color:#f92672">==</span> <span style="color:#ae81ff">10</span>                                    <span style="color:#75715e"># IQR</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 분산을 &ldquo;평균처럼 하나의 숫자&quot;로만 봤다. 정확히는 <strong>평균에서 떨어진 정도를 제곱해 평균낸 것</strong>이다. 그래서 <strong>단위가 제곱</strong>이 되어(키가 cm이면 분산은 cm²) 해석이 어렵고, 그 제곱근인 <strong>표준편차</strong>를 쓰면 원래 단위(cm)로 돌아와 읽기 쉽다.</p>
+</blockquote>
+<h3 id="평균은-이상값에-끌려간다">평균은 이상값에 끌려간다<a hidden class="anchor" aria-hidden="true" href="#평균은-이상값에-끌려간다">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>income <span style="color:#f92672">=</span> [<span style="color:#ae81ff">30</span>, <span style="color:#ae81ff">32</span>, <span style="color:#ae81ff">35</span>, <span style="color:#ae81ff">36</span>, <span style="color:#ae81ff">38</span>]
+</span></span><span style="display:flex;"><span>with_outlier <span style="color:#f92672">=</span> income <span style="color:#f92672">+</span> [<span style="color:#ae81ff">1000</span>]
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> st<span style="color:#f92672">.</span>mean(with_outlier) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> st<span style="color:#f92672">.</span>mean(income)          <span style="color:#75715e"># 평균이 크게 올라간다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> st<span style="color:#f92672">.</span>median(with_outlier) <span style="color:#f92672">-</span> st<span style="color:#f92672">.</span>median(income) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">2</span>      <span style="color:#75715e"># 중앙값은 거의 그대로</span>
+</span></span></code></pre></div><p>분포가 <strong>한쪽으로 길게 늘어졌거나 이상값이 많으면</strong> 평균보다 <strong>중앙값과 IQR</strong>이 대표값으로 안전하다.</p>
+<h3 id="이상값-후보-iqr-규칙">이상값 후보: IQR 규칙<a hidden class="anchor" aria-hidden="true" href="#이상값-후보-iqr-규칙">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Q1 − 1.5·IQR  보다 작거나  Q3 + 1.5·IQR 보다 크면 이상값 &#34;후보&#34;
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>data <span style="color:#f92672">=</span> income <span style="color:#f92672">+</span> [<span style="color:#ae81ff">1000</span>]
+</span></span><span style="display:flex;"><span>q1, _, q3 <span style="color:#f92672">=</span> st<span style="color:#f92672">.</span>quantiles(data, n<span style="color:#f92672">=</span><span style="color:#ae81ff">4</span>, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;inclusive&#34;</span>)
+</span></span><span style="display:flex;"><span>iqr <span style="color:#f92672">=</span> q3 <span style="color:#f92672">-</span> q1
+</span></span><span style="display:flex;"><span>low, high <span style="color:#f92672">=</span> q1 <span style="color:#f92672">-</span> <span style="color:#ae81ff">1.5</span> <span style="color:#f92672">*</span> iqr, q3 <span style="color:#f92672">+</span> <span style="color:#ae81ff">1.5</span> <span style="color:#f92672">*</span> iqr
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> data <span style="color:#66d9ef">if</span> x <span style="color:#f92672">&lt;</span> low <span style="color:#f92672">or</span> x <span style="color:#f92672">&gt;</span> high] <span style="color:#f92672">==</span> [<span style="color:#ae81ff">1000</span>]
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 이상값 후보를 <strong>곧바로 지워도 되는 오류</strong>로 취급했다. 후보일 뿐이다. 입력 실수인지, 실제로 드문 사건인지 <strong>원인을 확인한 뒤</strong> 제거·변환·유지를 정한다.</p>
+</blockquote>
+<h3 id="변동계수-단위가-다른-것의-흩어짐-비교">변동계수: 단위가 다른 것의 흩어짐 비교<a hidden class="anchor" aria-hidden="true" href="#변동계수-단위가-다른-것의-흩어짐-비교">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>height <span style="color:#f92672">=</span> [<span style="color:#ae81ff">160</span>, <span style="color:#ae81ff">165</span>, <span style="color:#ae81ff">170</span>, <span style="color:#ae81ff">175</span>, <span style="color:#ae81ff">180</span>]          <span style="color:#75715e"># cm</span>
+</span></span><span style="display:flex;"><span>weight <span style="color:#f92672">=</span> [<span style="color:#ae81ff">50</span>, <span style="color:#ae81ff">60</span>, <span style="color:#ae81ff">70</span>, <span style="color:#ae81ff">80</span>, <span style="color:#ae81ff">90</span>]                <span style="color:#75715e"># kg</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>cv <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> xs: st<span style="color:#f92672">.</span>pstdev(xs) <span style="color:#f92672">/</span> st<span style="color:#f92672">.</span>mean(xs)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> cv(weight) <span style="color:#f92672">&gt;</span> cv(height)               <span style="color:#75715e"># 몸무게가 키보다 상대적으로 더 흩어져 있다</span>
+</span></span></code></pre></div><p>표준편차만 비교하면 단위가 다른 값(cm와 kg)은 비교할 수 없다. 평균 대비 비율인 <strong>CV</strong>로 비교한다.</p>
+<h2 id="표본과-모집단의-표준편차-보강">표본과 모집단의 표준편차 [보강]<a hidden class="anchor" aria-hidden="true" href="#표본과-모집단의-표준편차-보강">#</a></h2>
+<p>표본(<code>statistics.stdev</code>)은 <code>n−1</code>로, 모집단 전체(<code>pstdev</code>)는 <code>n</code>으로 나눈다. 표본의 분산이 모집단보다 작게 나오는 경향을 보정하기 위해서다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>sample <span style="color:#f92672">=</span> [<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">9</span>]
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> st<span style="color:#f92672">.</span>pstdev(sample) <span style="color:#f92672">==</span> <span style="color:#ae81ff">2.0</span>                      <span style="color:#75715e"># 모집단: n으로 나눔</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> st<span style="color:#f92672">.</span>stdev(sample) <span style="color:#f92672">&gt;</span> st<span style="color:#f92672">.</span>pstdev(sample)           <span style="color:#75715e"># 표본: n−1로 나눠 조금 더 크다</span>
+</span></span></code></pre></div><blockquote>
+<p>출처: 내 노트 — 기술통계: 평균·중앙값·분산·표준편차·사분위수·IQR·변동계수(2026-06-19). 내 글 — 통계 분석 핵심 개념 정립(2026-06-22). 보강: IQR 이상값 규칙, 표본 표준편차(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 중심, 흩어짐, 이상값을 숫자로 말한다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 분산을 &ldquo;평균처럼 하나의 숫자&quot;로만 봤다. / 이상값 후보를 곧바로 지워도 되는 오류로 취급했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/stats-ref-03-visualization/">시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/stats-ref-01-data-first/">데이터 먼저 보기와 결측치 — 결측은 &ldquo;빈칸&quot;이 아니라 처리 정책이다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/stats-ref-03-visualization/">시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/stats-ref-00-hub/">통계·데이터 시각화 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%86%B5%EA%B3%84/">통계</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EA%B8%B0%EC%88%A0%ED%86%B5%EA%B3%84/">기술통계</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/math-ref-04-eigen/">
+    <span class="title">« Prev</span>
+    <span>고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/stats-ref-01-data-first/">
+    <span class="title">Next »</span>
+    <span>데이터 먼저 보기와 결측치 — 결측은 &#34;빈칸&#34;이 아니라 처리 정책이다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

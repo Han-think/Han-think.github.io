@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 수학, 체크리스트와 자가 점검">
+<meta name="description" content="틀렸던 곳을 모아 둔다. ① 지금 다루는 것이 숫자 하나(스칼라)인가, 벡터인가, 행렬인가?">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/math-ref-07-checklist/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/math-ref-07-checklist/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/math-ref-07-checklist/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검">
+  <meta property="og:description" content="틀렸던 곳을 모아 둔다. ① 지금 다루는 것이 숫자 하나(스칼라)인가, 벡터인가, 행렬인가?">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-03T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-03T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="수학">
+    <meta property="article:tag" content="체크리스트와 자가 점검">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검">
+  <meta name="twitter:description" content="틀렸던 곳을 모아 둔다. ① 지금 다루는 것이 숫자 하나(스칼라)인가, 벡터인가, 행렬인가?">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검",
+      "item": "https://Han-think.github.io/learning/math-ref-07-checklist/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검",
+  "name": "선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검",
+  "description": "틀렸던 곳을 모아 둔다. ① 지금 다루는 것이 숫자 하나(스칼라)인가, 벡터인가, 행렬인가?",
+  "keywords": [
+    "레퍼런스북", "수학", "체크리스트와 자가 점검"
+  ],
+  "articleBody": "목차 막히면 이 순서로 내가 반복해서 틀린 곳 자가 점검 문제 총평 막히면 이 순서로 ① 지금 다루는 것이 숫자 하나(스칼라)인가, 벡터인가, 행렬인가? 모양(shape)은? ② 연산이 모양에 맞는가? (행렬 곱은 안쪽 크기가 같아야 한다) ③ 작은 예(2×2, 2차원)로 손으로 먼저 계산한다 ④ 코드로 같은 예를 계산해 손 계산과 맞는지 본다 (부동소수는 근사 비교) ⑤ 결과가 \"데이터에서 무엇을 뜻하는가\"를 한 문장으로 말한다 내가 반복해서 틀린 곳 상황 원인 처방 내적이 벡터인 줄 안다 곱셈으로 착각 내적은 숫자 하나 (3.1) 방향이 같은지 모르겠다 3차원 이상 직관 코사인 유사도로 계산 (3.1) 행렬곱 위치가 헷갈린다 같은 위치 곱으로 착각 왼쪽 행 × 오른쪽 열, 안쪽 크기 동일 (3.2) AB와 BA가 같다고 가정 교환법칙 착각 순서가 다르면 다르다 (3.2) 3×3 행렬식이 복잡하다 항 개수를 모름 양 3개, 음 3개, 총 6개 (3.2) 역행렬이 안 구해진다 행렬식 0 rank 부족 — 종속 확인 (3.3) rank를 크기로 안다 겉보기 정보 독립 정보의 개수 (3.3) 변수를 늘렸는데 회귀가 불안정 다중공선성 rank 확인, 중복 변수 제거 (3.3) W와 W⊥를 혼동 속하는지 vs 직각인지 기저와의 내적이 0인지 (3.3) 영공간 벡터를 더하는 뜻을 모름 변환 영향이 없는 방향 해가 무수히 많아지는 이유 (3.3) 고유벡터 길이가 다르게 나온다 방향이 중요하다 비율로 비교 (3.4) 부동소수 결과가 ==로 안 맞는다 근사값 allclose (3.4) 학습률을 크게 했더니 손실이 튄다 발산 학습률을 낮춘다 (3.5) 훈련 손실만 보고 판단 과적합 검증 손실과 체크포인트 (3.5) `P(A B)와 P(B A)` 혼동 검사 정확도로 병을 단정 사전확률 무시 베이즈로 사후확률 계산 (3.6) 표본 평균이 모평균과 다르다 표본 변동 정상, 크기와 시드 확인 (3.6) 자가 점검 문제 답을 보지 말고 직접 계산해 본 뒤 각 절로 돌아가 확인한다.\n(1, 2, 2)의 노름과 (1, 2, 2)·(2, 4, 4)의 코사인 유사도는? (3.1) [[1,2],[3,4]]와 [[0,1],[1,0]]의 곱 AB와 BA를 구하고 다름을 확인하라. (3.2) x + y = 5, x − y = 1을 Ax=b로 쓰고 풀라. (3.2) [[1,2],[2,4]]의 행렬식과 rank는? 역행렬이 있는가? (3.2, 3.3) 세 번째 열이 첫째·둘째 열의 합인 행렬의 rank는 최대 몇인가? 회귀에서 무슨 문제가 생기나? (3.3) W = Span{(1,1,0)}의 직교여공간에 속하는 벡터 두 개를 찾아라. (3.3) [[2,0],[0,3]]의 고윳값과 고유벡터는? 이 행렬의 A¹⁰은? (3.4) L(w) = (w−3)²에서 w=0, η=0.25로 한 걸음 가라. 결과는 손실이 줄었는가? (3.5) 유병률 2%, 민감도 95%, 위양성 5%인 검사가 양성일 때 병일 확률은? (3.6) 표본 크기를 100배로 늘리면 표본 평균의 흔들림은 어떻게 되는가? 왜 시드를 고정하는가? (3.6) 출처: 이 장 전체의 “함정\"을 모았다. 내 글과 노트(2026-06 ~ 2026-07) 기반.\n총평 이 글의 한 줄: 틀렸던 곳을 모아 둔다\n내가 틀린 곳: 이 글은 틀린 곳을 모아 두는 쪽이다. 아래 표와 점검 문제가 그 목록이다.\n이어서: 이 장의 마지막 글이다. 연재 안내로 돌아가 다른 글을 고른다.\n이전 글: 조건부확률, 베이즈, 정규분포 — 믿음을 새 정보로 갱신한다\n연재 안내: 선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "437",
+  "inLanguage": "en",
+  "datePublished": "2026-11-03T00:00:00Z",
+  "dateModified": "2026-11-03T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/math-ref-07-checklist/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      선형대수·미분·확률에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검
+    </h1>
+    <div class="post-description">
+      틀렸던 곳을 모아 둔다. ① 지금 다루는 것이 숫자 하나(스칼라)인가, 벡터인가, 행렬인가?
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>3 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EB%A7%89%ED%9E%88%EB%A9%B4-%EC%9D%B4-%EC%88%9C%EC%84%9C%EB%A1%9C">막히면 이 순서로</a></li>
+<li><a href="#%EB%82%B4%EA%B0%80-%EB%B0%98%EB%B3%B5%ED%95%B4%EC%84%9C-%ED%8B%80%EB%A6%B0-%EA%B3%B3">내가 반복해서 틀린 곳</a></li>
+<li><a href="#%EC%9E%90%EA%B0%80-%EC%A0%90%EA%B2%80-%EB%AC%B8%EC%A0%9C">자가 점검 문제</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="막히면-이-순서로">막히면 이 순서로<a hidden class="anchor" aria-hidden="true" href="#막히면-이-순서로">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>① 지금 다루는 것이 숫자 하나(스칼라)인가, 벡터인가, 행렬인가? 모양(shape)은?
+</span></span><span style="display:flex;"><span>② 연산이 모양에 맞는가? (행렬 곱은 안쪽 크기가 같아야 한다)
+</span></span><span style="display:flex;"><span>③ 작은 예(2×2, 2차원)로 손으로 먼저 계산한다
+</span></span><span style="display:flex;"><span>④ 코드로 같은 예를 계산해 손 계산과 맞는지 본다 (부동소수는 근사 비교)
+</span></span><span style="display:flex;"><span>⑤ 결과가 &#34;데이터에서 무엇을 뜻하는가&#34;를 한 문장으로 말한다
+</span></span></code></pre></div><h2 id="내가-반복해서-틀린-곳">내가 반복해서 틀린 곳<a hidden class="anchor" aria-hidden="true" href="#내가-반복해서-틀린-곳">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>상황</th>
+					<th>원인</th>
+					<th>처방</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>내적이 벡터인 줄 안다</td>
+					<td>곱셈으로 착각</td>
+					<td>내적은 숫자 하나 (<a href="/learning/math-ref-01-vectors/">3.1</a>)</td>
+			</tr>
+			<tr>
+					<td>방향이 같은지 모르겠다</td>
+					<td>3차원 이상 직관</td>
+					<td>코사인 유사도로 계산 (<a href="/learning/math-ref-01-vectors/">3.1</a>)</td>
+			</tr>
+			<tr>
+					<td>행렬곱 위치가 헷갈린다</td>
+					<td>같은 위치 곱으로 착각</td>
+					<td>왼쪽 행 × 오른쪽 열, 안쪽 크기 동일 (<a href="/learning/math-ref-02-matrices/">3.2</a>)</td>
+			</tr>
+			<tr>
+					<td><code>AB</code>와 <code>BA</code>가 같다고 가정</td>
+					<td>교환법칙 착각</td>
+					<td>순서가 다르면 다르다 (<a href="/learning/math-ref-02-matrices/">3.2</a>)</td>
+			</tr>
+			<tr>
+					<td>3×3 행렬식이 복잡하다</td>
+					<td>항 개수를 모름</td>
+					<td>양 3개, 음 3개, 총 6개 (<a href="/learning/math-ref-02-matrices/">3.2</a>)</td>
+			</tr>
+			<tr>
+					<td>역행렬이 안 구해진다</td>
+					<td>행렬식 0</td>
+					<td>rank 부족 — 종속 확인 (<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</td>
+			</tr>
+			<tr>
+					<td>rank를 크기로 안다</td>
+					<td>겉보기 정보</td>
+					<td>독립 정보의 개수 (<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</td>
+			</tr>
+			<tr>
+					<td>변수를 늘렸는데 회귀가 불안정</td>
+					<td>다중공선성</td>
+					<td>rank 확인, 중복 변수 제거 (<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</td>
+			</tr>
+			<tr>
+					<td>W와 W⊥를 혼동</td>
+					<td>속하는지 vs 직각인지</td>
+					<td>기저와의 내적이 0인지 (<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</td>
+			</tr>
+			<tr>
+					<td>영공간 벡터를 더하는 뜻을 모름</td>
+					<td>변환 영향이 없는 방향</td>
+					<td>해가 무수히 많아지는 이유 (<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</td>
+			</tr>
+			<tr>
+					<td>고유벡터 길이가 다르게 나온다</td>
+					<td>방향이 중요하다</td>
+					<td>비율로 비교 (<a href="/learning/math-ref-04-eigen/">3.4</a>)</td>
+			</tr>
+			<tr>
+					<td>부동소수 결과가 <code>==</code>로 안 맞는다</td>
+					<td>근사값</td>
+					<td><code>allclose</code> (<a href="/learning/math-ref-04-eigen/">3.4</a>)</td>
+			</tr>
+			<tr>
+					<td>학습률을 크게 했더니 손실이 튄다</td>
+					<td>발산</td>
+					<td>학습률을 낮춘다 (<a href="/learning/math-ref-05-calculus-gd/">3.5</a>)</td>
+			</tr>
+			<tr>
+					<td>훈련 손실만 보고 판단</td>
+					<td>과적합</td>
+					<td>검증 손실과 체크포인트 (<a href="/learning/math-ref-05-calculus-gd/">3.5</a>)</td>
+			</tr>
+			<tr>
+					<td>`P(A</td>
+					<td>B)<code>와 </code>P(B</td>
+					<td>A)` 혼동</td>
+			</tr>
+			<tr>
+					<td>검사 정확도로 병을 단정</td>
+					<td>사전확률 무시</td>
+					<td>베이즈로 사후확률 계산 (<a href="/learning/math-ref-06-probability/">3.6</a>)</td>
+			</tr>
+			<tr>
+					<td>표본 평균이 모평균과 다르다</td>
+					<td>표본 변동</td>
+					<td>정상, 크기와 시드 확인 (<a href="/learning/math-ref-06-probability/">3.6</a>)</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="자가-점검-문제">자가 점검 문제<a hidden class="anchor" aria-hidden="true" href="#자가-점검-문제">#</a></h2>
+<p>답을 보지 말고 직접 계산해 본 뒤 각 절로 돌아가 확인한다.</p>
+<ol>
+<li><code>(1, 2, 2)</code>의 노름과 <code>(1, 2, 2)</code>·<code>(2, 4, 4)</code>의 코사인 유사도는? (<a href="/learning/math-ref-01-vectors/">3.1</a>)</li>
+<li><code>[[1,2],[3,4]]</code>와 <code>[[0,1],[1,0]]</code>의 곱 <code>AB</code>와 <code>BA</code>를 구하고 다름을 확인하라. (<a href="/learning/math-ref-02-matrices/">3.2</a>)</li>
+<li><code>x + y = 5</code>, <code>x − y = 1</code>을 <code>Ax=b</code>로 쓰고 풀라. (<a href="/learning/math-ref-02-matrices/">3.2</a>)</li>
+<li><code>[[1,2],[2,4]]</code>의 행렬식과 rank는? 역행렬이 있는가? (<a href="/learning/math-ref-02-matrices/">3.2</a>, <a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</li>
+<li>세 번째 열이 첫째·둘째 열의 합인 행렬의 rank는 최대 몇인가? 회귀에서 무슨 문제가 생기나? (<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</li>
+<li><code>W = Span{(1,1,0)}</code>의 직교여공간에 속하는 벡터 두 개를 찾아라. (<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>)</li>
+<li><code>[[2,0],[0,3]]</code>의 고윳값과 고유벡터는? 이 행렬의 <code>A¹⁰</code>은? (<a href="/learning/math-ref-04-eigen/">3.4</a>)</li>
+<li><code>L(w) = (w−3)²</code>에서 <code>w=0</code>, <code>η=0.25</code>로 한 걸음 가라. 결과는 손실이 줄었는가? (<a href="/learning/math-ref-05-calculus-gd/">3.5</a>)</li>
+<li>유병률 2%, 민감도 95%, 위양성 5%인 검사가 양성일 때 병일 확률은? (<a href="/learning/math-ref-06-probability/">3.6</a>)</li>
+<li>표본 크기를 100배로 늘리면 표본 평균의 흔들림은 어떻게 되는가? 왜 시드를 고정하는가? (<a href="/learning/math-ref-06-probability/">3.6</a>)</li>
+</ol>
+<blockquote>
+<p>출처: 이 장 전체의 &ldquo;함정&quot;을 모았다. 내 글과 노트(2026-06 ~ 2026-07) 기반.</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 틀렸던 곳을 모아 둔다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 이 글은 틀린 곳을 모아 두는 쪽이다. 아래 표와 점검 문제가 그 목록이다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> 이 장의 마지막 글이다. <a href="/learning/math-ref-00-hub/">연재 안내</a>로 돌아가 다른 글을 고른다.</p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/math-ref-06-probability/">조건부확률, 베이즈, 정규분포 — 믿음을 새 정보로 갱신한다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/math-ref-00-hub/">선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%88%98%ED%95%99/">수학</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%B2%B4%ED%81%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8%EC%99%80-%EC%9E%90%EA%B0%80-%EC%A0%90%EA%B2%80/">체크리스트와 자가 점검</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/math-ref-00-hub/">
+    <span class="title">« Prev</span>
+    <span>선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/stats-ref-03-visualization/">
+    <span class="title">Next »</span>
+    <span>시각화 — 그림은 패턴을 찾는 도구, 색은 의미를 담는다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

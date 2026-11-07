@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>NumPy — 배열 전체에 한 번에 계산한다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 파이썬, NumPy">
+<meta name="description" content="배열 전체에 한 번에 계산한다. 이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/python-ref-06-numpy/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/python-ref-06-numpy/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/python-ref-06-numpy/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="NumPy — 배열 전체에 한 번에 계산한다">
+  <meta property="og:description" content="배열 전체에 한 번에 계산한다. 이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="파이썬">
+    <meta property="article:tag" content="NumPy">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="NumPy — 배열 전체에 한 번에 계산한다">
+  <meta name="twitter:description" content="배열 전체에 한 번에 계산한다. 이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "NumPy — 배열 전체에 한 번에 계산한다",
+      "item": "https://Han-think.github.io/learning/python-ref-06-numpy/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "NumPy — 배열 전체에 한 번에 계산한다",
+  "name": "NumPy — 배열 전체에 한 번에 계산한다",
+  "description": "배열 전체에 한 번에 계산한다. 이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다.",
+  "keywords": [
+    "레퍼런스북", "파이썬", "NumPy"
+  ],
+  "articleBody": "목차 배열 전체에 한 번에 모양(shape)과 타입(dtype) 인덱싱, 슬라이싱, 조건 축(axis)과 집계 브로드캐스팅 행렬 계산으로 가는 다리 총평 이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다. 같은 사고를 순수 Python으로 보인 블록만 실행해 확인했다.\n배열 전체에 한 번에 NumPy의 ndarray는 같은 타입의 값을 모아 둔 N차원 배열이다. 핵심은 반복문 없이 배열 전체에 한 번에 계산하는 것(벡터화)이다.\n# 순수 Python: 하나씩 반복 prices = [100, 200, 300] with_tax = [p * 1.1 for p in prices] assert [round(x) for x in with_tax] == [110, 220, 330] 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport numpy as np prices = np.array([100, 200, 300]) with_tax = prices * 1.1 # 반복문 없이 모든 원소에 곱한다 리스트 NumPy 배열 원소 타입 섞일 수 있다 하나로 통일 * 2 리스트가 두 번 반복된다 각 원소에 2를 곱한다 속도 느리다 빠르다(내부가 C) # 리스트의 * 는 반복이다 — 배열의 * 와 다르다 assert [1, 2] * 2 == [1, 2, 1, 2] 함정 리스트에 * 2를 하면 값이 두 배가 되는 줄 알았다. 리스트는 반복(복제), NumPy 배열은 원소별 곱이다. 같은 기호의 뜻이 타입에 따라 다르다.\n모양(shape)과 타입(dtype) 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\na = np.array([[1, 2, 3], [4, 5, 6]]) a.shape # (2, 3) — 2행 3열 a.ndim # 2 — 차원 수 a.dtype # int64 a.reshape(3, 2) # 모양만 바꾼다 (원소 개수 6은 같아야 한다) b = np.float32([1.0, 2.0]) # 딥러닝에서 쓰는 32비트 실수 shape은 가장 먼저 확인할 정보다. 오류의 대부분은 모양이 안 맞는 데서 나온다. dtype은 원소 하나의 타입이다. float32는 32비트 부동소수점 숫자이고, CSS의 float(레이아웃)와 이름만 같은 별개의 것이다(11.2). 인덱싱, 슬라이싱, 조건 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\na = np.array([[1, 2, 3], [4, 5, 6]]) a[0, 1] # 2 — 0행 1열 a[:, 1] # [2, 5] — 모든 행의 1열 a[a \u003e 3] # [4, 5, 6] — 불리언 마스크: 조건이 True인 것만 # 순수 Python으로 \"조건이 True인 것만\" nums = [1, 2, 3, 4, 5, 6] assert [n for n in nums if n \u003e 3] == [4, 5, 6] 불리언 마스크(a \u003e 3 → True/False 배열)를 인덱스 자리에 넣어 거르는 것은 pandas의 조건 필터(2.7)와 같은 사고다.\n축(axis)과 집계 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\na = np.array([[1, 2, 3], [4, 5, 6]]) a.sum() # 21 a.sum(axis=0) # [5, 7, 9] — 행 방향으로 접어서 열마다 a.sum(axis=1) # [6, 15] — 열 방향으로 접어서 행마다 a.mean(axis=0) 함정 axis=0과 axis=1을 외우려다 계속 헷갈렸다. “그 축이 사라진다” 로 읽으면 된다. (2, 3) 배열에서 axis=0을 합치면 0번 축(2)이 사라져 (3,)이 남고, axis=1을 합치면 (2,)가 남는다.\n# 순수 Python으로 확인: 2x3 행렬에서 axis=0은 열마다, axis=1은 행마다 합 m = [[1, 2, 3], [4, 5, 6]] col_sum = [sum(col) for col in zip(*m)] # 열마다 (axis=0) row_sum = [sum(row) for row in m] # 행마다 (axis=1) assert col_sum == [5, 7, 9] and row_sum == [6, 15] 브로드캐스팅 모양이 다른 배열끼리도 규칙에 맞으면 작은 쪽을 늘려서 계산한다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\na = np.array([[1, 2, 3], [4, 5, 6]]) # (2, 3) a + np.array([10, 20, 30]) # (3,)이 각 행에 더해진다 a + 100 # 숫자 하나는 모든 원소에 뒤쪽 축부터 비교해서 크기가 같거나 한쪽이 1이어야 한다. 맞지 않으면 ValueError: operands could not be broadcast together가 난다.\n행렬 계산으로 가는 다리 선형대수(3장)에서 쓰는 도구가 NumPy에 그대로 있다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nA = np.array([[1, 2], [3, 4]]) np.linalg.det(A) # 행렬식 np.linalg.matrix_rank(A) # 계수(rank) A @ A # 행렬 곱 출처: 내 노트 — NumPy·SymPy 문법 다리(2026-07-01), 선형변환·rank(2026-07-01). 내 글 — 데이터 분석 기초: Pandas·NumPy와 문제 해결(2026-06-20), float와 float32 혼동(2026-07-27). 보강: axis를 “사라지는 축\"으로 읽는 법, 브로드캐스팅 규칙(순수 Python 부분만 실행 검증).\n총평 이 글의 한 줄: 배열 전체에 한 번에 계산한다\n내가 틀린 곳: 리스트에 2를 하면 값이 두 배가 되는 줄 알았다. / axis=0과 axis=1을 외우려다\n이어서: pandas — 표를 불러, 확인하고, 거르고, 묶는다\n이전 글: 구조·테스트·문서 읽기 — 테스트할 수 있게 쪼갠다\n다음 글: pandas — 표를 불러, 확인하고, 거르고, 묶는다\n연재 안내: 파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "712",
+  "inLanguage": "en",
+  "datePublished": "2026-11-02T00:00:00Z",
+  "dateModified": "2026-11-02T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/python-ref-06-numpy/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      NumPy — 배열 전체에 한 번에 계산한다
+    </h1>
+    <div class="post-description">
+      배열 전체에 한 번에 계산한다. 이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>4 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EB%B0%B0%EC%97%B4-%EC%A0%84%EC%B2%B4%EC%97%90-%ED%95%9C-%EB%B2%88%EC%97%90">배열 전체에 한 번에</a></li>
+<li><a href="#%EB%AA%A8%EC%96%91shape%EA%B3%BC-%ED%83%80%EC%9E%85dtype">모양(shape)과 타입(dtype)</a></li>
+<li><a href="#%EC%9D%B8%EB%8D%B1%EC%8B%B1-%EC%8A%AC%EB%9D%BC%EC%9D%B4%EC%8B%B1-%EC%A1%B0%EA%B1%B4">인덱싱, 슬라이싱, 조건</a></li>
+<li><a href="#%EC%B6%95axis%EA%B3%BC-%EC%A7%91%EA%B3%84">축(axis)과 집계</a></li>
+<li><a href="#%EB%B8%8C%EB%A1%9C%EB%93%9C%EC%BA%90%EC%8A%A4%ED%8C%85">브로드캐스팅</a></li>
+<li><a href="#%ED%96%89%EB%A0%AC-%EA%B3%84%EC%82%B0%EC%9C%BC%EB%A1%9C-%EA%B0%80%EB%8A%94-%EB%8B%A4%EB%A6%AC">행렬 계산으로 가는 다리</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<blockquote>
+<p>이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다. 같은 사고를 순수 Python으로 보인 블록만 실행해 확인했다.</p>
+</blockquote>
+<h2 id="배열-전체에-한-번에">배열 전체에 한 번에<a hidden class="anchor" aria-hidden="true" href="#배열-전체에-한-번에">#</a></h2>
+<p>NumPy의 <code>ndarray</code>는 <strong>같은 타입의 값을 모아 둔 N차원 배열</strong>이다. 핵심은 <strong>반복문 없이 배열 전체에 한 번에 계산</strong>하는 것(벡터화)이다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># 순수 Python: 하나씩 반복</span>
+</span></span><span style="display:flex;"><span>prices <span style="color:#f92672">=</span> [<span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">200</span>, <span style="color:#ae81ff">300</span>]
+</span></span><span style="display:flex;"><span>with_tax <span style="color:#f92672">=</span> [p <span style="color:#f92672">*</span> <span style="color:#ae81ff">1.1</span> <span style="color:#66d9ef">for</span> p <span style="color:#f92672">in</span> prices]
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [round(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> with_tax] <span style="color:#f92672">==</span> [<span style="color:#ae81ff">110</span>, <span style="color:#ae81ff">220</span>, <span style="color:#ae81ff">330</span>]
+</span></span></code></pre></div><blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>prices <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>array([<span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">200</span>, <span style="color:#ae81ff">300</span>])
+</span></span><span style="display:flex;"><span>with_tax <span style="color:#f92672">=</span> prices <span style="color:#f92672">*</span> <span style="color:#ae81ff">1.1</span>          <span style="color:#75715e"># 반복문 없이 모든 원소에 곱한다</span>
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>리스트</th>
+					<th>NumPy 배열</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>원소 타입</td>
+					<td>섞일 수 있다</td>
+					<td><strong>하나로 통일</strong></td>
+			</tr>
+			<tr>
+					<td><code>* 2</code></td>
+					<td>리스트가 두 번 반복된다</td>
+					<td><strong>각 원소에 2를 곱한다</strong></td>
+			</tr>
+			<tr>
+					<td>속도</td>
+					<td>느리다</td>
+					<td>빠르다(내부가 C)</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># 리스트의 * 는 반복이다 — 배열의 * 와 다르다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>] <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">==</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>]
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 리스트에 <code>* 2</code>를 하면 값이 두 배가 되는 줄 알았다. 리스트는 <strong>반복(복제)</strong>, NumPy 배열은 <strong>원소별 곱</strong>이다. 같은 기호의 뜻이 타입에 따라 다르다.</p>
+</blockquote>
+<h2 id="모양shape과-타입dtype">모양(shape)과 타입(dtype)<a hidden class="anchor" aria-hidden="true" href="#모양shape과-타입dtype">#</a></h2>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>a <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>array([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>]])
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>shape        <span style="color:#75715e"># (2, 3)  — 2행 3열</span>
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>ndim         <span style="color:#75715e"># 2       — 차원 수</span>
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>dtype        <span style="color:#75715e"># int64</span>
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>reshape(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">2</span>)           <span style="color:#75715e"># 모양만 바꾼다 (원소 개수 6은 같아야 한다)</span>
+</span></span><span style="display:flex;"><span>b <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>float32([<span style="color:#ae81ff">1.0</span>, <span style="color:#ae81ff">2.0</span>])  <span style="color:#75715e"># 딥러닝에서 쓰는 32비트 실수</span>
+</span></span></code></pre></div><ul>
+<li><strong>shape</strong>은 가장 먼저 확인할 정보다. 오류의 대부분은 모양이 안 맞는 데서 나온다.</li>
+<li><strong>dtype</strong>은 원소 하나의 타입이다. <code>float32</code>는 32비트 부동소수점 숫자이고, CSS의 <code>float</code>(레이아웃)와 이름만 같은 별개의 것이다(11.2).</li>
+</ul>
+<h2 id="인덱싱-슬라이싱-조건">인덱싱, 슬라이싱, 조건<a hidden class="anchor" aria-hidden="true" href="#인덱싱-슬라이싱-조건">#</a></h2>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>a <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>array([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>]])
+</span></span><span style="display:flex;"><span>a[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>]          <span style="color:#75715e"># 2           — 0행 1열</span>
+</span></span><span style="display:flex;"><span>a[:, <span style="color:#ae81ff">1</span>]          <span style="color:#75715e"># [2, 5]      — 모든 행의 1열</span>
+</span></span><span style="display:flex;"><span>a[a <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">3</span>]         <span style="color:#75715e"># [4, 5, 6]   — 불리언 마스크: 조건이 True인 것만</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># 순수 Python으로 &#34;조건이 True인 것만&#34;</span>
+</span></span><span style="display:flex;"><span>nums <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>]
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [n <span style="color:#66d9ef">for</span> n <span style="color:#f92672">in</span> nums <span style="color:#66d9ef">if</span> n <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">3</span>] <span style="color:#f92672">==</span> [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>]
+</span></span></code></pre></div><p><strong>불리언 마스크</strong>(<code>a &gt; 3</code> → True/False 배열)를 인덱스 자리에 넣어 거르는 것은 pandas의 조건 필터(<a href="/learning/python-ref-07-pandas/">2.7</a>)와 같은 사고다.</p>
+<h2 id="축axis과-집계">축(axis)과 집계<a hidden class="anchor" aria-hidden="true" href="#축axis과-집계">#</a></h2>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>a <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>array([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>]])
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>sum()          <span style="color:#75715e"># 21</span>
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>sum(axis<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>)    <span style="color:#75715e"># [5, 7, 9]  — 행 방향으로 접어서 열마다</span>
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>sum(axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)    <span style="color:#75715e"># [6, 15]    — 열 방향으로 접어서 행마다</span>
+</span></span><span style="display:flex;"><span>a<span style="color:#f92672">.</span>mean(axis<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>)
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>axis=0</code>과 <code>axis=1</code>을 외우려다 계속 헷갈렸다. <strong>&ldquo;그 축이 사라진다&rdquo;</strong> 로 읽으면 된다. <code>(2, 3)</code> 배열에서 <code>axis=0</code>을 합치면 0번 축(2)이 사라져 <code>(3,)</code>이 남고, <code>axis=1</code>을 합치면 <code>(2,)</code>가 남는다.</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># 순수 Python으로 확인: 2x3 행렬에서 axis=0은 열마다, axis=1은 행마다 합</span>
+</span></span><span style="display:flex;"><span>m <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>]]
+</span></span><span style="display:flex;"><span>col_sum <span style="color:#f92672">=</span> [sum(col) <span style="color:#66d9ef">for</span> col <span style="color:#f92672">in</span> zip(<span style="color:#f92672">*</span>m)]      <span style="color:#75715e"># 열마다 (axis=0)</span>
+</span></span><span style="display:flex;"><span>row_sum <span style="color:#f92672">=</span> [sum(row) <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> m]            <span style="color:#75715e"># 행마다 (axis=1)</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> col_sum <span style="color:#f92672">==</span> [<span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">9</span>] <span style="color:#f92672">and</span> row_sum <span style="color:#f92672">==</span> [<span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">15</span>]
+</span></span></code></pre></div><h2 id="브로드캐스팅">브로드캐스팅<a hidden class="anchor" aria-hidden="true" href="#브로드캐스팅">#</a></h2>
+<p>모양이 다른 배열끼리도 <strong>규칙에 맞으면 작은 쪽을 늘려서</strong> 계산한다.</p>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>a <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>array([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>]])   <span style="color:#75715e"># (2, 3)</span>
+</span></span><span style="display:flex;"><span>a <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>array([<span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">20</span>, <span style="color:#ae81ff">30</span>])              <span style="color:#75715e"># (3,)이 각 행에 더해진다</span>
+</span></span><span style="display:flex;"><span>a <span style="color:#f92672">+</span> <span style="color:#ae81ff">100</span>                                  <span style="color:#75715e"># 숫자 하나는 모든 원소에</span>
+</span></span></code></pre></div><p>뒤쪽 축부터 비교해서 <strong>크기가 같거나 한쪽이 1이어야</strong> 한다. 맞지 않으면 <code>ValueError: operands could not be broadcast together</code>가 난다.</p>
+<h2 id="행렬-계산으로-가는-다리">행렬 계산으로 가는 다리<a hidden class="anchor" aria-hidden="true" href="#행렬-계산으로-가는-다리">#</a></h2>
+<p>선형대수(3장)에서 쓰는 도구가 NumPy에 그대로 있다.</p>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>A <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>array([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>]])
+</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>linalg<span style="color:#f92672">.</span>det(A)       <span style="color:#75715e"># 행렬식</span>
+</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>linalg<span style="color:#f92672">.</span>matrix_rank(A)  <span style="color:#75715e"># 계수(rank)</span>
+</span></span><span style="display:flex;"><span>A <span style="color:#f92672">@</span> A                  <span style="color:#75715e"># 행렬 곱</span>
+</span></span></code></pre></div><blockquote>
+<p>출처: 내 노트 — NumPy·SymPy 문법 다리(2026-07-01), 선형변환·rank(2026-07-01). 내 글 — 데이터 분석 기초: Pandas·NumPy와 문제 해결(2026-06-20), float와 float32 혼동(2026-07-27). 보강: axis를 &ldquo;사라지는 축&quot;으로 읽는 법, 브로드캐스팅 규칙(순수 Python 부분만 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 배열 전체에 한 번에 계산한다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 리스트에  2를 하면 값이 두 배가 되는 줄 알았다. / axis=0과 axis=1을 외우려다</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/python-ref-07-pandas/">pandas — 표를 불러, 확인하고, 거르고, 묶는다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/python-ref-05-code-quality/">구조·테스트·문서 읽기 — 테스트할 수 있게 쪼갠다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/python-ref-07-pandas/">pandas — 표를 불러, 확인하고, 거르고, 묶는다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/python-ref-00-hub/">파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%8C%8C%EC%9D%B4%EC%8D%AC/">파이썬</a></li>
+      <li><a href="https://Han-think.github.io/tags/numpy/">NumPy</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/env-ref-03-git-github/">
+    <span class="title">« Prev</span>
+    <span>Git과 GitHub — 내 컴퓨터의 저장소와 GitHub의 저장소는 별개다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/python-ref-07-pandas/">
+    <span class="title">Next »</span>
+    <span>pandas — 표를 불러, 확인하고, 거르고, 묶는다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

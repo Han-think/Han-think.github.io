@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 파이썬, 함수·스코프·모듈">
+<meta name="description" content="입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다. def area(width, height=1):          # 매개변수(width)와 기본값 매개변수(height)">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/python-ref-02-functions-scope-modules/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/python-ref-02-functions-scope-modules/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/python-ref-02-functions-scope-modules/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다">
+  <meta property="og:description" content="입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다. def area(width, height=1):          # 매개변수(width)와 기본값 매개변수(height)">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="파이썬">
+    <meta property="article:tag" content="함수·스코프·모듈">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다">
+  <meta name="twitter:description" content="입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다. def area(width, height=1):          # 매개변수(width)와 기본값 매개변수(height)">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다",
+      "item": "https://Han-think.github.io/learning/python-ref-02-functions-scope-modules/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다",
+  "name": "함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다",
+  "description": "입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다. def area(width, height=1):          # 매개변수(width)와 기본값 매개변수(height)",
+  "keywords": [
+    "레퍼런스북", "파이썬", "함수·스코프·모듈"
+  ],
+  "articleBody": "목차 함수: 입력, 처리, 출력 스코프: 변수는 자기 방에서 산다 모듈과 import 라이브러리 버전과 확인 총평 함수: 입력, 처리, 출력 def area(width, height=1): # 매개변수(width)와 기본값 매개변수(height) return width * height # 값을 돌려준다 assert area(3, 4) == 12 assert area(3) == 3 # 기본값 사용 assert area(height=2, width=5) == 10 # 이름으로 넘기면 순서가 상관없다 용어 뜻 매개변수(parameter) 함수를 정의할 때 적는 이름 인자(argument) 함수를 부를 때 넘기는 값 return 함수의 결과를 돌려주고 함수를 끝낸다 함정 print와 return을 같은 것으로 봤다. print는 화면에 보여 줄 뿐 값을 돌려주지 않는다. 함수의 결과를 다른 곳에서 쓰려면 return해야 한다. return이 없는 함수는 None을 돌려준다.\ndef shout(s): print(s.upper()) # 화면에만 보인다 result = shout(\"hi\") assert result is None # 받을 값이 없다 기본값에 변경 가능한 값을 쓰지 않는다 [보강] def add_bad(x, bucket=[]): # 기본값 리스트가 함수 정의 때 한 번만 만들어진다 bucket.append(x) return bucket assert add_bad(1) == [1] assert add_bad(2) == [1, 2] # 앞의 호출이 남아 있다 def add_good(x, bucket=None): bucket = [] if bucket is None else bucket bucket.append(x) return bucket assert add_good(1) == [1] and add_good(2) == [2] 스코프: 변수는 자기 방에서 산다 이름 범위 지역(local) 함수 안 전역(global) 파일 전체 count = 10 def local_only(): count = 99 # 새 지역 변수를 만든다 (전역은 그대로) return count assert local_only() == 99 assert count == 10 def change_global(): global count # \"전역 count를 쓰겠다\"고 선언해야 바꿀 수 있다 count += 1 change_global() assert count == 11 함정 함수 안에서 count = 99를 했으니 전역 count가 바뀐 줄 알았다. 대입은 지역 변수를 새로 만든다(그림자: shadowing). 전역을 바꾸려면 global이 필요하지만, 가능하면 값을 return으로 돌려받는 쪽이 읽기 쉽고 안전하다.\ndef safe_increment(n): return n + 1 # 전역을 건드리지 않는다 count = 11 count = safe_increment(count) assert count == 12 모듈과 import 파일 하나가 모듈이다. 다른 파일의 함수를 쓰려면 import한다.\nimport math from math import sqrt as root assert math.sqrt(16) == 4.0 assert root(25) == 5.0 함정 라이브러리를 pip install로 설치했으니 바로 쓸 수 있다고 생각했다. 설치와 import는 다른 단계다. 설치는 컴퓨터에 준비하는 것이고, import는 이 파일에서 쓰겠다고 불러오는 것이다. 별칭(as)은 긴 이름을 줄이는 용도이고, 라이브러리마다 관례(np, pd)가 있다.\nif __name__ == \"__main__\": — 진입점 def main(): print(\"실행!\") if __name__ == \"__main__\": main() 파일을 직접 실행하면 __name__이 \"__main__\"이라 main()이 돌고, 다른 파일에서 import하면 돌지 않는다. 그래서 import해도 의도치 않은 실행이 일어나지 않는다. 모듈 맨 위의 docstring(\"\"\"설명\"\"\")은 help()와 문서 도구가 읽는 설명이다.\n라이브러리 버전과 확인 import sys import importlib.metadata as md print(sys.version) # Python 버전 print(md.version(\"pip\")) # 설치된 패키지의 버전 assert sys.version_info \u003e= (3, 8) 같은 코드가 환경마다 다르게 도는 경우 버전부터 확인한다(1.1).\n출처: 내 글 — 함수·return·매개변수(2026-06-08), 스코프·전역·그림자(2026-06-02), import·네임스페이스·별칭·버전(2026-06-08), 모듈·진입점·docstring(2026-06-02). 보강: 가변 기본값 함정(코드 실행 검증).\n총평 이 글의 한 줄: 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다\n내가 틀린 곳: print와 return을 같은 것으로 봤다. / 함수 안에서 count = 99를 했으니 전역 count가 바뀐 줄 알았다.\n이어서: 리스트·딕셔너리·컴프리헨션 — 모아서 걸러내고 바꾼다\n이전 글: 값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다\n다음 글: 리스트·딕셔너리·컴프리헨션 — 모아서 걸러내고 바꾼다\n연재 안내: 파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "503",
+  "inLanguage": "en",
+  "datePublished": "2026-11-02T00:00:00Z",
+  "dateModified": "2026-11-02T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/python-ref-02-functions-scope-modules/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다
+    </h1>
+    <div class="post-description">
+      입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다. def area(width, height=1):          # 매개변수(width)와 기본값 매개변수(height)
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%ED%95%A8%EC%88%98-%EC%9E%85%EB%A0%A5-%EC%B2%98%EB%A6%AC-%EC%B6%9C%EB%A0%A5">함수: 입력, 처리, 출력</a></li>
+<li><a href="#%EC%8A%A4%EC%BD%94%ED%94%84-%EB%B3%80%EC%88%98%EB%8A%94-%EC%9E%90%EA%B8%B0-%EB%B0%A9%EC%97%90%EC%84%9C-%EC%82%B0%EB%8B%A4">스코프: 변수는 자기 방에서 산다</a></li>
+<li><a href="#%EB%AA%A8%EB%93%88%EA%B3%BC-import">모듈과 import</a></li>
+<li><a href="#%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC-%EB%B2%84%EC%A0%84%EA%B3%BC-%ED%99%95%EC%9D%B8">라이브러리 버전과 확인</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="함수-입력-처리-출력">함수: 입력, 처리, 출력<a hidden class="anchor" aria-hidden="true" href="#함수-입력-처리-출력">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">area</span>(width, height<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):          <span style="color:#75715e"># 매개변수(width)와 기본값 매개변수(height)</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> width <span style="color:#f92672">*</span> height           <span style="color:#75715e"># 값을 돌려준다</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> area(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">12</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> area(<span style="color:#ae81ff">3</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">3</span>                  <span style="color:#75715e"># 기본값 사용</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> area(height<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>, width<span style="color:#f92672">=</span><span style="color:#ae81ff">5</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">10</span> <span style="color:#75715e"># 이름으로 넘기면 순서가 상관없다</span>
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>용어</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>매개변수(parameter)</td>
+					<td>함수를 <strong>정의할 때</strong> 적는 이름</td>
+			</tr>
+			<tr>
+					<td>인자(argument)</td>
+					<td>함수를 <strong>부를 때</strong> 넘기는 값</td>
+			</tr>
+			<tr>
+					<td><code>return</code></td>
+					<td>함수의 결과를 <strong>돌려주고</strong> 함수를 끝낸다</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> <code>print</code>와 <code>return</code>을 같은 것으로 봤다. <code>print</code>는 <strong>화면에 보여 줄 뿐</strong> 값을 돌려주지 않는다. 함수의 결과를 다른 곳에서 쓰려면 <code>return</code>해야 한다. <code>return</code>이 없는 함수는 <code>None</code>을 돌려준다.</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">shout</span>(s):
+</span></span><span style="display:flex;"><span>    print(s<span style="color:#f92672">.</span>upper())       <span style="color:#75715e"># 화면에만 보인다</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>result <span style="color:#f92672">=</span> shout(<span style="color:#e6db74">&#34;hi&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> result <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>       <span style="color:#75715e"># 받을 값이 없다</span>
+</span></span></code></pre></div><h3 id="기본값에-변경-가능한-값을-쓰지-않는다-보강">기본값에 변경 가능한 값을 쓰지 않는다 [보강]<a hidden class="anchor" aria-hidden="true" href="#기본값에-변경-가능한-값을-쓰지-않는다-보강">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_bad</span>(x, bucket<span style="color:#f92672">=</span>[]):          <span style="color:#75715e"># 기본값 리스트가 함수 정의 때 한 번만 만들어진다</span>
+</span></span><span style="display:flex;"><span>    bucket<span style="color:#f92672">.</span>append(x)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> bucket
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> add_bad(<span style="color:#ae81ff">1</span>) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> add_bad(<span style="color:#ae81ff">2</span>) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>]          <span style="color:#75715e"># 앞의 호출이 남아 있다</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_good</span>(x, bucket<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
+</span></span><span style="display:flex;"><span>    bucket <span style="color:#f92672">=</span> [] <span style="color:#66d9ef">if</span> bucket <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span> <span style="color:#66d9ef">else</span> bucket
+</span></span><span style="display:flex;"><span>    bucket<span style="color:#f92672">.</span>append(x)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> bucket
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> add_good(<span style="color:#ae81ff">1</span>) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">1</span>] <span style="color:#f92672">and</span> add_good(<span style="color:#ae81ff">2</span>) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">2</span>]
+</span></span></code></pre></div><h2 id="스코프-변수는-자기-방에서-산다">스코프: 변수는 자기 방에서 산다<a hidden class="anchor" aria-hidden="true" href="#스코프-변수는-자기-방에서-산다">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>이름</th>
+					<th>범위</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>지역(local)</td>
+					<td>함수 안</td>
+			</tr>
+			<tr>
+					<td>전역(global)</td>
+					<td>파일 전체</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>count <span style="color:#f92672">=</span> <span style="color:#ae81ff">10</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">local_only</span>():
+</span></span><span style="display:flex;"><span>    count <span style="color:#f92672">=</span> <span style="color:#ae81ff">99</span>               <span style="color:#75715e"># 새 지역 변수를 만든다 (전역은 그대로)</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> count
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> local_only() <span style="color:#f92672">==</span> <span style="color:#ae81ff">99</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> count <span style="color:#f92672">==</span> <span style="color:#ae81ff">10</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">change_global</span>():
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">global</span> count             <span style="color:#75715e"># &#34;전역 count를 쓰겠다&#34;고 선언해야 바꿀 수 있다</span>
+</span></span><span style="display:flex;"><span>    count <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>change_global()
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> count <span style="color:#f92672">==</span> <span style="color:#ae81ff">11</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 함수 안에서 <code>count = 99</code>를 했으니 전역 <code>count</code>가 바뀐 줄 알았다. <strong>대입은 지역 변수를 새로 만든다</strong>(그림자: shadowing). 전역을 바꾸려면 <code>global</code>이 필요하지만, <strong>가능하면 값을 <code>return</code>으로 돌려받는 쪽</strong>이 읽기 쉽고 안전하다.</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">safe_increment</span>(n):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> n <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>             <span style="color:#75715e"># 전역을 건드리지 않는다</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>count <span style="color:#f92672">=</span> <span style="color:#ae81ff">11</span>
+</span></span><span style="display:flex;"><span>count <span style="color:#f92672">=</span> safe_increment(count)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> count <span style="color:#f92672">==</span> <span style="color:#ae81ff">12</span>
+</span></span></code></pre></div><h2 id="모듈과-import">모듈과 import<a hidden class="anchor" aria-hidden="true" href="#모듈과-import">#</a></h2>
+<p>파일 하나가 모듈이다. 다른 파일의 함수를 쓰려면 <code>import</code>한다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> math
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> math <span style="color:#f92672">import</span> sqrt <span style="color:#66d9ef">as</span> root
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> math<span style="color:#f92672">.</span>sqrt(<span style="color:#ae81ff">16</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">4.0</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> root(<span style="color:#ae81ff">25</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">5.0</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 라이브러리를 <code>pip install</code>로 설치했으니 바로 쓸 수 있다고 생각했다. <strong>설치와 import는 다른 단계</strong>다. 설치는 컴퓨터에 준비하는 것이고, <code>import</code>는 <strong>이 파일에서 쓰겠다고 불러오는 것</strong>이다. 별칭(<code>as</code>)은 긴 이름을 줄이는 용도이고, 라이브러리마다 관례(<code>np</code>, <code>pd</code>)가 있다.</p>
+</blockquote>
+<h3 id="if-__name__--__main__--진입점"><code>if __name__ == &quot;__main__&quot;:</code> — 진입점<a hidden class="anchor" aria-hidden="true" href="#if-__name__--__main__--진입점">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">main</span>():
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">&#34;실행!&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> __name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;__main__&#34;</span>:
+</span></span><span style="display:flex;"><span>    main()
+</span></span></code></pre></div><p>파일을 <strong>직접 실행하면</strong> <code>__name__</code>이 <code>&quot;__main__&quot;</code>이라 <code>main()</code>이 돌고, <strong>다른 파일에서 import하면</strong> 돌지 않는다. 그래서 import해도 의도치 않은 실행이 일어나지 않는다. 모듈 맨 위의 <strong>docstring</strong>(<code>&quot;&quot;&quot;설명&quot;&quot;&quot;</code>)은 <code>help()</code>와 문서 도구가 읽는 설명이다.</p>
+<h2 id="라이브러리-버전과-확인">라이브러리 버전과 확인<a hidden class="anchor" aria-hidden="true" href="#라이브러리-버전과-확인">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> sys
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> importlib.metadata <span style="color:#66d9ef">as</span> md
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>print(sys<span style="color:#f92672">.</span>version)                    <span style="color:#75715e"># Python 버전</span>
+</span></span><span style="display:flex;"><span>print(md<span style="color:#f92672">.</span>version(<span style="color:#e6db74">&#34;pip&#34;</span>))              <span style="color:#75715e"># 설치된 패키지의 버전</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> sys<span style="color:#f92672">.</span>version_info <span style="color:#f92672">&gt;=</span> (<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">8</span>)
+</span></span></code></pre></div><p>같은 코드가 환경마다 다르게 도는 경우 <strong>버전부터 확인</strong>한다(<a href="/learning/env-ref-01-python-uv/">1.1</a>).</p>
+<blockquote>
+<p>출처: 내 글 — 함수·return·매개변수(2026-06-08), 스코프·전역·그림자(2026-06-02), import·네임스페이스·별칭·버전(2026-06-08), 모듈·진입점·docstring(2026-06-02). 보강: 가변 기본값 함정(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> print와 return을 같은 것으로 봤다. / 함수 안에서 count = 99를 했으니 전역 count가 바뀐 줄 알았다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/python-ref-03-collections/">리스트·딕셔너리·컴프리헨션 — 모아서 걸러내고 바꾼다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/python-ref-01-basics/">값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/python-ref-03-collections/">리스트·딕셔너리·컴프리헨션 — 모아서 걸러내고 바꾼다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/python-ref-00-hub/">파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%8C%8C%EC%9D%B4%EC%8D%AC/">파이썬</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%95%A8%EC%88%98%EC%8A%A4%EC%BD%94%ED%94%84%EB%AA%A8%EB%93%88/">함수·스코프·모듈</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/env-ref-05-packaging-pypi/">
+    <span class="title">« Prev</span>
+    <span>패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/env-ref-00-hub/">
+    <span class="title">Next »</span>
+    <span>환경·도구·협업 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

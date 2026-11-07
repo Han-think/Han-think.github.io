@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 개발환경, AWS와 Linux 서버">
+<meta name="description" content="인프라, OS, 앱은 서로 다른 층이다. 서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/env-ref-08-aws-linux/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/env-ref-08-aws-linux/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/env-ref-08-aws-linux/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다">
+  <meta property="og:description" content="인프라, OS, 앱은 서로 다른 층이다. 서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-02T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="개발환경">
+    <meta property="article:tag" content="AWS와 Linux 서버">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다">
+  <meta name="twitter:description" content="인프라, OS, 앱은 서로 다른 층이다. 서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다",
+      "item": "https://Han-think.github.io/learning/env-ref-08-aws-linux/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다",
+  "name": "AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다",
+  "description": "인프라, OS, 앱은 서로 다른 층이다. 서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다.",
+  "keywords": [
+    "레퍼런스북", "개발환경", "AWS와 Linux 서버"
+  ],
+  "articleBody": "목차 세 층으로 나누어 본다 서버에 접속한 직후의 준비 접속과 보안 [보강] 로컬에서 서버로 총평 세 층으로 나누어 본다 서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다. 세 층으로 가르면 정리된다.\n1층 AWS 인프라 EC2(가상 서버) · Security Group(방화벽 규칙) · Storage 2층 Linux OS 패키지 관리(yum) · 시간대 · 셸 · 사용자 권한 3층 애플리케이션 Python · venv · FastAPI · DB 서버를 올리는 순서는 서버를 만들고 → OS를 준비하고 → 그 위에 앱을 올리는 것이다. 로컬에서 잘 돌던 FastAPI 앱도 서버에서는 2층(OS 준비)부터 필요하다.\n서버에 접속한 직후의 준비 sudo yum upgrade -y # 패키지 업데이트 date # 현재 시간 확인 timedatectl # 시간대 확인 sudo timedatectl set-timezone Asia/Seoul # 시간대 변경 요소 뜻 yum Linux 패키지 관리자(배포판에 따라 dnf, apt) sudo 관리자 권한으로 실행 -y 확인 질문에 자동으로 “yes” date, timedatectl 시간과 시간대 확인·변경 함정 서버의 시간대가 한국이 아닌데도 로그 시간이 이상하다는 것을 놓쳤다. 서버는 기본이 UTC인 경우가 많다. 로그·스케줄 시간을 다루기 전에 시간대부터 확인하고 맞춘다.\n함정 sudo가 붙으면 “그냥 더 센 명령\"이라고만 생각했다. 관리자 권한은 시스템 전체를 바꿀 수 있어 잘못 실행하면 서버를 망가뜨린다. 명령이 무엇을 하는지 알고 쓰고, 삭제 명령에는 sudo를 습관처럼 붙이지 않는다.\n접속과 보안 [보강] 서버는 Security Group에서 허용한 포트로만 접속된다. 웹 서비스는 80/443, 관리 접속(SSH)은 22를 연다. 꼭 필요한 포트만, 가능하면 내 IP로만 연다. 앱을 띄워도 접속이 안 되면 앱이 아니라 Security Group의 포트 규칙이 막고 있는지 먼저 본다(1.1~1.7의 “층을 나누어 본다”). 클라우드 서버는 켜 둔 채 방치하면 비용이 나간다. 연습이 끝나면 인스턴스를 중지·종료하고 예산 알림을 설정한다. 로컬에서 서버로 로컬의 FastAPI·LLM 서비스를 서버에 올릴 때 점검할 것:\n서버에 같은 Python 버전과 의존성을 재현했는가(uv.lock, 1.1) 비밀 값은 서버의 환경 변수로 넣었는가(1.6) 앱이 0.0.0.0 으로 듣고 있는가(11.8) Security Group이 그 포트를 허용하는가 컨테이너로 올린다면 데이터를 밖에 보관하는가(1.7) 출처: 내 노트 — AWS EC2 기본 환경 준비와 Linux 서버 첫 설정(2026-09-17). 내 글 — AWS EC2와 Linux OS 개념 분리하기(2026-09-17). 보강: 시간대·권한 주의, Security Group, 비용 관리, 배포 점검 목록.\n총평 이 글의 한 줄: 인프라, OS, 앱은 서로 다른 층이다\n내가 틀린 곳: 서버의 시간대가 한국이 아닌데도 로그 시간이 이상하다는 것을 놓쳤다. / sudo가 붙으면 “그냥 더 센 명령\"이라고만 생각했다.\n이어서: 환경·도구·협업에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검\n이전 글: Docker — 이미지는 설계도, 컨테이너는 실행 중인 것\n다음 글: 환경·도구·협업에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검\n연재 안내: 환경·도구·협업 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "394",
+  "inLanguage": "en",
+  "datePublished": "2026-11-02T00:00:00Z",
+  "dateModified": "2026-11-02T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/env-ref-08-aws-linux/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다
+    </h1>
+    <div class="post-description">
+      인프라, OS, 앱은 서로 다른 층이다. 서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EC%84%B8-%EC%B8%B5%EC%9C%BC%EB%A1%9C-%EB%82%98%EB%88%84%EC%96%B4-%EB%B3%B8%EB%8B%A4">세 층으로 나누어 본다</a></li>
+<li><a href="#%EC%84%9C%EB%B2%84%EC%97%90-%EC%A0%91%EC%86%8D%ED%95%9C-%EC%A7%81%ED%9B%84%EC%9D%98-%EC%A4%80%EB%B9%84">서버에 접속한 직후의 준비</a></li>
+<li><a href="#%EC%A0%91%EC%86%8D%EA%B3%BC-%EB%B3%B4%EC%95%88-%EB%B3%B4%EA%B0%95">접속과 보안 [보강]</a></li>
+<li><a href="#%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-%EC%84%9C%EB%B2%84%EB%A1%9C">로컬에서 서버로</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="세-층으로-나누어-본다">세 층으로 나누어 본다<a hidden class="anchor" aria-hidden="true" href="#세-층으로-나누어-본다">#</a></h2>
+<p>서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다. 세 층으로 가르면 정리된다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>1층  AWS 인프라      EC2(가상 서버) · Security Group(방화벽 규칙) · Storage
+</span></span><span style="display:flex;"><span>2층  Linux OS        패키지 관리(yum) · 시간대 · 셸 · 사용자 권한
+</span></span><span style="display:flex;"><span>3층  애플리케이션     Python · venv · FastAPI · DB
+</span></span></code></pre></div><p>서버를 올리는 순서는 <strong>서버를 만들고 → OS를 준비하고 → 그 위에 앱을 올리는</strong> 것이다. 로컬에서 잘 돌던 FastAPI 앱도 서버에서는 2층(OS 준비)부터 필요하다.</p>
+<h2 id="서버에-접속한-직후의-준비">서버에 접속한 직후의 준비<a hidden class="anchor" aria-hidden="true" href="#서버에-접속한-직후의-준비">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>sudo yum upgrade -y                       <span style="color:#75715e"># 패키지 업데이트</span>
+</span></span><span style="display:flex;"><span>date                                      <span style="color:#75715e"># 현재 시간 확인</span>
+</span></span><span style="display:flex;"><span>timedatectl                               <span style="color:#75715e"># 시간대 확인</span>
+</span></span><span style="display:flex;"><span>sudo timedatectl set-timezone Asia/Seoul  <span style="color:#75715e"># 시간대 변경</span>
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>요소</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>yum</code></td>
+					<td>Linux 패키지 관리자(배포판에 따라 <code>dnf</code>, <code>apt</code>)</td>
+			</tr>
+			<tr>
+					<td><code>sudo</code></td>
+					<td><strong>관리자 권한</strong>으로 실행</td>
+			</tr>
+			<tr>
+					<td><code>-y</code></td>
+					<td>확인 질문에 자동으로 &ldquo;yes&rdquo;</td>
+			</tr>
+			<tr>
+					<td><code>date</code>, <code>timedatectl</code></td>
+					<td>시간과 시간대 확인·변경</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> 서버의 시간대가 한국이 아닌데도 로그 시간이 이상하다는 것을 놓쳤다. 서버는 기본이 UTC인 경우가 많다. <strong>로그·스케줄 시간을 다루기 전에 시간대</strong>부터 확인하고 맞춘다.</p>
+</blockquote>
+<blockquote>
+<p><strong>함정</strong> <code>sudo</code>가 붙으면 &ldquo;그냥 더 센 명령&quot;이라고만 생각했다. 관리자 권한은 <strong>시스템 전체를 바꿀 수 있어</strong> 잘못 실행하면 서버를 망가뜨린다. 명령이 무엇을 하는지 알고 쓰고, 삭제 명령에는 <code>sudo</code>를 습관처럼 붙이지 않는다.</p>
+</blockquote>
+<h2 id="접속과-보안-보강">접속과 보안 [보강]<a hidden class="anchor" aria-hidden="true" href="#접속과-보안-보강">#</a></h2>
+<ul>
+<li>서버는 <strong>Security Group</strong>에서 허용한 포트로만 접속된다. 웹 서비스는 80/443, 관리 접속(SSH)은 22를 연다. 꼭 필요한 포트만, 가능하면 <strong>내 IP로만</strong> 연다.</li>
+<li>앱을 띄워도 접속이 안 되면 앱이 아니라 <strong>Security Group의 포트 규칙</strong>이 막고 있는지 먼저 본다(1.1~1.7의 &ldquo;층을 나누어 본다&rdquo;).</li>
+<li>클라우드 서버는 <strong>켜 둔 채 방치하면 비용이 나간다.</strong> 연습이 끝나면 인스턴스를 중지·종료하고 예산 알림을 설정한다.</li>
+</ul>
+<h2 id="로컬에서-서버로">로컬에서 서버로<a hidden class="anchor" aria-hidden="true" href="#로컬에서-서버로">#</a></h2>
+<p>로컬의 FastAPI·LLM 서비스를 서버에 올릴 때 점검할 것:</p>
+<ol>
+<li>서버에 같은 <strong>Python 버전과 의존성</strong>을 재현했는가(<code>uv.lock</code>, 1.1)</li>
+<li><strong>비밀 값</strong>은 서버의 환경 변수로 넣었는가(<a href="/learning/env-ref-06-secrets-env/">1.6</a>)</li>
+<li>앱이 <strong><code>0.0.0.0</code></strong> 으로 듣고 있는가(11.8)</li>
+<li>Security Group이 <strong>그 포트</strong>를 허용하는가</li>
+<li>컨테이너로 올린다면 <strong>데이터를 밖에 보관</strong>하는가(<a href="/learning/env-ref-07-docker/">1.7</a>)</li>
+</ol>
+<blockquote>
+<p>출처: 내 노트 — AWS EC2 기본 환경 준비와 Linux 서버 첫 설정(2026-09-17). 내 글 — AWS EC2와 Linux OS 개념 분리하기(2026-09-17). 보강: 시간대·권한 주의, Security Group, 비용 관리, 배포 점검 목록.</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 인프라, OS, 앱은 서로 다른 층이다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 서버의 시간대가 한국이 아닌데도 로그 시간이 이상하다는 것을 놓쳤다. / sudo가 붙으면 &ldquo;그냥 더 센 명령&quot;이라고만 생각했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/env-ref-09-checklist/">환경·도구·협업에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/env-ref-07-docker/">Docker — 이미지는 설계도, 컨테이너는 실행 중인 것</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/env-ref-09-checklist/">환경·도구·협업에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/env-ref-00-hub/">환경·도구·협업 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EA%B0%9C%EB%B0%9C%ED%99%98%EA%B2%BD/">개발환경</a></li>
+      <li><a href="https://Han-think.github.io/tags/aws%EC%99%80-linux-%EC%84%9C%EB%B2%84/">AWS와 Linux 서버</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/math-ref-02-matrices/">
+    <span class="title">« Prev</span>
+    <span>행렬 곱, 연립방정식, 행렬식, 역행렬 — 행렬은 벡터를 바꾸는 함수다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/env-ref-07-docker/">
+    <span class="title">Next »</span>
+    <span>Docker — 이미지는 설계도, 컨테이너는 실행 중인 것</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
