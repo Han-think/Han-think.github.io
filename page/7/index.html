@@ -213,158 +213,162 @@
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기
+    <h2 class="entry-hint-parent">비지도 학습과 시계열 — 정답 없이 구조를 찾고, 시간 순서를 지킨다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 핵심 개념 ERD는 트리가 아니라 회로도다 N:M은 중간 테이블이 푼다 카디널리티와 Crow’s Foot 표기 ERD에서 JOIN으로 ERD와 실제 스키마는 다를 수 있다 데이터 정의서 읽기 총평 핵심 개념 관계형 데이터베이스는 표(테이블) 여러 장이 키로 이어진 구조다. 표 하나는 한 종류의 사실만 담는다.
-개념 뜻 엔티티(Entity) 테이블 속성(Attribute) 컬럼 기본키(PK) 행 하나를 고유하게 가리키는 값 외래키(FK) 다른 테이블의 PK를 가리키는 값 관계(Relationship) 테이블 사이의 연결 카디널리티 1:1, 1:N, N:M 같은 연결 개수 내 비유: 테이블은 부품, PK와 FK는 부품을 잇는 전선이다. ERD(Entity-Relationship Diagram)는 그 전선을 그린 회로도다.
+    <p>목차 비지도 학습: 정답 없이 구조를 찾는다 시계열: 순서가 의미다 총평 비지도 학습: 정답 없이 구조를 찾는다 지도 학습은 정답(라벨) 이 있고, 비지도 학습은 없다. 데이터 자체의 구조 — 비슷한 것끼리 묶기(군집), 정보를 보존하며 줄이기(차원 축소) — 를 찾는다.
+함정 군집의 “군집 안은 비슷하고 군집끼리는 다르다&#34;를 회귀의 독립변수 관계와 비슷하다고 생각했다. 군집은 정답 없이 거리로 묶는 것이고, 회귀·다중공선성과는 다른 이야기다. 또 K-Fold의 K(조각 수)와 K-means의 K(군집 수)는 전혀 다른 K다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
-  <a class="entry-link" aria-label="post link to 테이블은 부품, 키는 연결선이다 — 관계형 모델과 ERD 읽기" href="https://Han-think.github.io/learning/sql-ref-01-relational-model-erd/"></a>
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 비지도 학습과 시계열 — 정답 없이 구조를 찾고, 시간 순서를 지킨다" href="https://Han-think.github.io/learning/ml-ref-06-unsupervised-timeseries/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화
+    <h2 class="entry-hint-parent">사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 스키마와 ERD 테이블 만들기와 타입 제약조건: 데이터를 지키는 규칙 표 구조 바꾸기 (DDL) 정규화: 표를 쪼개는 기술이 아니라 중복을 막는 방식 설계 사례: SNS의 좋아요와 친구 총평 스키마와 ERD ERD는 설계 그림, 스키마는 그 그림을 SQL로 옮긴 실제 구조다. ERD 에디터가 만든 SQL이 그대로 돌아가지 않을 수 있으니, 만든 뒤에는 실제 DB에서 구조를 다시 확인한다(5.1).
-테이블 만들기와 타입 CREATE TABLE customer ( customer_id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT, -- 전화번호는 숫자가 아니라 문자열 joined_at TEXT DEFAULT CURRENT_TIMESTAMP ); 함정 mobile은 숫자처럼 보여서 INT로 두려 했다. 계산이 아니라 식별·보존이 목적인 값(전화번호, 우편번호, 학번)은 문자열로 저장한다. 앞자리 0이 사라진다.
+    <p>목차 문제와 지표 단계 1 — 베이스라인을 의심한다 단계 2 — 치명적 버그: 수치형을 LabelEncoder로 단계 3 — 확률 보정과 nested 검증 단계 4 — 앙상블: 더하는 모델의 질이 중요하다 단계 5 — 튜닝은 시간부터 재고, 결과의 “모양&#34;을 읽는다 단계 6 — “더 안 오르는 거 아냐?“라는 질문과 EDA 단계 7 — 로컬 최고점이 Public 최저점이 된 날 실패를 분류하고, 증거에 등급을 매긴다 이 사례에서 가져갈 것 총평 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다. 숫자는 내 블로그 회고 글에 적은 값이다. 앞 절의 원리가 실제 프로젝트에서 어떻게 나타났는지 보는 것이 목적이다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화" href="https://Han-think.github.io/learning/sql-ref-09-design-constraints/"></a>
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
+  <a class="entry-link" aria-label="post link to 사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날" href="https://Han-think.github.io/learning/ml-ref-07-case-kaggle/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">행은 그대로 두고 계산 범위만 연다 — 윈도우 함수
+    <h2 class="entry-hint-parent">신경망의 기본 단위 — 뉴런 = 가중합 &#43; 활성화, 한 층으로는 XOR을 못 푼다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 핵심: 행을 합치지 않고 계산 범위만 연다 순위: RANK / DENSE_RANK / ROW_NUMBER 누적 합계와 프레임 FIRST_VALUE / LAST_VALUE LAG / LEAD: 이전·다음 행 보기 분포: PERCENT_RANK / CUME_DIST / NTILE ROLLUP · CUBE · GROUPING SETS 총평 핵심: 행을 합치지 않고 계산 범위만 연다 GROUP BY는 행을 그룹당 하나로 줄인다. 윈도우 함수는 행을 그대로 두고 각 행 옆에 “그 행이 속한 범위에서 계산한 값&#34;을 붙인다.
-GROUP BY → 그룹당 1행으로 압축 윈도우 함수 → 모든 행 유지 &#43; 계산 결과를 옆에 한 칸 추가 문법은 함수() OVER (범위 정의)다. OVER가 “이 계산을 어느 행들 위에서 할지&#34;를 정한다.
+    <p>목차 머신러닝과 딥러닝 텐서: 숫자의 N차원 배열 뉴런(퍼셉트론): 가중합 → 활성화 단층 퍼셉트론의 학습과 한계 총평 머신러닝과 딥러닝 머신러닝은 사람이 특징(feature)을 골라 가공해서 넣는 경우가 많고, 딥러닝은 신경망 구조와 데이터만으로 모델이 스스로 특징을 학습한다(층을 깊게 쌓는다). 딥러닝은 머신러닝의 한 갈래이고, 둘이 칼로 자른 듯 나뉘지는 않는다.
+텐서: 숫자의 N차원 배열 이름 차원 예 스칼라 0 3 벡터 1 [1, 2] 행렬 2 [[1, 2], [3, 4]] 텐서 N 이미지 한 장 (높이, 너비, 채널), 이미지 묶음 (배치, 채널, 높이, 너비) 함정 벡터·행렬에서 행(가로)과 열(세로) 을 구분하지 못했고, 신경망 그림의 원 하나가 무엇인지 몰랐다. 원은 노드(뉴런) 하나이고, 노드들이 모인 세로 줄이 층이다. 데이터의 모양(shape) 을 늘 먼저 확인한다(2.6).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 행은 그대로 두고 계산 범위만 연다 — 윈도우 함수" href="https://Han-think.github.io/learning/sql-ref-08-window/"></a>
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 신경망의 기본 단위 — 뉴런 = 가중합 &#43; 활성화, 한 층으로는 XOR을 못 푼다" href="https://Han-think.github.io/learning/dl-ref-01-neural-basics/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | 오프라인 평가와 데이터셋 구분: RAG 실험 버전 관리
+    <h2 class="entry-hint-parent">이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 오프라인 평가와 데이터셋의 구분: RAG 실험 버전 관리 1. 오프라인 평가와 데이터셋의 구분: RAG 실험 버전 관리 무엇을 배웠나 오프라인 평가는 실제 서비스 출시 전, 고정된 데이터셋을 기준으로 RAG 시스템의 답변 품질을 Judge LLM이 평가하는 과정입니다. 단순히 기대출력과 비교하는 것이 아니라, Hallucination과 AnswerRelevance 같은 기준을 통해 모델의 응답 내용과 문맥 적절성을 점검합니다. 이를 통해 프롬프트나 검색 설정을 변경했을 때 시스템 성능 변화를 실험적으로 비교할 수 있습니다.
-헷갈렸던 점 오프라인 평가에서 데이터셋에 정답이 등록되어 있어도, 시스템은 단순히 기대출력과 제출 답안을 비교하지 않습니다. 대신 Hallucination과 AnswerRelevance 같은 Judge LLM이 모델의 답변 내용과 문맥을 자체적으로 평가하여 점수를 매깁니다.
+    <p>목차 MLP로 이미지를 다루는 한계 합성곱(Convolution): 작은 필터를 밀며 본다 풀링: 크기를 줄이고 요약한다 파라미터 비교: MLP와 CNN 전형적인 구조 소프트맥스: 점수를 확률로 총평 MLP로 이미지를 다루는 한계 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다. 28×28 이미지만 해도 784개 입력이고, 224×224×3이면 150,528개다.
+합성곱(Convolution): 작은 필터를 밀며 본다 작은 필터(커널) 를 이미지 위에서 한 칸씩 밀면서 겹친 부분을 곱해 더한다. 같은 필터를 모든 위치에 재사용하므로 파라미터가 적고, 어디에 있든 같은 패턴을 찾는다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-16 00:00:00 +0000 UTC'>2026년 10월 16일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | 오프라인 평가와 데이터셋 구분: RAG 실험 버전 관리" href="https://Han-think.github.io/learning/2026-10-16-am-daily/"></a>
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다" href="https://Han-think.github.io/learning/dl-ref-04-cnn/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | LLM 서비스와 평가 도구의 연결 고리, FastAPI 적용 경계
+    <h2 class="entry-hint-parent">트리와 앙상블 — 틀리는 방식이 다른 모델을 섞는다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 질문과 답변의 유해성 점수화 Compliance Risk Judge: 위험한 확언 탐지하기 LLM 평가와 서비스화 사이의 간극: FastAPI 적용 경계 1. 질문과 답변의 유해성 점수화 무엇을 배웠나 Moderation 점수화는 질문과 답변을 각각 독립적으로 평가한다는 점이 핵심이다. 사용자의 입력 위험도와 모델의 출력 위험도를 separately 측정함으로써, 부적절한 요청에 대해 적절히 거절하는 경우를 안전하게 구분할 수 있다. 실제 서비스에서는 이 두 점수를 바탕으로 차단 또는 수정 로직을 동반해야 한다. 이러한 접근 방식은 ‘나쁜 말만 걸러내는 것’을 넘어 입력 의도와 출력 대응의 적절성을 동시에 파악하는 것이다.
+    <p>목차 결정 트리: 질문으로 나누어 간다 앙상블: 약한 모델을 모아 강하게 총평 결정 트리: 질문으로 나누어 간다 트리는 “이 특성이 이 값보다 큰가?” 같은 질문으로 데이터를 둘로 나누고, 나뉜 각 조각에서 다시 나누기를 반복한다. 나누는 기준은 나눈 뒤 조각들이 얼마나 순해지는가(불순도 감소)다.
+분류: 지니 불순도 한 조각 안에서 클래스가 섞인 정도다. 한 클래스뿐이면 0, 반반이면 가장 크다.
+지니 = 1 − Σ pₖ² (pₖ = 클래스 k의 비율) def gini(labels): n = len(labels) return 1 - sum((labels.count(c) / n) ** 2 for c in set(labels)) assert gini([&#34;a&#34;, &#34;a&#34;, &#34;a&#34;, &#34;a&#34;]) == 0.0 # 순수 assert gini([&#34;a&#34;, &#34;a&#34;, &#34;b&#34;, &#34;b&#34;]) == 0.5 # 가장 섞임(2클래스) def best_split(xs, ys): &#34;&#34;&#34;가장 좋은 임계값(이웃한 값의 중간점)을 찾는다&#34;&#34;&#34; pairs = sorted(zip(xs, ys)) best = None for i in range(1, len(pairs)): if pairs[i - 1][0] == pairs[i][0]: continue thr = (pairs[i - 1][0] &#43; pairs[i][0]) / 2 left = [y for x, y in pairs if x &lt;= thr] right = [y for x, y in pairs if x &gt; thr] score = (len(left) * gini(left) &#43; len(right) * gini(right)) / len(pairs) if best is None or score &lt; best[1]: best = (thr, score) return best xs = [1, 2, 3, 10, 11, 12] ys = [&#34;a&#34;, &#34;a&#34;, &#34;a&#34;, &#34;b&#34;, &#34;b&#34;, &#34;b&#34;] thr, score = best_split(xs, ys) assert thr == 6.5 and score == 0.0 # 3과 10의 중간점. 나눈 뒤 두 조각이 모두 순수 함정 임계값 117.5 같은 값이 갑자기 나와서 어디서 온 숫자인지 몰랐다. 트리는 이웃한 두 값의 중간점을 후보로 놓고, 각 후보로 나눈 뒤의 불순도(분류) 또는 RSS(회귀)가 가장 낮은 것을 고른다. 그래서 데이터에 없는 값(6.5)이 임계값으로 나온다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-16 00:00:00 +0000 UTC'>2026년 10월 16일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | LLM 서비스와 평가 도구의 연결 고리, FastAPI 적용 경계" href="https://Han-think.github.io/learning/2026-10-16-pm-daily/"></a>
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 트리와 앙상블 — 틀리는 방식이 다른 모델을 섞는다" href="https://Han-think.github.io/learning/ml-ref-04-trees-ensembles/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | 쇼핑몰 엔터티 구조와 민감정보 관리, 관계선 검증까지 오전 학습 요약
+    <h2 class="entry-hint-parent">학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 쇼핑몰 요구사항 엔터티 구조 이해하기 회원·일반회원·판매자회원 분리와 민감정보 대분류·중분류·소분류와 키의 구분 1. 쇼핑몰 요구사항 엔터티 구조 이해하기 무엇을 배웠나 처음에는 엔터티와 관계 구분을 혼동했지만, ‘한 행의 의미’를 명확히 적는 과정을 통해 어떤 데이터가 테이블이 되어야 하는지 구분할 수 있게 되었습니다. 특히 ‘기능의 개수와 테이블의 개수는 다르다’는 원칙을 이해하면서, 주문 내역이나 후기와 같이 시간에 따라 변하거나 연결되는 데이터를 어떻게 구조화해야 할지 실무적인 안목을 갖게 되었습니다.
-헷갈렸던 점 처음에는 화면에 여러 개의 테이블이 동시에 보였을 때, ‘왜 이렇게 많은 테이블로 쪼개져 있지?‘라는 의문이 가장 컸습니다. 특히 ‘구매’ 기능이 왜 구매 테이블 하나로 끝나지 않고 구매상품 같은 별도 테이블이 필요한지 이해하는 데 시간이 걸렸습니다.
+    <p>목차 학습 = 손실을 줄이는 방향으로 가중치를 고치기 역전파: 연쇄 법칙으로 기울기를 거꾸로 전한다 에포크, 배치, 반복 옵티마이저와 학습률 기울기 소실과 활성화 함수 두 가지 “정규화&#34;는 다른 것이다 손실 지형과 조기 종료 훈련 로그를 읽는 법 총평 학습 = 손실을 줄이는 방향으로 가중치를 고치기 순전파(forward) : 입력 → 층들을 지나 → 예측 손실(loss) : 예측이 정답과 얼마나 다른가 (숫자 하나) 역전파(backward): 손실을 줄이려면 각 가중치를 어느 쪽으로 얼마 고칠지 계산 (기울기) 갱신(step) : 가중치 ← 가중치 − 학습률 × 기울기 함정 순전파와 역전파가 동시에 일어나는 줄 알았다. 순서대로다. 먼저 순전파로 예측과 손실을 구하고, 그다음 역전파로 기울기를 구하고, 마지막에 옵티마이저가 가중치를 갱신한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-15 00:00:00 +0000 UTC'>2026년 10월 15일</span>&nbsp;·&nbsp;<span>8 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | 쇼핑몰 엔터티 구조와 민감정보 관리, 관계선 검증까지 오전 학습 요약" href="https://Han-think.github.io/learning/2026-10-15-am-daily/"></a>
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
+  <a class="entry-link" aria-label="post link to 학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다" href="https://Han-think.github.io/learning/dl-ref-02-training/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 오늘 오후 LangChain·Opik 기본 호출과 추적 흐름 정리 (초보자 워킹 노트)
+    <h2 class="entry-hint-parent">회귀와 과적합 — 오차를 재고, 복잡도를 조절한다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 LangChain·Opik 기본 호출과 추적 흐름 (초보자 워킹 노트) CallbackManager 인스턴스 생성과 속성 대입 Docker Ollama 포트와 호스트 주소 구분하기 RAG 파이프라인 단계별 이해 정리 총평 1. LangChain·Opik 기본 호출과 추적 흐름 (초보자 워킹 노트) 무엇을 배웠나 처음에는 HAKSA.txt가 포함된 코드를 보고 RAG 프로그램인 줄 알았지만, 실제로는 LLM 기본 호출에 트레이서를 붙이는 예제였습니다. 01_start.py는 문서를 검색하는 기능이 아니라 단순히 질문을 던지고 결과를 Opik으로 추적하는 것이 핵심입니다. 따라서 실제 문서 기반 답변은 02_rag.py에서 다루며, 두 단계는 확실히 구분해야 합니다.
+    <p>목차 선형 회귀: 오차 제곱합을 최소로 회귀의 평가지표 과적합: 훈련 오차만 계속 내려간다 정규화: 계수를 얌전하게 만든다 선형 모델은 해석이 된다 [보강] 총평 선형 회귀: 오차 제곱합을 최소로 입력 x로 숫자 y를 예측하는 직선 ŷ = a·x &#43; b를 그린다. “가장 잘 맞는” 직선은 오차의 제곱 합(RSS, SSE)이 최소인 직선이다.
+def fit_line(xs, ys): n = len(xs) mx, my = sum(xs) / n, sum(ys) / n sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) sxx = sum((x - mx) ** 2 for x in xs) a = sxy / sxx # 기울기 b = my - a * mx # 절편 return a, b xs = [1, 2, 3, 4, 5] ys = [2.1, 3.9, 6.2, 7.8, 10.1] a, b = fit_line(xs, ys) assert abs(a - 2.0) &lt; 0.05 and abs(b) &lt; 0.2 predict = lambda x: a * x &#43; b sse = sum((y - predict(x)) ** 2 for x, y in zip(xs, ys)) # 이 직선의 기울기·절편을 조금 바꾸면 SSE는 반드시 커진다 (최소점이므로) for da, db in [(0.05, 0), (-0.05, 0), (0, 0.1), (0, -0.1)]: assert sum((y - ((a &#43; da) * x &#43; (b &#43; db))) ** 2 for x, y in zip(xs, ys)) &gt; sse 함정 “회귀 기울기&#34;와 경사하강법의 “기울기&#34;를 같은 것으로 봤다. 회귀 기울기는 입력이 1 늘 때 출력이 얼마나 느는지(모델의 계수), 경사하강법의 기울기는 손실 함수를 줄이려고 가중치를 어느 방향으로 움직일지(3.5)다. 이름만 같은 다른 개념이다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-15 00:00:00 +0000 UTC'>2026년 10월 15일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 오늘 오후 LangChain·Opik 기본 호출과 추적 흐름 정리 (초보자 워킹 노트)" href="https://Han-think.github.io/learning/2026-10-15-pm-daily/"></a>
+<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 회귀와 과적합 — 오차를 재고, 복잡도를 조절한다" href="https://Han-think.github.io/learning/ml-ref-02-regression/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | Dockerfile 기반 FastAPI 컨테이너 구축 핵심 정리
+    <h2 class="entry-hint-parent">rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 Docker Desktop 이미지·컨테이너 개념 정리 (Windows PowerShell 활용) 1. Docker Desktop 이미지·컨테이너 개념 정리 (Windows PowerShell 활용) 무엇을 배웠나 처음 Docker를 접할 때 이미지 유무가 엔진 작동과 연관된다고 잘못 생각했지만, 실제로는 PowerShell에서도 명령어를 직접 실행할 수 있었습니다. 가장 중요한 점은 docker search, pull, run이 각각 다른 대상을 대상으로 하며, 로컬에 이미지가 있어도 컨테이너 실행과 서비스 연결은 별도의 과정이라는 것입니다.
-헷갈렸던 점 처음에는 이미지가 없으면 Docker 엔진에 문제가 있는 줄 알았고, Windows 환경에서 Linux 터미널을 따로 열어야 하는지 혼란스러웠습니다. 또한 이미지가 로컬에 있어도 컨테이너 실행과 서비스 연결은 별도의 과정이라는 점을 나중에야 명확히 이해했습니다.
+    <p>목차 rank: 실제 독립 정보의 개수 rank가 데이터 분석과 만나는 곳: 다중공선성 직교와 직교여공간 영공간(null space) 총평 rank: 실제 독립 정보의 개수 rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.
+행·열의 개수 = 겉보기 정보량 rank = 실제 독립 정보량 3×3 행렬이어도 rank가 1일 수 있다. 행들이 서로 배수이거나 조합으로 만들어지면 새로운 정보가 아니기 때문이다.
+a = [1, 2, 3] # 1×3 b = [2, 4, -2] # 1×3 M = [[x * y for y in b] for x in a] # aᵀ @ b (외적) → 3×3 assert M == [[2, 4, -2], [4, 8, -4], [6, 12, -6]] # 2행 = 2 × 1행, 3행 = 3 × 1행 → 독립 정보는 1개 가우스 소거법으로 rank를 센다(0이 아닌 행이 몇 개 남는가).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-14 00:00:00 +0000 UTC'>2026년 10월 14일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | Dockerfile 기반 FastAPI 컨테이너 구축 핵심 정리" href="https://Han-think.github.io/learning/2026-10-14-am-daily/"></a>
+<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다" href="https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | UI 설계서를 공통 언어로 이해하고 SNS ERD 관계와 정규화 기법 정리
+    <h2 class="entry-hint-parent">가설검정 — 차이가 우연인지 묻는다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 SA 관점 UI 설계서 이해하기 SNS 요구사항을 화면·동작·데이터로 변환하기: 핵심 개념 재정리 PK·FK 관계와 6개 테이블 SNS 논리 ERD 정규화·복합 UQ·데이터 정합성 이해하기 총평 1. SA 관점 UI 설계서 이해하기 무엇을 배웠나 UI 설계서를 단순한 화면 배치도가 아닌 기획·구현·테스트 사이의 공통 언어로 이해하게 되었다. 특히 ‘검증 방법’과 ‘상태별 테스트 케이스’를 명시하는 것이 실제 개발 현장에서의 추적성을 높이는 핵심임을 깨달았다. AGV 현황 화면을 분석하며, 캡처 구성요소와 실제 업무 정책이 다른 층위의 데이터라는 점을 구분하는 법을 배웠다. 마지막으로 화면 요소 하나하나에 ‘ID/표시데이터/사용자동작/이동대상/성공·빈결과/오류상태/검증방법’이 연결될 때 비로소 완성되는 설계임을 확인했다.
+    <p>목차 흐름: 보이는 차이가 정말 차이인가 귀무가설과 대립가설 p-value: “차이가 없다고 가정해도 이만큼 나올 확률” 모수 검정과 비모수 검정 검정을 읽는 순서 총평 흐름: 보이는 차이가 정말 차이인가 시각화 → 차이가 &#34;보인다&#34; 기술통계 → 얼마나 다른가 가설검정 → 이 정도 차이가 우연히 생길 수 있는가 시각화는 차이를 발견하는 단계이고, 검정은 그 차이가 믿을 만한지 확인하는 단계다. 막대 높이가 달라 보여도 표본이 작거나 흩어짐이 크면 우연일 수 있다.
+귀무가설과 대립가설 내용 귀무가설 H0 차이가 없다(우연이다) 대립가설 H1 차이가 있다 예: tips 데이터에서 흡연자와 비흡연자의 평균 팁 비교.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-14 00:00:00 +0000 UTC'>2026년 10월 14일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | UI 설계서를 공통 언어로 이해하고 SNS ERD 관계와 정규화 기법 정리" href="https://Han-think.github.io/learning/2026-10-14-pm-daily/"></a>
+<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 가설검정 — 차이가 우연인지 묻는다" href="https://Han-think.github.io/learning/stats-ref-04-hypothesis-tests/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | Docker와 Ollama, 데이터 영속성의 경계에서 마주한 혼란
+    <h2 class="entry-hint-parent">고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 Docker 이미지와 컨테이너의 핵심 개념과 명령어 정리 MariaDB 볼륨과 영속 데이터·SQL 실습의 경계 Docker와 Ollama, 그리고 나의 첫 수업 경험 Intel Arc, Docker·Vulkan 미인식과 CPU 수업의 괴리 총평 1. Docker 이미지와 컨테이너의 핵심 개념과 명령어 정리 무엇을 배웠나 Docker를 처음 접할 때 ‘이미지 다운로드’와 ‘컨테이너 실행’을 혼동했던 점이 가장 큰 실수였습니다. docker pull만으로는 프로그램이 실행되지 않으며, 실제 서비스를 위해서는 별도의 run 명령어가 필수적입니다. 또한, 삭제 명령어의 구조가 생각보다 복잡해 docker rm image와 같은 직관적인 표기가 아닌 docker image rm과 같이 정확한 구문을 외워야 한다는 점을 뼈저리게 느꼈습니다.
+    <p>목차 핵심 식 하나 어떻게 구하는가: (λI − A) v = 0 대각화: 방향과 크기 변화로 나누기 SVD로 가는 길 [보강] 총평 핵심 식 하나 A v = λ v 행렬 A가 벡터 v를 변환했는데 방향은 그대로이고 크기만 λ배가 되면, v는 고유벡터, λ는 고윳값이다. 대부분의 벡터는 변환되면 방향이 돌아가지만, 몇몇 특별한 축은 방향이 유지된다.
+A = [[4, 2], [3, 5]] def apply(A, v): return [sum(a * x for a, x in zip(row, v)) for row in A] v1 = [2, 3] # λ = 7 일 때 v2 = [1, -1] # λ = 2 일 때 assert apply(A, v1) == [7 * x for x in v1] # A v = 7 v assert apply(A, v2) == [2 * x for x in v2] # A v = 2 v assert apply(A, [1, 0]) == [4, 3] # 평범한 벡터 (1,0)은 (4,3)이 되어 방향이 바뀐다 assert 4 * 0 != 3 * 1 # (1,0)과 (4,3)은 평행하지 않다(외적 ≠ 0) 어떻게 구하는가: (λI − A) v = 0 Av = λv를 정리하면 (λI − A)v = 0이다. 즉 λI − A의 영공간에서 v를 찾는다(3.3). 영공간이 0이 아닌 벡터를 가지려면 λI − A의 행렬식이 0이어야 한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-13 00:00:00 +0000 UTC'>2026년 10월 13일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | Docker와 Ollama, 데이터 영속성의 경계에서 마주한 혼란" href="https://Han-think.github.io/learning/2026-10-13-am-daily/"></a>
+<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축" href="https://Han-think.github.io/learning/math-ref-04-eigen/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">

@@ -223,154 +223,162 @@
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 검색-먼저 접근과 라우팅 트레이드오프
+    <h2 class="entry-hint-parent">행렬 곱, 연립방정식, 행렬식, 역행렬 — 행렬은 벡터를 바꾸는 함수다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 검색-먼저 접근, 라우팅과 트레이드오프 State 구조와 Source Selection 통합 적응형 검색 설계 검토: 코드와 서비스의 간극 총평 1. 검색-먼저 접근, 라우팅과 트레이드오프 무엇을 배웠나 PDF와 무관한 질문에도 검색을 먼저 수행하는 이유는, 라우터가 실제 문서 내용을 보고 판단해야 정확한 경로(RAG/Plain/Web)를 선택할 수 있기 때문이다. 이 ‘검색-먼저’ 접근 방식은 PDF 관련 질문에 강하지만, 비용이 발생한다는 trade-off가 있다. ultimately, 핵심은 검색을 먼저 수행함으로써 분류 오류를 방지하고 품질을 보장하는 대신, 비용 효율성을 희생한다는 점이다.
+    <p>목차 행렬은 숫자표이면서 함수다 전치와 행렬 곱 연립방정식 Ax = b 행렬식 역행렬 총평 행렬은 숫자표이면서 함수다 행렬은 숫자를 직사각형으로 늘어놓은 표이면서, 동시에 벡터를 다른 벡터로 바꾸는 함수(선형변환)다. 같은 행렬을 두 가지 눈으로 본다.
+전치와 행렬 곱 전치(Aᵀ): 행과 열을 바꾼다. 행렬 곱 A @ B: 왼쪽 행렬의 행과 오른쪽 행렬의 열을 내적한다. def matmul(A, B): # (m×n) @ (n×p) = (m×p) return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))] def T(A): return [list(col) for col in zip(*A)] B = [[-1, 2], [-2, 1], [3, 4]] # 3×2 C = [[1, 0, 2], [2, -3, 1]] # 2×3 A = matmul(B, C) # 3×3 assert A == [[3, -6, 0], [0, -3, -3], [11, -12, 10]] assert T([[1, 2, 3]]) == [[1], [2], [3]] 함정 행렬곱을 “같은 위치끼리 곱하는 것&#34;으로 생각해서 어떤 행과 어떤 열을 곱하는지 헷갈렸다. 왼쪽의 행 × 오른쪽의 열이고, (m×n) @ (n×p)처럼 안쪽 크기(n)가 같아야 계산된다. 또 A @ B와 B @ A는 다르다(곱의 순서가 중요).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-02 00:00:00 +0000 UTC'>2026년 10월 2일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 검색-먼저 접근과 라우팅 트레이드오프" href="https://Han-think.github.io/learning/2026-10-02-pm-daily/"></a>
+<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 행렬 곱, 연립방정식, 행렬식, 역행렬 — 행렬은 벡터를 바꾸는 함수다" href="https://Han-think.github.io/learning/math-ref-02-matrices/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | LangGraph 기반 RAG 워크플로우와 엑셀 파이프라인 구축 경험
+    <h2 class="entry-hint-parent">AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 LangGraph로 연결한 질문 분기 그래프 라우팅 그래프와 워커 계약: plain과 RAG 구분하기 엑셀 파이프라인: 코드 생성에서 답변 도출까지 총평 1. LangGraph로 연결한 질문 분기 그래프 무엇을 배웠나 오늘은 기존에 따로 공부해왔던 RAG, DataFrame, Python Worker 기능들이 LangGraph 워크플로우 안에서 하나의 흐름으로 연결된 것을 확인했습니다. 특히 router가 답변을 생성하는 것이 아니라, 어떤 worker를 호출할지 결정하는 가이드 역할이라는 점이 핵심 이해점으로 다가왔습니다. State와 Edge를 통해 데이터가 노드 사이에서 자연스럽게 전달되는 과정을 보니 LangGraph의 구조가 명확해졌습니다.
+    <p>목차 세 층으로 나누어 본다 서버에 접속한 직후의 준비 접속과 보안 [보강] 로컬에서 서버로 총평 세 층으로 나누어 본다 서버 수업에서 EC2, Security Group, 스토리지, Linux 명령, Python이 한꺼번에 나와 무엇이 어느 층인지 섞였다. 세 층으로 가르면 정리된다.
+1층 AWS 인프라 EC2(가상 서버) · Security Group(방화벽 규칙) · Storage 2층 Linux OS 패키지 관리(yum) · 시간대 · 셸 · 사용자 권한 3층 애플리케이션 Python · venv · FastAPI · DB 서버를 올리는 순서는 서버를 만들고 → OS를 준비하고 → 그 위에 앱을 올리는 것이다. 로컬에서 잘 돌던 FastAPI 앱도 서버에서는 2층(OS 준비)부터 필요하다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-01 00:00:00 +0000 UTC'>2026년 10월 1일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | LangGraph 기반 RAG 워크플로우와 엑셀 파이프라인 구축 경험" href="https://Han-think.github.io/learning/2026-10-01-am-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
+  <a class="entry-link" aria-label="post link to AWS와 Linux 서버 — 인프라, OS, 앱은 서로 다른 층이다" href="https://Han-think.github.io/learning/env-ref-08-aws-linux/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 상태 누적과 체크포인트로 이어주는 대화 흐름
+    <h2 class="entry-hint-parent">Docker — 이미지는 설계도, 컨테이너는 실행 중인 것
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 대화 이력을 State에 누적하기 — end_point와 message history 대화 흐름을 잇는 체크포인트: thread_id와 MemorySaver history를 프롬프트에 다시 연결하기 총평 1. 대화 이력을 State에 누적하기 — end_point와 message history 무엇을 배웠나 State가 단순한 중간값 전달을 넘어, 다음 실행에서도 이어질 수 있는 대화 이력을 담아가는 저장소 역할을 한다는 점을 이해하게 되었습니다. 특히 end_point_answer() 함수에서 HumanMessage와 AIMessage를 만들어 context에 저장하는 방식이, 답변을 단순히 텍스트로 저장하는 것을 넘어 conversation의 맥락을 다음 질문에도 전달하여 연속성을 유지하게 한다는 점이 인상 깊었습니다. 각 worker가 답변을 내고 나면 end_point에서 history를 통합적으로 관리함으로써 중복 코드를 줄이고 시스템 전체의 일관성을 높일 수 있다는 구조적 이점도 명확히 파악했습니다.
+    <p>목차 왜 쓰는가 이미지와 컨테이너 Windows에서 Docker Desktop Dockerfile: 이미지를 만드는 설계 문서 데이터는 컨테이너 안에 두지 않는다 [보강] 포트와 localhost: 프로세스가 어디서 도는가 총평 왜 쓰는가 Docker는 프로그램을 “설치&#34;하는 또 다른 방법처럼 보이지만, 핵심은 같은 실행 환경을 어디서나 똑같이 재현하고, 서로 분리하는 것이다. 내 컴퓨터의 Python이나 DB 버전과 상관없이 같은 환경이 돈다.
+이미지와 컨테이너 이미지(Image) 컨테이너(Container) 정체 실행에 필요한 프로그램과 파일을 담은 설계도·묶음 이미지를 바탕으로 실행 중인(또는 멈춘) 인스턴스 비유 붕어빵 틀 구워진 붕어빵 개수 하나의 이미지로 컨테이너를 여러 개 만들 수 있다 search(후보 찾기) → pull(이미지 내려받기) → run(컨테이너 만들고 시작) → ps(실행 확인) docker search mariadb # 원격 이미지 후보를 조회 (다운로드가 아니다) docker pull mariadb:11.8.3 # 이미지를 로컬에 내려받기 docker images # 로컬 이미지 목록 docker run --name mariadb -d -p 3306:3306 mariadb:11.8.3 # 컨테이너 생성&#43;시작 docker ps # 실행 중인 컨테이너 docker ps -a # 멈춘 컨테이너까지 옵션 뜻 --name 컨테이너 이름 -d 백그라운드에서 실행 -p 호스트:컨테이너 내 컴퓨터의 포트 → 컨테이너 안의 포트로 연결 -e KEY=값 환경 변수 전달 함정 pull을 해서 “설치했다&#34;고 생각했지만, 이미지를 받아도 컨테이너는 자동으로 실행되지 않는다. run을 해야 프로세스가 돈다. 실행 중인지는 docker ps의 Up으로 직접 확인한다. docker images에 이미지가 보이는 것은 받았다는 뜻이지 실행 중이라는 뜻이 아니다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-10-01 00:00:00 +0000 UTC'>2026년 10월 1일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 상태 누적과 체크포인트로 이어주는 대화 흐름" href="https://Han-think.github.io/learning/2026-10-01-pm-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to Docker — 이미지는 설계도, 컨테이너는 실행 중인 것" href="https://Han-think.github.io/learning/env-ref-07-docker/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | RAG 서비스 연결과 LLM 코드 생성 파이프라인 정리
+    <h2 class="entry-hint-parent">Git과 GitHub — 내 컴퓨터의 저장소와 GitHub의 저장소는 별개다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 RAG 웹 서비스 완성: 파일·DB·검색 통합 흐름 LLM을 ‘코드 생성기’로 재정의하기 역할 전환의 핵심 실습 흐름 (강사 예시) 출력 규약 (중요) 파이썬 코드 파이프라인 단계 구분: 질문-원시텍스트-코드-실행결과 총평 1. RAG 웹 서비스 완성: 파일·DB·검색 통합 흐름 무엇을 배웠나 오늘은 RAG 알고리즘 자체를 새로 배우는 것이 아니라, 기존 구성 요소를 웹 서비스 구조로 연결하고 분리하는 과정에 집중했습니다. file_service, rag_service, llm_service 등의 역할 분담을 통해 ‘기존 코드를 이동시킨 것인가?‘라는 경계가 모호했던 부분을 명확히 정리할 수 있었습니다. 특히 PDF 업로드 후 청크 분할과 메타데이터를 활용한 검색 범위 제한이 실제 애플리케이션 구조에서 어떻게 작동하는지 이해하는 것이 핵심이었습니다.
+    <p>목차 먼저, 둘은 다른 것이다 변경이 지나가는 네 칸 저장소 주소와 clone 푸시가 거절될 때 태그와 버전 협업: 브랜치와 Pull Request 총평 먼저, 둘은 다른 것이다 Git GitHub 정체 내 컴퓨터에서 돌아가는 버전 관리 도구 Git 저장소를 올려 두는 웹 서비스(원격 저장소) 저장소 위치 내 폴더의 .git 인터넷 함정 git init을 하면 GitHub에도 저장소가 생기는 줄 알았다. git init은 내 컴퓨터에 로컬 저장소만 만든다. GitHub의 저장소는 웹에서 따로 만들고, 둘을 연결(git remote add)해야 한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-30 00:00:00 +0000 UTC'>2026년 9월 30일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | RAG 서비스 연결과 LLM 코드 생성 파이프라인 정리" href="https://Han-think.github.io/learning/2026-09-30-am-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to Git과 GitHub — 내 컴퓨터의 저장소와 GitHub의 저장소는 별개다" href="https://Han-think.github.io/learning/env-ref-03-git-github/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | 재사용된 executor로 구현한 LLM 기반 그래프 구조와 라우팅 통합
+    <h2 class="entry-hint-parent">NumPy — 배열 전체에 한 번에 계산한다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 LLM 코드 재사용과 그래프 시각화 확장 (LearningLog) LangGraph 핵심 개념과 비유 정리 LLM Router와 Worker의 그래프 통합 이해하기 총평 1. LLM 코드 재사용과 그래프 시각화 확장 (LearningLog) 무엇을 배웠나 오전과 동일한 executor 구조를 활용해 LLM이 Python 코드를 생성하고 실행하는 패턴을 재사용할 수 있음을 깨달았다. 핵심은 새로운 기술 습득이 아니라, ‘prompt 목적’만 변경하여 기존 worker를 그래프 생성 작업에 적용하는 재사용성이었다. 이를 통해 LangGraph와 같은 프레임워크에서 node/worker로 기능을 묶는 기반 구조를 이해하게 되었다.
+    <p>목차 배열 전체에 한 번에 모양(shape)과 타입(dtype) 인덱싱, 슬라이싱, 조건 축(axis)과 집계 브로드캐스팅 행렬 계산으로 가는 다리 총평 이 절의 NumPy 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다. 같은 사고를 순수 Python으로 보인 블록만 실행해 확인했다.
+배열 전체에 한 번에 NumPy의 ndarray는 같은 타입의 값을 모아 둔 N차원 배열이다. 핵심은 반복문 없이 배열 전체에 한 번에 계산하는 것(벡터화)이다.
+# 순수 Python: 하나씩 반복 prices = [100, 200, 300] with_tax = [p * 1.1 for p in prices] assert [round(x) for x in with_tax] == [110, 220, 330] 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-30 00:00:00 +0000 UTC'>2026년 9월 30일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | 재사용된 executor로 구현한 LLM 기반 그래프 구조와 라우팅 통합" href="https://Han-think.github.io/learning/2026-09-30-pm-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to NumPy — 배열 전체에 한 번에 계산한다" href="https://Han-think.github.io/learning/python-ref-06-numpy/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | 메타데이터로 ChromaDB 조건 검색과 PDF RAG 전처리 이해하기
+    <h2 class="entry-hint-parent">pandas — 표를 불러, 확인하고, 거르고, 묶는다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 metadata로 ChromaDB 조건 검색 복습 PDF RAG 파이프라인 전처리 과정 RAG 단계별 이해: 검색·증강·생성 총평 1. metadata로 ChromaDB 조건 검색 복습 무엇을 배웠나 오늘은 metadata를 활용한 검색 조건(where) 사용법을 정리했습니다. 특히 $and, $or 같은 논리 연산자의 차이를 명확히 이해하는 데 집중했습니다. 반복되는 학습 패턴 속에서 ‘넣기’와 ‘찾아내기’ 단계의 목적 차이를 인식할 수 있었습니다.
-헷갈렸던 점 처음에는 metadata를 문서에 붙이는 ‘넣기’ 단계와, 조건을 걸어 검색하는 ‘찾아내기’ 단계를 같은 도구로 사용한다는 점이 직관적이지 않았습니다. 특히 $and와 $or의 차이를 머릿속으로 그리기가 어려웠고, 두 연산자가 단순히 True/False를 판별하는 것이 아니라 문서 전체를 걸러내는 필터 역할을 한다는 점을 명확히 구분하지 못해 혼란스러웠습니다.
+    <p>목차 SQL과 pandas의 역할 두 가지 구조: DataFrame과 Series 불러오고 확인하기 dtype을 먼저 본다 조건으로 거르기: boolean mask와 loc groupby: 나누고, 계산하고, 합친다 전처리의 기본 총평 이 절의 pandas 코드는 검증 환경에 라이브러리가 없어 실행하지 않았다. 같은 사고를 순수 Python으로 보인 블록만 실행해 확인했다.
+SQL과 pandas의 역할 SQL = DB 안에서 필요한 데이터를 정확히 뽑는 언어 (5장) pandas = 가져온 표 데이터를 Python 안에서 만지는 도구 pandas는 SQL보다 덜 빡빡해 보이지만, index, dtype, 복사와 원본 수정 같은 함정이 있다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-29 00:00:00 +0000 UTC'>2026년 9월 29일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | 메타데이터로 ChromaDB 조건 검색과 PDF RAG 전처리 이해하기" href="https://Han-think.github.io/learning/2026-09-29-am-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to pandas — 표를 불러, 확인하고, 거르고, 묶는다" href="https://Han-think.github.io/learning/python-ref-07-pandas/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | PDF RAG 메타데이터 활용과 검색 정밀화
+    <h2 class="entry-hint-parent">Python 환경과 uv — 환경은 프로젝트마다 따로, 선언은 `pyproject.toml`, 고정은 `uv.lock`
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 다중 PDF RAG 구현 시 메타데이터 활용하기 LangChain RAG 추상화와 직접 구현 비교 RAG를 FastAPI 웹 서비스로 옮기기 — 업로드 화면, 채팅 화면, service 분리 총평 1. 다중 PDF RAG 구현 시 메타데이터 활용하기 무엇을 배웠나 오늘 ‘소설 한 권 RAG’에서 ‘여러 PDF RAG’로 범위를 넓혔을 때, 코드 자체는 반복되는 패턴이었지만 데이터 관리 방식이 근본적으로 달라진 것을 깨달았다. 핵심 알고리즘의 변화가 아니라, 입력 자료의 단위가 하나에서 여러 개로 확장되면서 각 청크에 과목 메타데이터를 부착하고 필터링 조건을 거는 방식으로 검색 범위를 정밀하게 조절할 수 있게 되었다. 특히 where 조건을 활용해 특정 과목만 선별적으로 검색하는 로직이 어떻게 작동하는지 감이 잡히는 좋은 계기가 되었다.
+    <p>목차 환경은 프로젝트마다 따로 둔다 uv의 세 가지 파일과 명령 환경과 코드는 별개의 문제다 총평 환경은 프로젝트마다 따로 둔다 컴퓨터에 설치된 Python 하나에 모든 패키지를 섞어 설치하면, 프로젝트마다 필요한 버전이 달라 서로 부딪힌다. 그래서 프로젝트마다 격리된 환경(가상환경) 을 만든다.
+전역 Python ── 내 컴퓨터에 하나 프로젝트 A/.venv ── A만의 패키지 프로젝트 B/.venv ── B만의 패키지 가상환경 안에서 실행한 Python은 자기 폴더를 기준으로 패키지를 찾는다. 전역 환경의 패키지는 건드리지 않는다.
+uv의 세 가지 파일과 명령 이름 역할 비유 pyproject.toml 무엇이 필요한지 선언 (이름, 버전 범위, 의존성) 장보기 목록 uv.lock 정확히 어떤 버전을 쓰는지 고정 영수증 .venv/ 실제로 설치된 환경 장 본 결과 uv init # 프로젝트 시작: pyproject.toml 생성 uv add fastapi # 의존성 추가: pyproject.toml과 uv.lock 갱신 &#43; 설치 uv sync # pyproject.toml / uv.lock 기준으로 .venv를 맞춘다 uv run python main.py # 프로젝트 환경에서 실행 함정 uv sync를 “패키지 설치 명령&#34;으로만 알았다. 정확히는 프로젝트 환경 전체를 파일에 맞춰 동기화하는 명령이다. 목록에 없는 패키지는 빠질 수 있고, 어디서 clone해도 같은 버전의 같은 환경이 만들어진다. 협업에서 “내 컴퓨터에서는 되는데&#34;를 줄이는 핵심이 uv.lock이다. 이 파일은 지우지 않고 저장소에 함께 올린다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-29 00:00:00 +0000 UTC'>2026년 9월 29일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | PDF RAG 메타데이터 활용과 검색 정밀화" href="https://Han-think.github.io/learning/2026-09-29-pm-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
+  <a class="entry-link" aria-label="post link to Python 환경과 uv — 환경은 프로젝트마다 따로, 선언은 `pyproject.toml`, 고정은 `uv.lock`" href="https://Han-think.github.io/learning/env-ref-01-python-uv/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | FastAPI 회원가입 DB 연결 및 INSERT 흐름 정리
+    <h2 class="entry-hint-parent">값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 FastAPI 회원가입 DB 연결 및 INSERT 흐름 정리 트랜잭션과 bcrypt 해시 처리 이해하기 bcrypt 비밀번호 검증 흐름 이해하기 프론트엔드 (JavaScript &#43; Axios) 백엔드 (Python &#43; SQLAlchemy &#43; bcrypt) 총평 1. FastAPI 회원가입 DB 연결 및 INSERT 흐름 정리 무엇을 배웠나 FastAPI와 SQLAlchemy를 활용한 DB 연결 흐름을 get_conn() → SQL 작성 → execute() → 결과 fetch 순서로 파악했다. 특히 /overlay와 /join 엔드포인트가 SELECT/INSERT 차이 외에는 구조가 동일하다는 점을 이해하는 것이 핵심이었다. 또한 quote_plus()는 비밀번호 특수문제로 인한 URL 파싱 오류를 방지하기 위한 보안 처리임을 명확히 했다.
+    <p>목차 값에는 타입이 있다 f-string: 값을 문장에 끼워 넣기 조건문: 참/거짓을 다루는 법 반복문 총평 값에는 타입이 있다 타입 예 메모 int 3 정수 float 3.14 실수 (근사값) str &#34;안녕&#34; 문자열 bool True, False 참/거짓 None None 값이 없음 print(type(3), type(3.0), type(&#34;3&#34;), type(True), type(None)) print(&#34;3&#34; &#43; &#34;4&#34;) # &#34;34&#34; — 문자열끼리는 이어 붙인다 print(3 &#43; 4) # 7 assert &#34;3&#34; &#43; &#34;4&#34; == &#34;34&#34; and 3 &#43; 4 == 7 함정 입력으로 받은 &#34;3&#34;과 숫자 3이 같다고 생각했다. 겉모양이 같아도 타입이 다르면 연산이 다르다. input()은 항상 문자열을 돌려주므로 계산 전에 int()·float()로 바꾼다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-28 00:00:00 +0000 UTC'>2026년 9월 28일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | FastAPI 회원가입 DB 연결 및 INSERT 흐름 정리" href="https://Han-think.github.io/learning/2026-09-28-am-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 값, 출력, 조건, 반복 — 타입을 알고, 흐름을 조립한다" href="https://Han-think.github.io/learning/python-ref-01-basics/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오후 학습 | JWT 기반 인증과 RAG Vector DB 개념 정리
+    <h2 class="entry-hint-parent">구조·테스트·문서 읽기 — 테스트할 수 있게 쪼갠다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 JWT 기반 로그인 인증 연결하기 💻 실습 예시 RAG와 Vector DB, 개념 정리의 핵심 metadata 조건 검색과 upsert 데이터 관리 총평 1. JWT 기반 로그인 인증 연결하기 무엇을 배웠나 JWT는 로그인 자체를 처리하는 것이 아니라, 로그인 후 후속 요청에서 사용자가 인증된 상태임을 증명하기 위한 토큰입니다. 서버는 로그인 직후의 상태를 자동으로 기억하지 않기 때문에, 이후 모든 요청에 token을 Authorization 헤더에 실어 재검증을 받아야 합니다. 실습을 통해 token은 Python으로 secret key로 암호화해 생성하고, 브라우저에서는 sessionStorage에 저장한 뒤 다음 요청 시 header에 실어 보내는 흐름을 확인했습니다.
+    <p>목차 테스트할 수 있게 쪼갠다 테스트 작성의 기본형 스타일과 이름 오류 메시지와 공식 문서 읽기 총평 테스트할 수 있게 쪼갠다 입력을 받고, 계산하고, 출력하는 일을 한 함수에 다 넣으면 확인할 방법이 직접 실행해 보는 것뿐이다. 계산은 순수 함수로 빼 두면 입력 없이도 결과를 검사할 수 있다.
+# 섞여 있는 형태 (테스트하기 어렵다) def report_bad(): score = int(input(&#34;점수: &#34;)) print(&#34;합격&#34; if score &gt;= 60 else &#34;불합격&#34;) # 쪼갠 형태 def judge(score, cutoff=60): # 입력·출력이 없다: 값 → 값 return &#34;합격&#34; if score &gt;= cutoff else &#34;불합격&#34; def main(): score = int(input(&#34;점수: &#34;)) # 입출력은 가장자리로 print(judge(score)) assert judge(60) == &#34;합격&#34; and judge(59) == &#34;불합격&#34; assert judge(70, cutoff=80) == &#34;불합격&#34; 층 하는 일 테스트 순수 함수 값을 받아 값을 돌려준다 쉽다(입력→기대 출력) 입출력 input, print, 파일, 네트워크 어렵다 → 가장자리로 밀어낸다 함정 입력·계산·출력이 한 덩어리라 한 가지를 고치면 다른 것이 깨졌다. “계산만 하는 함수&#34;를 먼저 뽑아내면 나머지를 바꿔도 계산은 안전하다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-28 00:00:00 +0000 UTC'>2026년 9월 28일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오후 학습 | JWT 기반 인증과 RAG Vector DB 개념 정리" href="https://Han-think.github.io/learning/2026-09-28-pm-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to 구조·테스트·문서 읽기 — 테스트할 수 있게 쪼갠다" href="https://Han-think.github.io/learning/python-ref-05-code-quality/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">오전 학습 | SQL 프롬프트 경계 확인과 employees DB 이력 관리, 팀 이동 사원 ID 추출
+    <h2 class="entry-hint-parent">로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 SQL 프롬프트 경계 확인하기 employees DB 현재값과 이력값 구분하기 팀 이동 사원 ID 추출하기 총평 1. SQL 프롬프트 경계 확인하기 무엇을 배웠나 명령을 입력하기 전 현재 프롬프트가 어디인지 확인하는 습관의 중요성을 깨달았다. Linux Shell과 MariaDB Shell의 구분 없이 섞여 있으면 SQL 문법 오류와 파일 경로 오류가 발생한다. 이를 통해 SQL 문법과 운영체제 명령어의 경계를 명확히 구분할 수 있게 되었다.
-헷갈렸던 점 수업 초반, ec2-user@...$와 MariaDB&gt; 프롬프트가 섞여 나오면 무의식적으로 SQL 문법을 리눅스 Shell에 입력하거나 반대로 복원 명령을 DB 내부에서 실행하려 했던 것이 가장 큰 혼란이었습니다. 특히 dump 파일을 찾을 수 없다는 에러와 데이터베이스가 없다는 에러가 교차하면서, 문제 발생 단계를 추적하기 어려웠습니다. 핵심은 명령어를 입력하기 전 반드시 현재 프롬프트가 리눅스 Shell인지 DB Shell인지를 먼저 확인하는 습관을 들이는 것입니다.
+    <p>목차 localhost와 포트 .ipynb와 .py 로컬 서버는 임시 미리보기다 정적 사이트와 GitHub Pages 환경이 다르면 같은 코드도 다르게 돈다 총평 localhost와 포트 localhost는 지금 쓰는 내 컴퓨터를 가리키는 주소이고, 포트 번호는 그 안에서 어느 프로그램인지를 가리킨다(11.1). JupyterLab을 켜면 내 컴퓨터 안에 작은 서버가 열리고, 브라우저가 거기에 접속해 화면을 보여 준다.
+jupyter lab # 터미널에서 서버를 켠다 → 브라우저가 http://localhost:8888 을 연다 터미널(서버 실행) ◀── 이게 켜져 있어야 ──▶ 브라우저 화면(localhost:8888) 함정 터미널 창을 닫았더니 브라우저의 JupyterLab이 멈췄다. 브라우저는 화면일 뿐이고, 서버는 터미널 안의 프로세스다. 서버를 끄는 것은 터미널을 닫거나 Ctrl&#43;C를 누르는 것이다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-09-23 00:00:00 +0000 UTC'>2026년 9월 23일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 오전 학습 | SQL 프롬프트 경계 확인과 employees DB 이력 관리, 팀 이동 사원 ID 추출" href="https://Han-think.github.io/learning/2026-09-23-am-daily/"></a>
+<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
+  <a class="entry-link" aria-label="post link to 로컬 서버와 실습 환경 — localhost는 내 컴퓨터, 공개하려면 호스팅이 필요하다" href="https://Han-think.github.io/learning/env-ref-04-local-server-notebook/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">

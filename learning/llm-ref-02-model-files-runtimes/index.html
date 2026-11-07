@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, LLM, 모델 파일과 실행 환경">
+<meta name="description" content="원본 구조를 이해하고, 실행 도구를 고른다. safetensors, GGUF, PyTorch, Transformers, Ollama, LM Studio가 한꺼번에 나와 모두 &#34;모델 파일&#34;로 느껴졌다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/llm-ref-02-model-files-runtimes/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/llm-ref-02-model-files-runtimes/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/llm-ref-02-model-files-runtimes/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다">
+  <meta property="og:description" content="원본 구조를 이해하고, 실행 도구를 고른다. safetensors, GGUF, PyTorch, Transformers, Ollama, LM Studio가 한꺼번에 나와 모두 &#34;모델 파일&#34;로 느껴졌다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="Llm">
+    <meta property="article:tag" content="모델 파일과 실행 환경">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다">
+  <meta name="twitter:description" content="원본 구조를 이해하고, 실행 도구를 고른다. safetensors, GGUF, PyTorch, Transformers, Ollama, LM Studio가 한꺼번에 나와 모두 &#34;모델 파일&#34;로 느껴졌다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다",
+      "item": "https://Han-think.github.io/learning/llm-ref-02-model-files-runtimes/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다",
+  "name": "모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다",
+  "description": "원본 구조를 이해하고, 실행 도구를 고른다. safetensors, GGUF, PyTorch, Transformers, Ollama, LM Studio가 한꺼번에 나와 모두 \"모델 파일\"로 느껴졌다.",
+  "keywords": [
+    "레퍼런스북", "LLM", "모델 파일과 실행 환경"
+  ],
+  "articleBody": "목차 원본 생태계와 로컬 실행 도구는 단계가 다르다 모델 파일을 구성하는 것 양자화: 정밀도를 낮춰 크기를 줄인다 pipeline() 대 AutoTokenizer + AutoModel 장치: CUDA, XPU, 그리고 실행 경로 모델 고르는 기준 [보강] 총평 원본 생태계와 로컬 실행 도구는 단계가 다르다 safetensors, GGUF, PyTorch, Transformers, Ollama, LM Studio가 한꺼번에 나와 모두 “모델 파일\"로 느껴졌다. 목적이 다른 두 단계다.\n단계 하는 일 도구 원본 구조 이해 모델이 어떻게 구성되어 있고, tokenizer·라이선스·설정은 무엇인가 Hugging Face Hub, Transformers, safetensors 로컬 운용 내 장비에서 효율적으로 돌린다 (양자화된 파일 실행·관리) GGUF, llama.cpp, LM Studio, Ollama 원본 생태계 이해 → 내 하드웨어에 맞는 로컬 도구 선택 두 방식은 경쟁 관계가 아니다. 모델 카드로 아키텍처·tokenizer·라이선스를 확인한 뒤, 내 장비에서는 양자화된 GGUF를 LM Studio나 llama.cpp로 돌리는 식으로 이어진다(10장).\n모델 파일을 구성하는 것 용어 뜻 weight / parameter 학습된 숫자들. 모델 크기의 대부분 safetensors weight를 안전하게 저장하는 형식(실행 코드가 섞이지 않는다) GGUF llama.cpp 계열이 쓰는 한 파일 형식(양자화·메타데이터 포함) config 층 수, 차원 같은 구조 정보 tokenizer 텍스트 ↔ 토큰 변환 규칙(8.1). 모델과 짝이어야 한다 checkpoint 특정 시점의 weight(또는 학습 상태)를 저장한 파일 함정 checkpoint를 모델의 행동을 제어하는 장치처럼 생각했다. 체크포인트는 그 시점의 weight나 학습 상태를 담은 파일일 뿐이다. 또 tokenizer는 모델과 같은 것을 써야 한다. 다른 tokenizer를 쓰면 같은 ID가 다른 글자를 가리킨다.\nSharding과 device placement는 다른 층의 일이다 층 뜻 sharding 파일(저장·배포) 큰 weight를 여러 조각 파일로 나눈다 device placement 실행 환경 실행할 때 각 텐서를 GPU/CPU 어디에 둘지 정한다 def shard_sizes(total_gb, shard_gb): full, rest = divmod(total_gb, shard_gb) return [shard_gb] * int(full) + ([rest] if rest else []) assert shard_sizes(14.0, 5.0) == [5.0, 5.0, 4.0] # 14GB 모델을 최대 5GB 조각으로 함정 둘이 같은 맥락에서 논의되어 같은 개념인 줄 알았다. sharding은 메모리 초과를 피해 파일을 나누는 저장 방식, device placement는 실제 실행 때의 배치다. 로컬에서 돌릴 수 있는지 판단할 때는 파일 크기뿐 아니라 텐서가 어떻게 나뉘고 어디에 놓이는지, 그리고 메모리에 올릴 크기를 함께 본다.\n양자화: 정밀도를 낮춰 크기를 줄인다 weight를 32비트(또는 16비트) 실수 대신 8·4비트 정수로 저장하면 크기와 메모리가 크게 줄고, 대신 약간의 오차가 생긴다. 로컬 모델이 GGUF로 배포되는 이유다.\ndef quantize_int8(values): scale = max(abs(v) for v in values) / 127 # 가장 큰 값을 127에 대응 q = [round(v / scale) for v in values] return q, scale def dequantize(q, scale): return [x * scale for x in q] w = [0.12, -0.5, 0.33, 0.9, -0.01] q, s = quantize_int8(w) restored = dequantize(q, s) assert all(-127 \u003c= x \u003c= 127 for x in q) assert max(abs(a - b) for a, b in zip(w, restored)) \u003c s # 오차는 한 눈금(scale) 이내 # 대략적인 메모리: 파라미터 수 × 비트 / 8 mem_gb = lambda params_b, bits: params_b * 1e9 * bits / 8 / 1e9 assert mem_gb(7, 16) == 14.0 and mem_gb(7, 4) == 3.5 # 7B 모델: 16비트 14GB → 4비트 3.5GB 함정 모델 파일 크기만 보고 “내 GPU에 들어가겠다\"고 판단했다. 실제로는 weight + KV 캐시(문맥이 길수록 커진다) + 실행 오버헤드가 필요하다. 양자화 수준이 낮을수록(더 작은 비트) 품질이 떨어질 수 있다. 크기와 품질의 균형은 내 작업으로 직접 비교해서 정한다.\npipeline() 대 AutoTokenizer + AutoModel 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfrom transformers import pipeline, AutoTokenizer, AutoModelForCausalLM # ① 올인원: 전처리 + 추론 + 후처리를 한 번에 gen = pipeline(\"text-generation\", model=\"org/model-name\") gen(\"안녕\", max_new_tokens=30) # ② 직접 연결: 부품을 내가 조립 tok = AutoTokenizer.from_pretrained(\"org/model-name\") model = AutoModelForCausalLM.from_pretrained(\"org/model-name\", torch_dtype=\"auto\").to(device) inputs = tok(\"안녕\", return_tensors=\"pt\").to(device) # 텐서를 같은 장치로 out = model.generate(**inputs, max_new_tokens=30) print(tok.decode(out[0], skip_special_tokens=True)) pipeline() 직접 연결 성격 wrapper(올인원) wrapper 안의 부품 장점 빠른 프로토타입 device, dtype, attention 구현 등 세부 제어 쓰는 때 일반적인 추론을 빨리 특수 하드웨어(XPU 등)에서 backend와의 접점을 직접 잡을 때 함정 pipeline()이 모든 것을 자동으로 해 주는 줄 알아서 직접 연결의 단계(텐서 장치 이동, attention mask)가 복잡하게만 보였다. pipeline()은 그 부품들을 감싼 것이다. 처음에는 pipeline으로 동작을 확인하고, 세부 제어가 필요해질 때 벗겨 내고 부품을 만진다.\n장치: CUDA, XPU, 그리고 실행 경로 함정 PyTorch 코드에 \"cuda\"가 적혀 있다고 해서 Intel XPU에서 자동으로 대체되지 않는다. torch.cuda.is_available() 대신 torch.xpu.is_available()로 장치를 명시적으로 고른다. 또 “XPU로 실행된다\"는 문구만 보고 가속기가 켜졌다고 믿지 말고, is_available()이 False면 CPU로 폴백하는 구조인지 코드와 시작 로그로 확인한다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport torch if hasattr(torch, \"xpu\") and torch.xpu.is_available(): device = \"xpu\" elif torch.cuda.is_available(): device = \"cuda\" else: device = \"cpu\" print(\"device:\", device) # 로그에 남겨, 실제로 어디서 도는지 확인한다 더 중요한 구분은 같은 하드웨어 이름이라도 실행 경로가 다르다는 점이다.\n경로 명령을 내리는 주체 Python이 torch.xpu로 모델을 직접 제어 PyTorch (Intel 백엔드) Python이 LM Studio의 HTTP API에 요청하고 추론은 LM Studio가 LM Studio (Vulkan 등 다른 엔진) 함정 Intel Arc GPU라는 이름이 같으니 두 프로젝트가 같은 방식으로 도는 줄 알았다. 실제로 GPU를 제어하는 주체가 PyTorch인지 LM Studio인지에 따라 성능·로그·설정이 완전히 다르다. 문제가 생기면 “어떤 GPU인가\"보다 먼저 “지금 누가 추론하는가” 를 확인한다. 이 구분은 10장의 로컬 운영에서 계속 쓰인다.\n모델 고르는 기준 [보강] 과제: 대화, 코드, 분류, 멀티모달(이미지 입력) 중 무엇인가 크기와 양자화: 내 메모리에 weight + KV 캐시가 들어가는가 라이선스: 내 용도(상업·재배포)가 허용되는가 문맥 길이와 언어 성능(한국어) 생태계: tokenizer·채팅 템플릿·실행 도구가 지원되는가 출처: 내 글 — 로컬 LLM 관점의 Hugging Face 생태계 이해, 모델 파일의 저장과 실행 환경 설정 구분(2026-09-02 오전), AutoTokenizer와 AutoModel 직접 연결(2026-09-04 오전), GPU 스택 차이와 실행 경로의 오해(2026-09-14 오전). 내 노트 — Transformers ViT 이미지 분류(2026-09-11), 멀티모달 Qwen 입력 파이프라인(2026-09-14), XPU 환경 후속(2026-09-11). 보강: 샤딩 크기 계산, int8 양자화 오차, 메모리 어림(코드 실행 검증).\n총평 이 글의 한 줄: 원본 구조를 이해하고, 실행 도구를 고른다\n내가 틀린 곳: checkpoint를 모델의 행동을 제어하는 장치처럼 생각했다. / 둘이 같은 맥락에서 논의되어 같은 개념인 줄 알았다.\n이어서: 프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다\n이전 글: 토큰과 생성 — LLM은 토큰 단위로 다음 토큰의 확률을 고른다\n다음 글: 프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다\n연재 안내: LLM·생성 AI — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "955",
+  "inLanguage": "en",
+  "datePublished": "2026-11-05T00:00:00Z",
+  "dateModified": "2026-11-05T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/llm-ref-02-model-files-runtimes/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다
+    </h1>
+    <div class="post-description">
+      원본 구조를 이해하고, 실행 도구를 고른다. safetensors, GGUF, PyTorch, Transformers, Ollama, LM Studio가 한꺼번에 나와 모두 &#34;모델 파일&#34;로 느껴졌다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>5 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EC%9B%90%EB%B3%B8-%EC%83%9D%ED%83%9C%EA%B3%84%EC%99%80-%EB%A1%9C%EC%BB%AC-%EC%8B%A4%ED%96%89-%EB%8F%84%EA%B5%AC%EB%8A%94-%EB%8B%A8%EA%B3%84%EA%B0%80-%EB%8B%A4%EB%A5%B4%EB%8B%A4">원본 생태계와 로컬 실행 도구는 단계가 다르다</a></li>
+<li><a href="#%EB%AA%A8%EB%8D%B8-%ED%8C%8C%EC%9D%BC%EC%9D%84-%EA%B5%AC%EC%84%B1%ED%95%98%EB%8A%94-%EA%B2%83">모델 파일을 구성하는 것</a></li>
+<li><a href="#%EC%96%91%EC%9E%90%ED%99%94-%EC%A0%95%EB%B0%80%EB%8F%84%EB%A5%BC-%EB%82%AE%EC%B6%B0-%ED%81%AC%EA%B8%B0%EB%A5%BC-%EC%A4%84%EC%9D%B8%EB%8B%A4">양자화: 정밀도를 낮춰 크기를 줄인다</a></li>
+<li><a href="#pipeline-%EB%8C%80-autotokenizer-automodel"><code>pipeline()</code> 대 <code>AutoTokenizer + AutoModel</code></a></li>
+<li><a href="#%EC%9E%A5%EC%B9%98-cuda-xpu-%EA%B7%B8%EB%A6%AC%EA%B3%A0-%EC%8B%A4%ED%96%89-%EA%B2%BD%EB%A1%9C">장치: CUDA, XPU, 그리고 실행 경로</a></li>
+<li><a href="#%EB%AA%A8%EB%8D%B8-%EA%B3%A0%EB%A5%B4%EB%8A%94-%EA%B8%B0%EC%A4%80-%EB%B3%B4%EA%B0%95">모델 고르는 기준 [보강]</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="원본-생태계와-로컬-실행-도구는-단계가-다르다">원본 생태계와 로컬 실행 도구는 단계가 다르다<a hidden class="anchor" aria-hidden="true" href="#원본-생태계와-로컬-실행-도구는-단계가-다르다">#</a></h2>
+<p><code>safetensors</code>, <code>GGUF</code>, <code>PyTorch</code>, <code>Transformers</code>, <code>Ollama</code>, <code>LM Studio</code>가 한꺼번에 나와 모두 &ldquo;모델 파일&quot;로 느껴졌다. <strong>목적이 다른 두 단계</strong>다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>단계</th>
+					<th>하는 일</th>
+					<th>도구</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>원본 구조 이해</strong></td>
+					<td>모델이 어떻게 구성되어 있고, tokenizer·라이선스·설정은 무엇인가</td>
+					<td>Hugging Face Hub, Transformers, <code>safetensors</code></td>
+			</tr>
+			<tr>
+					<td><strong>로컬 운용</strong></td>
+					<td>내 장비에서 <strong>효율적으로 돌린다</strong> (양자화된 파일 실행·관리)</td>
+					<td>GGUF, llama.cpp, LM Studio, Ollama</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>원본 생태계 이해 → 내 하드웨어에 맞는 로컬 도구 선택
+</span></span></code></pre></div><p>두 방식은 경쟁 관계가 아니다. 모델 카드로 <strong>아키텍처·tokenizer·라이선스</strong>를 확인한 뒤, 내 장비에서는 <strong>양자화된 GGUF</strong>를 LM Studio나 llama.cpp로 돌리는 식으로 이어진다(10장).</p>
+<h2 id="모델-파일을-구성하는-것">모델 파일을 구성하는 것<a hidden class="anchor" aria-hidden="true" href="#모델-파일을-구성하는-것">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>용어</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>weight / parameter</strong></td>
+					<td>학습된 숫자들. 모델 크기의 대부분</td>
+			</tr>
+			<tr>
+					<td><strong>safetensors</strong></td>
+					<td>weight를 <strong>안전하게</strong> 저장하는 형식(실행 코드가 섞이지 않는다)</td>
+			</tr>
+			<tr>
+					<td><strong>GGUF</strong></td>
+					<td>llama.cpp 계열이 쓰는 <strong>한 파일 형식</strong>(양자화·메타데이터 포함)</td>
+			</tr>
+			<tr>
+					<td><strong>config</strong></td>
+					<td>층 수, 차원 같은 <strong>구조 정보</strong></td>
+			</tr>
+			<tr>
+					<td><strong>tokenizer</strong></td>
+					<td>텍스트 ↔ 토큰 변환 규칙(<a href="/learning/llm-ref-01-tokens-generation/">8.1</a>). 모델과 <strong>짝</strong>이어야 한다</td>
+			</tr>
+			<tr>
+					<td><strong>checkpoint</strong></td>
+					<td>특정 시점의 weight(또는 학습 상태)를 저장한 파일</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> <code>checkpoint</code>를 모델의 <strong>행동을 제어하는 장치</strong>처럼 생각했다. 체크포인트는 <strong>그 시점의 weight나 학습 상태를 담은 파일</strong>일 뿐이다. 또 tokenizer는 <strong>모델과 같은 것</strong>을 써야 한다. 다른 tokenizer를 쓰면 같은 ID가 다른 글자를 가리킨다.</p>
+</blockquote>
+<h3 id="sharding과-device-placement는-다른-층의-일이다">Sharding과 device placement는 다른 층의 일이다<a hidden class="anchor" aria-hidden="true" href="#sharding과-device-placement는-다른-층의-일이다">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>층</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>sharding</strong></td>
+					<td><strong>파일</strong>(저장·배포)</td>
+					<td>큰 weight를 <strong>여러 조각 파일</strong>로 나눈다</td>
+			</tr>
+			<tr>
+					<td><strong>device placement</strong></td>
+					<td><strong>실행 환경</strong></td>
+					<td>실행할 때 각 텐서를 <strong>GPU/CPU 어디에</strong> 둘지 정한다</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">shard_sizes</span>(total_gb, shard_gb):
+</span></span><span style="display:flex;"><span>    full, rest <span style="color:#f92672">=</span> divmod(total_gb, shard_gb)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [shard_gb] <span style="color:#f92672">*</span> int(full) <span style="color:#f92672">+</span> ([rest] <span style="color:#66d9ef">if</span> rest <span style="color:#66d9ef">else</span> [])
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> shard_sizes(<span style="color:#ae81ff">14.0</span>, <span style="color:#ae81ff">5.0</span>) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">5.0</span>, <span style="color:#ae81ff">5.0</span>, <span style="color:#ae81ff">4.0</span>]      <span style="color:#75715e"># 14GB 모델을 최대 5GB 조각으로</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 둘이 같은 맥락에서 논의되어 같은 개념인 줄 알았다. sharding은 <strong>메모리 초과를 피해 파일을 나누는 저장 방식</strong>, device placement는 <strong>실제 실행 때의 배치</strong>다. 로컬에서 돌릴 수 있는지 판단할 때는 <strong>파일 크기뿐 아니라</strong> 텐서가 어떻게 나뉘고 어디에 놓이는지, 그리고 <strong>메모리에 올릴 크기</strong>를 함께 본다.</p>
+</blockquote>
+<h2 id="양자화-정밀도를-낮춰-크기를-줄인다">양자화: 정밀도를 낮춰 크기를 줄인다<a hidden class="anchor" aria-hidden="true" href="#양자화-정밀도를-낮춰-크기를-줄인다">#</a></h2>
+<p>weight를 32비트(또는 16비트) 실수 대신 <strong>8·4비트 정수</strong>로 저장하면 <strong>크기와 메모리가 크게 줄고</strong>, 대신 <strong>약간의 오차</strong>가 생긴다. 로컬 모델이 GGUF로 배포되는 이유다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">quantize_int8</span>(values):
+</span></span><span style="display:flex;"><span>    scale <span style="color:#f92672">=</span> max(abs(v) <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> values) <span style="color:#f92672">/</span> <span style="color:#ae81ff">127</span>          <span style="color:#75715e"># 가장 큰 값을 127에 대응</span>
+</span></span><span style="display:flex;"><span>    q <span style="color:#f92672">=</span> [round(v <span style="color:#f92672">/</span> scale) <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> values]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> q, scale
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">dequantize</span>(q, scale):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [x <span style="color:#f92672">*</span> scale <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> q]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>w <span style="color:#f92672">=</span> [<span style="color:#ae81ff">0.12</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">0.5</span>, <span style="color:#ae81ff">0.33</span>, <span style="color:#ae81ff">0.9</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">0.01</span>]
+</span></span><span style="display:flex;"><span>q, s <span style="color:#f92672">=</span> quantize_int8(w)
+</span></span><span style="display:flex;"><span>restored <span style="color:#f92672">=</span> dequantize(q, s)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> all(<span style="color:#f92672">-</span><span style="color:#ae81ff">127</span> <span style="color:#f92672">&lt;=</span> x <span style="color:#f92672">&lt;=</span> <span style="color:#ae81ff">127</span> <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> q)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> max(abs(a <span style="color:#f92672">-</span> b) <span style="color:#66d9ef">for</span> a, b <span style="color:#f92672">in</span> zip(w, restored)) <span style="color:#f92672">&lt;</span> s       <span style="color:#75715e"># 오차는 한 눈금(scale) 이내</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 대략적인 메모리: 파라미터 수 × 비트 / 8</span>
+</span></span><span style="display:flex;"><span>mem_gb <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> params_b, bits: params_b <span style="color:#f92672">*</span> <span style="color:#ae81ff">1e9</span> <span style="color:#f92672">*</span> bits <span style="color:#f92672">/</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">/</span> <span style="color:#ae81ff">1e9</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> mem_gb(<span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">16</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">14.0</span> <span style="color:#f92672">and</span> mem_gb(<span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">4</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">3.5</span>            <span style="color:#75715e"># 7B 모델: 16비트 14GB → 4비트 3.5GB</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 모델 파일 크기만 보고 &ldquo;내 GPU에 들어가겠다&quot;고 판단했다. 실제로는 <strong>weight + KV 캐시(문맥이 길수록 커진다) + 실행 오버헤드</strong>가 필요하다. 양자화 수준이 낮을수록(더 작은 비트) <strong>품질이 떨어질 수 있다</strong>. 크기와 품질의 균형은 내 작업으로 직접 비교해서 정한다.</p>
+</blockquote>
+<h2 id="pipeline-대-autotokenizer--automodel"><code>pipeline()</code> 대 <code>AutoTokenizer + AutoModel</code><a hidden class="anchor" aria-hidden="true" href="#pipeline-대-autotokenizer--automodel">#</a></h2>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> transformers <span style="color:#f92672">import</span> pipeline, AutoTokenizer, AutoModelForCausalLM
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># ① 올인원: 전처리 + 추론 + 후처리를 한 번에</span>
+</span></span><span style="display:flex;"><span>gen <span style="color:#f92672">=</span> pipeline(<span style="color:#e6db74">&#34;text-generation&#34;</span>, model<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;org/model-name&#34;</span>)
+</span></span><span style="display:flex;"><span>gen(<span style="color:#e6db74">&#34;안녕&#34;</span>, max_new_tokens<span style="color:#f92672">=</span><span style="color:#ae81ff">30</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># ② 직접 연결: 부품을 내가 조립</span>
+</span></span><span style="display:flex;"><span>tok <span style="color:#f92672">=</span> AutoTokenizer<span style="color:#f92672">.</span>from_pretrained(<span style="color:#e6db74">&#34;org/model-name&#34;</span>)
+</span></span><span style="display:flex;"><span>model <span style="color:#f92672">=</span> AutoModelForCausalLM<span style="color:#f92672">.</span>from_pretrained(<span style="color:#e6db74">&#34;org/model-name&#34;</span>, torch_dtype<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;auto&#34;</span>)<span style="color:#f92672">.</span>to(device)
+</span></span><span style="display:flex;"><span>inputs <span style="color:#f92672">=</span> tok(<span style="color:#e6db74">&#34;안녕&#34;</span>, return_tensors<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;pt&#34;</span>)<span style="color:#f92672">.</span>to(device)      <span style="color:#75715e"># 텐서를 같은 장치로</span>
+</span></span><span style="display:flex;"><span>out <span style="color:#f92672">=</span> model<span style="color:#f92672">.</span>generate(<span style="color:#f92672">**</span>inputs, max_new_tokens<span style="color:#f92672">=</span><span style="color:#ae81ff">30</span>)
+</span></span><span style="display:flex;"><span>print(tok<span style="color:#f92672">.</span>decode(out[<span style="color:#ae81ff">0</span>], skip_special_tokens<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>))
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th><code>pipeline()</code></th>
+					<th>직접 연결</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>성격</td>
+					<td><strong>wrapper</strong>(올인원)</td>
+					<td>wrapper <strong>안의 부품</strong></td>
+			</tr>
+			<tr>
+					<td>장점</td>
+					<td>빠른 프로토타입</td>
+					<td>device, dtype, attention 구현 등 <strong>세부 제어</strong></td>
+			</tr>
+			<tr>
+					<td>쓰는 때</td>
+					<td>일반적인 추론을 빨리</td>
+					<td><strong>특수 하드웨어</strong>(XPU 등)에서 backend와의 접점을 직접 잡을 때</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> <code>pipeline()</code>이 모든 것을 자동으로 해 주는 줄 알아서 직접 연결의 단계(텐서 장치 이동, attention mask)가 복잡하게만 보였다. <code>pipeline()</code>은 <strong>그 부품들을 감싼 것</strong>이다. 처음에는 <code>pipeline</code>으로 동작을 확인하고, <strong>세부 제어가 필요해질 때</strong> 벗겨 내고 부품을 만진다.</p>
+</blockquote>
+<h2 id="장치-cuda-xpu-그리고-실행-경로">장치: CUDA, XPU, 그리고 실행 경로<a hidden class="anchor" aria-hidden="true" href="#장치-cuda-xpu-그리고-실행-경로">#</a></h2>
+<blockquote>
+<p><strong>함정</strong> PyTorch 코드에 <code>&quot;cuda&quot;</code>가 적혀 있다고 해서 Intel XPU에서 <strong>자동으로 대체되지 않는다.</strong> <code>torch.cuda.is_available()</code> 대신 <code>torch.xpu.is_available()</code>로 <strong>장치를 명시적으로 고른다.</strong> 또 &ldquo;XPU로 실행된다&quot;는 문구만 보고 가속기가 켜졌다고 믿지 말고, <strong><code>is_available()</code>이 False면 CPU로 폴백</strong>하는 구조인지 코드와 <strong>시작 로그</strong>로 확인한다.</p>
+</blockquote>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> torch
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> hasattr(torch, <span style="color:#e6db74">&#34;xpu&#34;</span>) <span style="color:#f92672">and</span> torch<span style="color:#f92672">.</span>xpu<span style="color:#f92672">.</span>is_available():
+</span></span><span style="display:flex;"><span>    device <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;xpu&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">elif</span> torch<span style="color:#f92672">.</span>cuda<span style="color:#f92672">.</span>is_available():
+</span></span><span style="display:flex;"><span>    device <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;cuda&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>    device <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;cpu&#34;</span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#34;device:&#34;</span>, device)           <span style="color:#75715e"># 로그에 남겨, 실제로 어디서 도는지 확인한다</span>
+</span></span></code></pre></div><p>더 중요한 구분은 <strong>같은 하드웨어 이름이라도 실행 경로가 다르다</strong>는 점이다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>경로</th>
+					<th>명령을 내리는 주체</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Python이 <code>torch.xpu</code>로 모델을 <strong>직접</strong> 제어</td>
+					<td>PyTorch (Intel 백엔드)</td>
+			</tr>
+			<tr>
+					<td>Python이 <strong>LM Studio의 HTTP API</strong>에 요청하고 추론은 LM Studio가</td>
+					<td>LM Studio (Vulkan 등 다른 엔진)</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> Intel Arc GPU라는 이름이 같으니 두 프로젝트가 같은 방식으로 도는 줄 알았다. <strong>실제로 GPU를 제어하는 주체</strong>가 PyTorch인지 LM Studio인지에 따라 <strong>성능·로그·설정이 완전히 다르다.</strong> 문제가 생기면 &ldquo;어떤 GPU인가&quot;보다 먼저 <strong>&ldquo;지금 누가 추론하는가&rdquo;</strong> 를 확인한다. 이 구분은 10장의 로컬 운영에서 계속 쓰인다.</p>
+</blockquote>
+<h2 id="모델-고르는-기준-보강">모델 고르는 기준 [보강]<a hidden class="anchor" aria-hidden="true" href="#모델-고르는-기준-보강">#</a></h2>
+<ol>
+<li><strong>과제</strong>: 대화, 코드, 분류, 멀티모달(이미지 입력) 중 무엇인가</li>
+<li><strong>크기와 양자화</strong>: 내 메모리에 weight + KV 캐시가 들어가는가</li>
+<li><strong>라이선스</strong>: 내 용도(상업·재배포)가 허용되는가</li>
+<li><strong>문맥 길이</strong>와 <strong>언어 성능</strong>(한국어)</li>
+<li><strong>생태계</strong>: tokenizer·채팅 템플릿·실행 도구가 지원되는가</li>
+</ol>
+<blockquote>
+<p>출처: 내 글 — 로컬 LLM 관점의 Hugging Face 생태계 이해, 모델 파일의 저장과 실행 환경 설정 구분(2026-09-02 오전), AutoTokenizer와 AutoModel 직접 연결(2026-09-04 오전), GPU 스택 차이와 실행 경로의 오해(2026-09-14 오전). 내 노트 — Transformers ViT 이미지 분류(2026-09-11), 멀티모달 Qwen 입력 파이프라인(2026-09-14), XPU 환경 후속(2026-09-11). 보강: 샤딩 크기 계산, int8 양자화 오차, 메모리 어림(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 원본 구조를 이해하고, 실행 도구를 고른다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> checkpoint를 모델의 행동을 제어하는 장치처럼 생각했다. / 둘이 같은 맥락에서 논의되어 같은 개념인 줄 알았다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/llm-ref-03-prompt-control/">프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/llm-ref-01-tokens-generation/">토큰과 생성 — LLM은 토큰 단위로 다음 토큰의 확률을 고른다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/llm-ref-03-prompt-control/">프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/llm-ref-00-hub/">LLM·생성 AI — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/llm/">Llm</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EB%AA%A8%EB%8D%B8-%ED%8C%8C%EC%9D%BC%EA%B3%BC-%EC%8B%A4%ED%96%89-%ED%99%98%EA%B2%BD/">모델 파일과 실행 환경</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/llm-ref-06-finetuning/">
+    <span class="title">« Prev</span>
+    <span>맞춤화와 파인튜닝 — 프롬프트, RAG, 파인튜닝을 순서대로 고른다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/rag-ref-02-chunking/">
+    <span class="title">Next »</span>
+    <span>문서를 검색 단위로 — 청킹은 검색 단위를 설계하는 일이다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

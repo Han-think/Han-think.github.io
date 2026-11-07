@@ -213,160 +213,160 @@
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">리스트·딕셔너리·컴프리헨션 — 모아서 걸러내고 바꾼다
+    <h2 class="entry-hint-parent">RAG의 큰 그림 — 색인 단계와 질의 단계를 나눠서 본다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 리스트 딕셔너리 컴프리헨션: 걸러내고 바꾸기 sorted와 lambda 한 줄 요약표 총평 리스트 순서가 있고 바꿀 수 있는 값의 모음이다. 인덱스는 0부터 시작하고 음수는 뒤에서부터 센다.
-a = [10, 20, 30] assert a[0] == 10 and a[-1] == 30 assert a[0:2] == [10, 20] # 슬라이스: 끝(2)은 포함하지 않는다 a.append(40) # 끝에 추가 a.insert(1, 15) # 1번 자리에 삽입 a.remove(20) # 값으로 삭제 last = a.pop() # 끝에서 꺼내기 assert a == [10, 15, 30] and last == 40 메서드 원본 변경 설명 append, insert, remove, pop 바꾼다 sort(), reverse() 바꾼다 (돌려주는 값은 None) sorted(a), reversed(a) 안 바꾼다 새로 만든다 b = [3, 1, 2] assert sorted(b) == [1, 2, 3] and b == [3, 1, 2] # 원본 유지 assert b.sort() is None and b == [1, 2, 3] # 원본을 바꾸고 None을 돌려준다 함정 b = b.sort()로 써서 b가 None이 되었다. sort()는 제자리에서 정렬하고 None을 돌려준다. 새 리스트가 필요하면 sorted()를 쓴다.
+    <p>목차 왜 RAG인가 두 단계로 나눠 본다 임베딩: 의미를 숫자로 벡터 DB: 벡터를 저장하고 가까운 것을 찾는다 색인 준비와 그래프 실행은 다른 문제다 RAG의 한계 [보강] 총평 왜 RAG인가 LLM은 학습 때 본 것만 안다. 최신 정보, 내 문서, 사내 규정은 모른다(8.3의 환각). 모델을 다시 학습시키는 대신 질문과 관련된 자료를 찾아 프롬프트에 함께 넣어 그 자료를 근거로 답하게 하는 것이 RAG(Retrieval-Augmented Generation, 검색 증강 생성) 다. 지식은 RAG로, 행동·형식은 파인튜닝으로 나누는 것이 기본이다(8.6).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 리스트·딕셔너리·컴프리헨션 — 모아서 걸러내고 바꾼다" href="https://Han-think.github.io/learning/python-ref-03-collections/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to RAG의 큰 그림 — 색인 단계와 질의 단계를 나눠서 본다" href="https://Han-think.github.io/learning/rag-ref-01-rag-overview/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">비밀 값 다루기 — 코드와 비밀은 수명이 다르다
+    <h2 class="entry-hint-parent">검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 코드와 비밀은 수명이 다르다 .env와 .gitignore .gitignore의 한계 올리면 안 되는 것의 목록 올리기 전 점검 습관 총평 코드와 비밀은 수명이 다르다 코드 : 공유해도 되고, 버전마다 기록된다 비밀 : API 키, 토큰, 비밀번호 — 환경마다 따로 보관하고, 새어 나가면 바꾼다 코드는 저장소에 올려 모두와 나눈다. 비밀은 같은 곳에 넣지 않는다. 코드는 “어떤 이름의 값이 필요한지&#34;만 알고, 실제 값은 환경에서 받아 온다.
-.env와 .gitignore 코드(.py) → 변수 이름만 안다 .env → 실제 값을 보관한다 (저장소에 올리지 않는다) .gitignore → .env가 실수로 올라가는 것을 막는다 from dotenv import load_dotenv import os load_dotenv() # .env의 값을 환경 변수로 읽어 들인다 api_key = os.getenv(&#34;TAVILY_API_KEY&#34;) .env **/.env load_dotenv()는 .env의 값을 환경 변수로 올리고, os.getenv()로 코드에서 읽는다. .gitignore는 Git이 추적하지 않게 하는 기본 안전장치다. 저장소에는 값이 빈 .env.example 을 올려 “어떤 키가 필요한지&#34;를 알려 준다 [보강]. 관점: “AI에게 키를 준다&#34;가 아니라 AI가 실제 키를 몰라도 코드를 쓸 수 있는 구조를 만든다.
+    <p>목차 검색 결과를 바꾸는 원인은 하나가 아니다 top-k: 많이 가져온다고 정확해지지 않는다 임베딩 모델의 언어 적합성 메타데이터로 조건 검색 하이브리드 검색: 키워드와 벡터를 섞는다 검색 품질을 재는 법 [보강] 총평 검색 품질 문제는 한 번에 하나만 바꿔서 원인을 찾는다. chunk, 임베딩 모델, 질문, k, 필터를 한꺼번에 바꾸면 무엇이 효과였는지 알 수 없다.
+검색 결과를 바꾸는 원인은 하나가 아니다 설정 어느 단계 바꾸는 것 chunk size / overlap 색인 전 검색 후보의 단위 (9.2) 임베딩 모델 색인·질의 의미를 숫자로 바꾸는 방식(언어 적합성) 질문(query) 질의 찾는 말 top-k 질의 몇 개를 가져오나 메타데이터 필터 질의 어디서 찾나 문제가 생기면 다음 순서로 분리해서 본다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
-  <a class="entry-link" aria-label="post link to 비밀 값 다루기 — 코드와 비밀은 수명이 다르다" href="https://Han-think.github.io/learning/env-ref-06-secrets-env/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다" href="https://Han-think.github.io/learning/rag-ref-03-retrieval/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">클래스와 객체 — 데이터와 행동을 한 덩어리로
+    <h2 class="entry-hint-parent">검색 결과로 답하기 — 근거를 프롬프트에 넣고, 출처를 남긴다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 왜 클래스인가 기본 형태: __init__과 self 클래스 변수와 인스턴스 변수 classmethod와 staticmethod 상속과 오버라이드 출력 모양을 정하는 매직 메서드 총평 왜 클래스인가 함수와 변수가 늘어나면 “이 값에는 이 함수들&#34;이라는 짝이 흩어진다. 클래스는 데이터(속성)와 그 데이터를 다루는 행동(메서드)을 한 덩어리로 묶는다.
-클래스 = 설계도 (Student) 인스턴스 = 설계도로 만든 실제 물건 (Student(&#34;민수&#34;), Student(&#34;지은&#34;)) 기본 형태: __init__과 self class Student: def __init__(self, name, score=0): # 인스턴스를 만들 때 자동 호출 self.name = name # 이 인스턴스의 속성 self.score = score def add(self, points): # 메서드: 첫 매개변수는 항상 self self.score &#43;= points return self a = Student(&#34;민수&#34;) b = Student(&#34;지은&#34;, 50) a.add(10) assert a.score == 10 and b.score == 50 # 인스턴스마다 자기 값이다 assert isinstance(a, Student) __init__은 초기값을 채우는 생성 단계다. Student(&#34;민수&#34;)가 호출되는 순간 실행된다. self는 지금 이 인스턴스 자신이다. 메서드를 부를 때(a.add(10)) 파이썬이 a를 자동으로 self로 넘긴다. 함정 메서드를 정의하면서 self를 빼먹으면 TypeError: takes 1 positional argument but 2 were given이 난다. 호출할 때는 self를 직접 넘기지 않았는데 파이썬이 하나를 몰래 넘기기 때문이다. 속성을 읽고 쓸 때도 score가 아니라 self.score로 써야 인스턴스의 것이다.
+    <p>목차 검색 → 프롬프트 → LLM 문맥 한계: 넣을 수 있는 양에는 상한이 있다 출처를 남긴다 (provenance) “plain” 경로: 근거를 일부러 비운다 RAG 답변을 평가할 때 [보강] 총평 검색 → 프롬프트 → LLM 검색한 청크를 근거로 프롬프트에 넣고, 모델이 그 근거만으로 답하게 한다.
+질문 → (검색) → 청크 k개 → 프롬프트 조립: [지시] &#43; [근거 청크들] &#43; [질문] → LLM → 답변(&#43;출처) def build_prompt(question, chunks): ctx = &#34;\n&#34;.join(f&#34;[{i &#43; 1}] ({c[&#39;meta&#39;][&#39;source&#39;]} p.{c[&#39;meta&#39;][&#39;page&#39;]}) {c[&#39;text&#39;]}&#34; for i, c in enumerate(chunks)) return (&#34;아래 [자료]에 있는 내용만 근거로 답하라. 자료에 없으면 &#39;자료에 없음&#39;이라고 답하라.\n&#34; &#34;답변 끝에 근거 번호를 [1]처럼 적어라.\n\n&#34; f&#34;[자료]\n{ctx}\n\n[질문]\n{question}&#34;) chunks = [ {&#34;text&#34;: &#34;환불은 구매 후 7일 이내 가능하다.&#34;, &#34;meta&#34;: {&#34;source&#34;: &#34;rules.pdf&#34;, &#34;page&#34;: 3}}, {&#34;text&#34;: &#34;배송은 평균 3일이 걸린다.&#34;, &#34;meta&#34;: {&#34;source&#34;: &#34;rules.pdf&#34;, &#34;page&#34;: 5}}, ] p = build_prompt(&#34;환불은 언제까지인가?&#34;, chunks) assert &#34;[1] (rules.pdf p.3)&#34; in p and p.rstrip().endswith(&#34;환불은 언제까지인가?&#34;) assert &#34;자료에 없음&#34; in p # 근거가 없을 때의 탈출구를 명시한다 함정 검색 결과를 프롬프트에 넣기만 하면 모델이 그것만 쓴다고 믿었다. 지시가 없으면 모델은 자기 지식과 섞어 답한다. “자료에 있는 내용만”, “없으면 없다고”, “근거 번호를 적어라&#34;를 명시한다(8.3). 그래도 지켰는지는 검증해야 한다(아래).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 클래스와 객체 — 데이터와 행동을 한 덩어리로" href="https://Han-think.github.io/learning/python-ref-04-classes/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to 검색 결과로 답하기 — 근거를 프롬프트에 넣고, 출처를 남긴다" href="https://Han-think.github.io/learning/rag-ref-04-generation/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">터미널과 Git Bash — 같은 기호도 셸마다 다르다
+    <h2 class="entry-hint-parent">맞춤화와 파인튜닝 — 프롬프트, RAG, 파인튜닝을 순서대로 고른다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 셸은 여러 종류이고, 문법이 다르다 &gt;와 &gt;&gt;: 덮어쓰기와 이어쓰기 Markdown 기본 vi: 모드가 있는 편집기 Hugo 블로그 만들기의 첫걸음 총평 셸은 여러 종류이고, 문법이 다르다 Windows에는 PowerShell, Git Bash, 명령 프롬프트(cmd)가 있고, 같은 일을 하는 명령이 서로 다르다.
-하고 싶은 것 Git Bash(Linux 계열) PowerShell 환경 변수 설정 export NAME=value $env:NAME = &#34;value&#34; 환경 변수 읽기 echo $NAME echo $env:NAME 현재 폴더 파일 ls ls (별칭) / Get-ChildItem 파일 내용 보기 cat file cat file (별칭) / Get-Content 함정 Git Bash에서 PowerShell 명령($env:...)을 그대로 쳐서 오류가 났다. 환경 변수 설정 방식이 다르므로 지금 어느 셸에 있는지를 먼저 확인한다. 같은 이름의 명령이 있어도 옵션과 출력은 다를 수 있다.
+    <p>목차 모델을 내 일에 맞추는 세 가지 길 파인튜닝의 종류 데이터가 전부다 파인튜닝을 평가하는 법 파인튜닝 전에 점검할 것 총평 이 절은 개념 정리 중심이다. 파인튜닝은 수업 밖 개인 작업(RunPod에서 vLLM으로 LoRA 학습·파인튜닝, 병렬 worker 작업)으로 해 본 적이 있다. 다만 그 작업의 절차·수치를 이 책의 근거로 삼을 만큼 기록해 두지 않아서, 이 절은 8.1~8.5에서 쌓은 이해와 표준 개념을 [보강] 으로 정리했다. 코드는 순수 Python으로 원리(파라미터 수, 데이터 점검) 만 실행해 확인했다. 구체적인 경험은 기록을 정리한 뒤 이 절에 보태 쓸 계획이다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
-  <a class="entry-link" aria-label="post link to 터미널과 Git Bash — 같은 기호도 셸마다 다르다" href="https://Han-think.github.io/learning/env-ref-02-terminal/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 맞춤화와 파인튜닝 — 프롬프트, RAG, 파인튜닝을 순서대로 고른다" href="https://Han-think.github.io/learning/llm-ref-06-finetuning/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)
+    <h2 class="entry-hint-parent">모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 이 장의 지도 표기 약속 총평 값을 담고, 흐름을 만들고, 함수와 클래스로 묶은 다음, 표(pandas)로 다룬다.
-이 연재는 내가 공부하고 만든 것을 내 말로 정리한 레퍼런스 북의 한 장이다. 글은 AI(Claude)와 함께 썼고, 실행할 수 있는 코드는 실제로 실행해 확인했다(장 끝의 표기 약속에 무엇을 어떻게 확인했는지 적었다). 확인하지 못한 것은 글 안에 그렇게 적었다. 절 번호(예: 5.9)는 장.절이다.
-이 장은 내가 print와 변수에서 시작해 함수, 자료구조, 클래스, 테스트 가능한 코드, NumPy와 pandas까지 걸어온 길을 한 권의 레퍼런스로 다시 정리한 것이다. 문법 목록이 아니라 “무엇이 먼저고, 내가 어디서 자주 틀렸는가” 순서로 쓴다.
+    <p>목차 원본 생태계와 로컬 실행 도구는 단계가 다르다 모델 파일을 구성하는 것 양자화: 정밀도를 낮춰 크기를 줄인다 pipeline() 대 AutoTokenizer &#43; AutoModel 장치: CUDA, XPU, 그리고 실행 경로 모델 고르는 기준 [보강] 총평 원본 생태계와 로컬 실행 도구는 단계가 다르다 safetensors, GGUF, PyTorch, Transformers, Ollama, LM Studio가 한꺼번에 나와 모두 “모델 파일&#34;로 느껴졌다. 목적이 다른 두 단계다.
+단계 하는 일 도구 원본 구조 이해 모델이 어떻게 구성되어 있고, tokenizer·라이선스·설정은 무엇인가 Hugging Face Hub, Transformers, safetensors 로컬 운용 내 장비에서 효율적으로 돌린다 (양자화된 파일 실행·관리) GGUF, llama.cpp, LM Studio, Ollama 원본 생태계 이해 → 내 하드웨어에 맞는 로컬 도구 선택 두 방식은 경쟁 관계가 아니다. 모델 카드로 아키텍처·tokenizer·라이선스를 확인한 뒤, 내 장비에서는 양자화된 GGUF를 LM Studio나 llama.cpp로 돌리는 식으로 이어진다(10장).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
-  <a class="entry-link" aria-label="post link to 파이썬과 데이터 분석 도구 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)" href="https://Han-think.github.io/learning/python-ref-00-hub/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다" href="https://Han-think.github.io/learning/llm-ref-02-model-files-runtimes/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검
+    <h2 class="entry-hint-parent">문서를 검색 단위로 — 청킹은 검색 단위를 설계하는 일이다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 막히면 이 순서로 내가 반복해서 틀린 곳 자가 점검 문제 총평 막히면 이 순서로 ① 오류의 맨 아래 줄을 읽는다: 종류(TypeError, KeyError …)와 이유 (2.5) ② 그 줄에서 쓰인 값의 타입과 모양을 찍어 본다 (type, len, shape, dtype) ③ 함수의 입력→출력을 따로 떼어 본다 (2.5) ④ 원본이 바뀌었는지, 복사본인지 확인한다 (2.3) ⑤ 작은 예시 하나로 줄여서 다시 해 본다 내가 반복해서 틀린 곳 상황 원인 처방 &#34;3&#34; &#43; 4가 오류 문자열과 숫자 int()로 변환 (2.1) range(1, 5)가 5까지 안 간다 끝값 미포함 끝값&#43;1 (2.1) 합계가 매번 초기화된다 누적 변수를 반복 안에서 0 반복문 밖에서 초기화 (2.1) 무한 반복 조건 변수를 안 바꿈 종료에 가까워지는 갱신 (2.1) FizzBuzz에서 15가 Fizz 조건 순서 좁은 조건을 먼저 (2.1) 함수 결과가 None print만 하고 return 없음 return (2.2) 전역 값이 안 바뀐다 지역 변수를 새로 만듦 return으로 돌려받기 (2.2) 기본값 리스트가 쌓인다 가변 기본값 None으로 받고 안에서 만든다 (2.2) 설치했는데 NameError import 안 함 import (2.2) 정렬하니 None sort()는 None 반환 sorted() (2.3) 복사했는데 원본이 바뀜 대입은 같은 객체 .copy() (2.3) 없는 키에서 KeyError 직접 읽기 d.get(키, 기본값) (2.3) self를 빼서 TypeError 메서드 첫 인자 self 추가, self.속성 (2.4) 클래스 변수가 안 오른다 self.n &#43;= 1은 인스턴스 변수 클래스.n &#43;= 1 (2.4) 부모 속성이 없다 super().__init__() 누락 호출 (2.4) 경계값에서 틀린다 &gt;와 &gt;= 경계값 테스트 (2.5) *의 결과가 다르다 리스트는 반복, 배열은 곱 타입을 확인 (2.6) axis가 헷갈린다 “그 축이 사라진다” (2.6) df[&#34;a&#34;]와 df[[&#34;a&#34;]] Series vs DataFrame 대괄호 수 (2.7) 평균이 안 나온다 숫자가 object to_numeric, dtype 확인 (2.7) 조건 결합 오류 and/or 사용 &amp;/|와 괄호 (2.7) df.loc[&#39;컬럼&#39;] KeyError loc 첫 자리는 행 df[&#34;컬럼&#34;] (2.7) sum과 count 혼동 질문을 읽지 않음 총합인가 기록 수인가 (2.7) 자가 점검 문제 답을 보지 말고 직접 써 본 뒤 각 절로 돌아가 확인한다.
+    <p>목차 긴 문서를 그대로 넣을 수 없다 청킹은 검색 단위를 설계하는 일 구조를 따라 쪼갠다 메타데이터를 같이 저장한다 토큰 길이를 먼저 잰다 총평 긴 문서를 그대로 넣을 수 없다 PDF 한 권을 통째로 임베딩하면 한 벡터에 모든 주제가 섞여 검색이 흐려지고, 프롬프트에 넣기에도 너무 길다(문맥 창, 8.1). 그래서 검색 가능한 단위(청크)로 쪼갠다. 새로 붙은 단계는 “DB에 저장&#34;이 아니라 긴 문서를 검색 단위로 바꾸는 전처리다.
+PDF 읽기 → 텍스트 추출 → (토큰 길이 확인) → 청킹 → 임베딩 → 저장 함정 PDF에서 뽑은 텍스트가 깨끗하다고 가정했다. 스캔본은 텍스트가 없고(OCR 필요), 다단·표·머리글·쪽번호가 본문에 섞인다. 청킹 전에 추출 결과를 눈으로 확인한다. 또 청크 크기를 글자 수로 잴지 토큰 수로 잴지 라이브러리마다 달라서(어떤 splitter는 글자, 어떤 것은 토큰) 어느 단위를 쓰는지 확인한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
-  <a class="entry-link" aria-label="post link to 파이썬과 데이터 분석 도구에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검" href="https://Han-think.github.io/learning/python-ref-08-checklist/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 문서를 검색 단위로 — 청킹은 검색 단위를 설계하는 일이다" href="https://Han-think.github.io/learning/rag-ref-02-chunking/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포
+    <h2 class="entry-hint-parent">서비스화와 스트리밍 — 요청 받기, 추론, 조각 내보내기는 다른 일이다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 GitHub와 PyPI의 역할 배포 흐름 pyproject.toml이 정하는 것 버전은 한 곳에서 나와야 한다 인증: API 토큰 배포 전 점검 총평 GitHub와 PyPI의 역할 GitHub PyPI 역할 소스 코드를 관리하고 협업하는 곳 설치 가능한 패키지를 배포하는 곳 사용자가 하는 일 git clone으로 소스를 받는다 pip install 이름으로 설치한다 비유 작업실 앱스토어 함정 PyPI를 “코드 저장소 하나 더&#34;로 생각했다. 소스 관리는 GitHub, 설치할 수 있는 형태로 만들어 내보내는 곳이 PyPI다. 둘 다 필요하고 역할이 다르다.
+    <p>목차 한 번에 vs 조각조각 제너레이터: 함수를 끝내지 않고 값을 내보낸다 비동기: 기다리는 동안 다른 일을 한다 StreamingResponse: 조각을 HTTP로 감싼다 요청 처리의 책임을 나눈다 멀티모달 입력의 흐름 [보강] 서버에서 지킬 것 [보강] 총평 이 절의 FastAPI·Transformers·모델 코드는 검증 환경에 해당 라이브러리와 모델이 없어 실행하지 않았다. 제너레이터와 비동기의 순수 Python 동작은 실행해 확인했다.
+한 번에 vs 조각조각 LLM은 토큰을 하나씩 만든다. 다 끝난 뒤 한꺼번에 보내면 사용자는 오래 기다린다. 만드는 대로 조각을 내보내는 것이 스트리밍이다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
-  <a class="entry-link" aria-label="post link to 패키지 만들고 배포하기 — GitHub는 소스, PyPI는 설치 가능한 배포" href="https://Han-think.github.io/learning/env-ref-05-packaging-pypi/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 서비스화와 스트리밍 — 요청 받기, 추론, 조각 내보내기는 다른 일이다" href="https://Han-think.github.io/learning/llm-ref-04-serving-streaming/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다
+    <h2 class="entry-hint-parent">에이전트와 도구 — LLM은 판단, 도구는 실제 작업
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 함수: 입력, 처리, 출력 스코프: 변수는 자기 방에서 산다 모듈과 import 라이브러리 버전과 확인 총평 함수: 입력, 처리, 출력 def area(width, height=1): # 매개변수(width)와 기본값 매개변수(height) return width * height # 값을 돌려준다 assert area(3, 4) == 12 assert area(3) == 3 # 기본값 사용 assert area(height=2, width=5) == 10 # 이름으로 넘기면 순서가 상관없다 용어 뜻 매개변수(parameter) 함수를 정의할 때 적는 이름 인자(argument) 함수를 부를 때 넘기는 값 return 함수의 결과를 돌려주고 함수를 끝낸다 함정 print와 return을 같은 것으로 봤다. print는 화면에 보여 줄 뿐 값을 돌려주지 않는다. 함수의 결과를 다른 곳에서 쓰려면 return해야 한다. return이 없는 함수는 None을 돌려준다.
+    <p>목차 LLM은 판단, 도구는 실제 작업 도구는 평범한 함수 &#43; 설명서 도구 호출 루프 날씨·주식·시간 같은 도구 LM Studio·Ollama와 도구 호출 총평 LLM은 판단, 도구는 실제 작업 LLM은 계산을 틀리고, 현재 시각을 모르고, 외부 시스템에 접근하지 못한다. 그래서 이런 일은 도구(tool) 에 맡기고, LLM은 “어떤 도구를 어떤 인자로 부를지” 판단한다.
+일반 LLM : 질문 → LLM → 답 에이전트 : 질문 → LLM이 &#34;도구가 필요한가? 어떤 도구? 어떤 인자?&#34; 판단 → 도구 실행 → 결과를 LLM에게 돌려줌 → LLM이 최종 답 핵심: LLM = 판단, Tool = 실제 작업 으로 책임을 분리한다. “에이전트가 똑똑하다&#34;가 아니라 이 분리가 구조의 핵심이다(router·provider·tool 분리와 같은 사고).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
-  <a class="entry-link" aria-label="post link to 함수·스코프·모듈 — 입력은 매개변수, 출력은 return, 변수는 자기 방에서 산다" href="https://Han-think.github.io/learning/python-ref-02-functions-scope-modules/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 에이전트와 도구 — LLM은 판단, 도구는 실제 작업" href="https://Han-think.github.io/learning/rag-ref-05-agents-tools/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">환경·도구·협업 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)
+    <h2 class="entry-hint-parent">토큰과 생성 — LLM은 토큰 단위로 다음 토큰의 확률을 고른다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 이 장의 지도 표기 약속 총평 코드를 쓰기 전에, 내 컴퓨터와 저장소와 서버가 어떻게 이어지는지 먼저 그린다.
-이 연재는 내가 공부하고 만든 것을 내 말로 정리한 레퍼런스 북의 한 장이다. 글은 AI(Claude)와 함께 썼고, 실행할 수 있는 코드는 실제로 실행해 확인했다(장 끝의 표기 약속에 무엇을 어떻게 확인했는지 적었다). 확인하지 못한 것은 글 안에 그렇게 적었다. 절 번호(예: 5.9)는 장.절이다.
-이 장은 내가 Python 환경(uv)에서 시작해 터미널, Git·GitHub, 패키지 배포, 비밀 값 관리, Docker, AWS 서버까지 걸어온 길을 한 권의 레퍼런스로 다시 정리한 것이다. 명령어 목록이 아니라 “이 명령은 어느 층에서 무엇을 바꾸는가” 와 “내가 어디서 자주 틀렸는가” 순서로 쓴다.
+    <p>목차 LLM이 하는 일: 다음 토큰 맞히기 토큰: 단어가 아니라 subword 특수 토큰: BOS, EOS, PAD 문맥 창과 잘림(truncation) 생성: 확률 분포에서 어떻게 고르는가 채팅 템플릿 총평 LLM이 하는 일: 다음 토큰 맞히기 대규모 언어 모델(LLM)은 지금까지의 토큰들을 보고 다음 토큰의 확률 분포를 계산한다. 그 분포에서 하나를 뽑아 붙이고, 다시 반복한다. 긴 답변은 이 한 걸음의 반복이다.
+&#34;서울은 대한민국의&#34; → 확률 분포 { &#34;수도&#34;: 0.82, &#34;도시&#34;: 0.06, … } → &#34;수도&#34; 선택 → 다시 반복 토큰: 단어가 아니라 subword 텍스트는 모델에 넣기 전에 토큰(어휘 사전에 있는 조각)으로 쪼개져 정수 ID가 된다. 토큰은 단어가 아니라 subword(부분 단어) 인 경우가 많다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
-  <a class="entry-link" aria-label="post link to 환경·도구·협업 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)" href="https://Han-think.github.io/learning/env-ref-00-hub/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 토큰과 생성 — LLM은 토큰 단위로 다음 토큰의 확률을 고른다" href="https://Han-think.github.io/learning/llm-ref-01-tokens-generation/"></a>
 </article>
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">환경·도구·협업에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검
+    <h2 class="entry-hint-parent">평가와 LLMOps — 공식 문서가 없는 구조는 내 기준으로 검증한다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 막히면 이 순서로 내가 반복해서 틀린 곳 자가 점검 문제 총평 막히면 이 순서로 ① 지금 어느 셸·어느 폴더·어느 Python인가? (1.1, 1.2) ② 코드 문제인가, 환경 문제인가? 버전·경로·가상환경부터 (1.1) ③ 어느 층의 문제인가? 내 컴퓨터 / Git·GitHub / 컨테이너 / 서버 (1.3, 1.7, 1.8) ④ 오류 메시지의 &#34;어디서&#34; 났는지를 읽는다 (연결 단계인가, 처리 단계인가) ⑤ 한 가지만 바꾸고 다시 해 본다. 변경 전 상태를 기록해 둔다 내가 반복해서 틀린 곳 상황 원인 처방 같은 코드가 다른 컴퓨터에서 다르게 돈다 버전·환경 차이 uv.lock, 버전 확인 (1.1) 명령이 안 되는데 문법은 맞다 도구 미설치·PATH·환경 설치와 활성화 환경 확인 (1.1) $env:가 안 먹는다 셸이 다르다 export와 $env: 구분 (1.2) 파일 내용이 사라졌다 &gt;는 덮어쓰기 &gt;&gt;로 이어쓰기 (1.2) 프롬프트가 &gt;로 멈춘다 따옴표가 안 닫힘 Ctrl&#43;C, 따옴표 짝 확인 (1.2) vi에서 입력이 안 되고 못 나간다 모드 i, Esc, :wq/:q! (1.2) git init했는데 GitHub에 없다 로컬만 만들어짐 웹에서 저장소 생성 후 연결 (1.3) 커밋할 것이 없다고 나온다 add 안 함 git status, git add (1.3) 푸시가 거절된다 원격에 이미 커밋이 있다 pull --rebase 후 푸시, 강제는 마지막 (1.3) 태그가 안 올라간다 태그는 따로 푸시 git push origin 태그 (1.3) 터미널을 닫으니 화면이 멈춘다 서버는 터미널 안의 프로세스 서버를 켜 둔 채 사용 (1.4) 사이트가 내 PC를 꺼야 사라질까 걱정 로컬 서버와 호스팅 혼동 GitHub Pages는 24시간 (1.4) 같은 버전을 다시 올릴 수 없다 PyPI는 재사용 불가 버전을 올리고 태그와 일치 (1.5) 업로드 인증 실패 토큰 이름·값 혼동 사용자명 __token__, 값은 토큰 (1.5) .gitignore에 넣었는데도 올라간다 이미 추적 중이다 추적 해제, 노출됐다면 키 폐기 (1.6) 개인 경로·키가 공개됐다 점검 부족 올리기 전 git diff --staged (1.6) 이미지를 받았는데 실행이 안 된다 pull과 run은 다르다 run 후 docker ps (1.7) Up인데 접속이 안 된다 프로세스≠접속 성공 포트·주소·로그 확인 (1.7) 컨테이너에서 연결 실패 localhost의 뜻이 다르다 프로세스 위치에 맞는 주소 (1.7) 컨테이너 삭제 후 데이터가 사라졌다 컨테이너 안에 저장 볼륨·마운트 (1.7) 서버 시간이 이상하다 기본 UTC timedatectl (1.8) 앱은 뜨는데 접속이 안 된다 Security Group·0.0.0.0 포트 규칙과 바인딩 (1.8) 자가 점검 문제 답을 보지 말고 직접 해 본 뒤 각 절로 돌아가 확인한다.
+    <p>목차 “돌아간다&#34;와 “좋다&#34;는 다른 말이다 공식 문서가 없는 구조는 내 기준으로 검증한다 증거에 등급을 매긴다 추적(Trace)의 구조: Trace, Span 평가 지표 오프라인 평가와 온라인 평가 LLMOps가 다루는 것 [보강] 총평 Opik 같은 외부 도구와 LLM 호출은 검증 환경에서 실행하지 않았다. 평가의 원리(지표, 추적 구조, 증거 등급)는 순수 Python으로 구현해 실행해 확인했다.
+“돌아간다&#34;와 “좋다&#34;는 다른 말이다 LLM 서비스는 호출이 성공해도 답이 틀릴 수 있다. 그래서 일반 소프트웨어의 “에러 없이 실행됨&#34;만으로는 부족하고, 답의 품질을 재는 평가와 실행을 기록하는 추적이 필요하다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-02 00:00:00 +0000 UTC'>2026년 11월 2일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
-  <a class="entry-link" aria-label="post link to 환경·도구·협업에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검" href="https://Han-think.github.io/learning/env-ref-09-checklist/"></a>
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
+  <a class="entry-link" aria-label="post link to 평가와 LLMOps — 공식 문서가 없는 구조는 내 기준으로 검증한다" href="https://Han-think.github.io/learning/llm-ref-05-evaluation-llmops/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">

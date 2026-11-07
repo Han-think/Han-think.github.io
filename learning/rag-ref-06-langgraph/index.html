@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>LangGraph — 상태, 노드, 엣지로 흐름을 그린다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, RAG, LangGraph">
+<meta name="description" content="상태, 노드, 엣지로 흐름을 그린다. LangChain은 부품을 이어 붙이는 체인(프롬프트 → 모델 → 파서)을 쉽게 만든다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/rag-ref-06-langgraph/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/rag-ref-06-langgraph/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/rag-ref-06-langgraph/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="LangGraph — 상태, 노드, 엣지로 흐름을 그린다">
+  <meta property="og:description" content="상태, 노드, 엣지로 흐름을 그린다. LangChain은 부품을 이어 붙이는 체인(프롬프트 → 모델 → 파서)을 쉽게 만든다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="RAG">
+    <meta property="article:tag" content="LangGraph">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LangGraph — 상태, 노드, 엣지로 흐름을 그린다">
+  <meta name="twitter:description" content="상태, 노드, 엣지로 흐름을 그린다. LangChain은 부품을 이어 붙이는 체인(프롬프트 → 모델 → 파서)을 쉽게 만든다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "LangGraph — 상태, 노드, 엣지로 흐름을 그린다",
+      "item": "https://Han-think.github.io/learning/rag-ref-06-langgraph/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "LangGraph — 상태, 노드, 엣지로 흐름을 그린다",
+  "name": "LangGraph — 상태, 노드, 엣지로 흐름을 그린다",
+  "description": "상태, 노드, 엣지로 흐름을 그린다. LangChain은 부품을 이어 붙이는 체인(프롬프트 → 모델 → 파서)을 쉽게 만든다.",
+  "keywords": [
+    "레퍼런스북", "RAG", "LangGraph"
+  ],
+  "articleBody": "목차 왜 그래프인가 작은 그래프 실행기로 원리를 본다 Loop: writer와 critic 상태는 어떻게 갱신되나 메모리: 저장했다고 모델이 아는 것은 아니다 Human-in-the-loop LLM으로 코드를 만들어 실행하는 노드 (excel worker) 총평 왜 그래프인가 LangChain은 부품을 이어 붙이는 체인(프롬프트 → 모델 → 파서)을 쉽게 만든다. 일이 분기하고, 되돌아가고, 상태를 이어 가야 하면 체인으로는 얽힌다. LangGraph는 흐름을 상태(State), 노드(Node), 엣지(Edge) 로 그린다.\n요소 뜻 State 노드들이 공유하는 데이터(질문, 문서, 초안, 피드백, 횟수 …) Node 상태를 읽고 일부를 갱신하는 함수 하나(한 가지 책임) Edge 다음에 어느 노드로 갈지 Conditional Edge 상태를 보고 다음 노드를 고르는 엣지(분기·반복) START / END 시작 / 끝 함정 부품들이 한 화면에 합쳐지면(RAG, Pandas, 코드 생성, 실행, State, Router, LangGraph) 패닉이 왔다. 부품을 몰라서가 아니라 부품 사이의 흐름(control flow) 이 새로 나타나 책임 경계가 안 보여서였다. 3층으로 나누면 단순하다.\nDecision Layer Router → 무슨 능력이 필요한가? Worker Layer plain / excel / vector → 실제 작업 State Layer question / data / code / context / generation → 결과를 나르는 짐칸 작은 그래프 실행기로 원리를 본다 LangGraph가 하는 일을 순수 Python으로 축소해 구현한다. 노드는 상태 → 갱신할 부분을 돌려주는 함수이고, 실행기는 그 갱신을 상태에 합치며 엣지를 따라간다.\nSTART, END = \"__start__\", \"__end__\" class Graph: def __init__(self): self.nodes, self.edges, self.cond = {}, {}, {} def add_node(self, name, fn): self.nodes[name] = fn def add_edge(self, a, b): self.edges[a] = b def add_conditional_edges(self, a, router, mapping): self.cond[a] = (router, mapping) def run(self, state, max_steps=20): state, current, trace = dict(state), self.edges[START], [] for _ in range(max_steps): # 반복이 끝나지 않는 그래프를 막는다 if current == END: return state, trace update = self.nodes[current](state) or {} state.update(update) # 노드가 돌려준 부분만 합친다 trace.append(current) if current in self.cond: router, mapping = self.cond[current] current = mapping[router(state)] # 상태를 보고 다음 노드를 고른다 else: current = self.edges[current] raise RuntimeError(\"max_steps 초과\") g = Graph() g.add_node(\"double\", lambda s: {\"n\": s[\"n\"] * 2}) g.add_node(\"plus1\", lambda s: {\"n\": s[\"n\"] + 1}) g.add_edge(START, \"double\"); g.add_edge(\"double\", \"plus1\"); g.add_edge(\"plus1\", END) final, trace = g.run({\"n\": 5}) assert final[\"n\"] == 11 and trace == [\"double\", \"plus1\"] Conditional Edge: 분기 g = Graph() g.add_node(\"classify\", lambda s: {\"kind\": \"number\" if s[\"x\"].isdigit() else \"text\"}) g.add_node(\"as_number\", lambda s: {\"out\": int(s[\"x\"]) * 2}) g.add_node(\"as_text\", lambda s: {\"out\": s[\"x\"].upper()}) g.add_edge(START, \"classify\") g.add_conditional_edges(\"classify\", lambda s: s[\"kind\"], {\"number\": \"as_number\", \"text\": \"as_text\"}) g.add_edge(\"as_number\", END); g.add_edge(\"as_text\", END) assert g.run({\"x\": \"21\"})[0][\"out\"] == 42 assert g.run({\"x\": \"ab\"})[0][\"out\"] == \"AB\" Loop: writer와 critic 함정 Loop를 while문 같은 반복문이라고 생각했다. LangGraph의 Loop는 State를 유지한 채 엣지가 이전 노드를 다시 가리키는 구조다. 반복 횟수와 종료 조건은 상태(count, state) 에 들어 있다.\nwriter → critic → router ─(통과)→ END ↑________(수정 필요)____| 각 노드는 한 가지 책임만 갖는다: writer는 생성, critic은 검토, router는 이동 결정만.\ng = Graph() def writer(s): n = s.get(\"count\", 0) draft = f\"초안v{n + 1}\" + (\" +보완\" if s.get(\"feedback\") else \"\") # 피드백이 있으면 반영 return {\"draft\": draft, \"count\": n + 1} def critic(s): ok = \"+보완\" in s[\"draft\"] return {\"state\": \"pass\" if ok else \"revise\", \"feedback\": \"\" if ok else \"근거를 보완하라\"} def router(s): if s[\"state\"] == \"pass\" or s[\"count\"] \u003e= 3: # 통과하거나 상한에 닿으면 끝 (무한 루프 방지) return \"end\" return \"again\" g.add_node(\"writer\", writer); g.add_node(\"critic\", critic) g.add_edge(START, \"writer\"); g.add_edge(\"writer\", \"critic\") g.add_conditional_edges(\"critic\", router, {\"end\": END, \"again\": \"writer\"}) final, trace = g.run({\"topic\": \"RAG\"}) assert trace == [\"writer\", \"critic\", \"writer\", \"critic\"] # 1차 실패 → 피드백 → 2차 통과 assert final[\"draft\"] == \"초안v2 +보완\" and final[\"count\"] == 2 반복에는 반드시 상한을 둔다(count \u003e= 3). 검토자가 영원히 통과시키지 않을 수 있다.\n상태는 어떻게 갱신되나 노드는 상태 전체가 아니라 바꿀 키만 돌려주고, 실행기가 합친다. 스트리밍하면 노드가 끝날 때마다 그 노드가 낸 갱신(updates)을 받을 수 있다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfrom typing import TypedDict from langgraph.graph import StateGraph, START, END class State(TypedDict): question: str context: list answer: str wf = StateGraph(State) wf.add_node(\"retrieve\", retrieve) wf.add_node(\"generate\", generate) wf.add_edge(START, \"retrieve\"); wf.add_edge(\"retrieve\", \"generate\"); wf.add_edge(\"generate\", END) app = wf.compile() for update in app.stream({\"question\": \"환불은?\"}, stream_mode=\"updates\"): print(update) # {\"retrieve\": {...}} → {\"generate\": {...}} 노드별 갱신 def stream_updates(graph, state): \"\"\"노드가 끝날 때마다 (노드 이름, 그 노드의 갱신)을 내보낸다\"\"\" state, current = dict(state), graph.edges[START] while current != END: update = graph.nodes[current](state) or {} state.update(update) yield current, update current = graph.cond[current][1][graph.cond[current][0](state)] if current in graph.cond else graph.edges[current] g2 = Graph() g2.add_node(\"a\", lambda s: {\"x\": 1}); g2.add_node(\"b\", lambda s: {\"y\": s[\"x\"] + 1}) g2.add_edge(START, \"a\"); g2.add_edge(\"a\", \"b\"); g2.add_edge(\"b\", END) assert list(stream_updates(g2, {})) == [(\"a\", {\"x\": 1}), (\"b\", {\"y\": 2})] 메모리: 저장했다고 모델이 아는 것은 아니다 함정 MemorySaver(체크포인터)를 붙였으니 모델이 알아서 과거 대화를 기억할 줄 알았다. 체크포인터는 과거 State를 복원할 뿐, LLM이 그 내용을 자동으로 읽지 않는다. 복원된 대화를 다음 호출의 프롬프트에 다시 넣어야 한다.\n1. Capture 질문·답변을 context(State)에 기록 2. Persist checkpointer가 thread의 State를 저장 3. Restore 같은 thread_id로 State를 복원 4. Inject 복원된 history를 다음 LLM 프롬프트에 삽입 ← 이 단계가 없으면 \"기억\"이 아니다 class Memory: def __init__(self): self.threads = {} # thread_id → [메시지...] def capture(self, thread, role, text): self.threads.setdefault(thread, []).append({\"role\": role, \"content\": text}) # 저장 (Capture+Persist) def restore(self, thread): return list(self.threads.get(thread, [])) # Restore def build_messages(history, question): return history + [{\"role\": \"user\", \"content\": question}] # Inject: history를 먼저, 현재 질문은 마지막에 mem = Memory() mem.capture(\"t1\", \"user\", \"내 이름은 한이야\") mem.capture(\"t1\", \"assistant\", \"안녕하세요 한님\") msgs = build_messages(mem.restore(\"t1\"), \"내 이름이 뭐지?\") assert msgs[0][\"content\"] == \"내 이름은 한이야\" and msgs[-1][\"content\"] == \"내 이름이 뭐지?\" assert build_messages(mem.restore(\"other-thread\"), \"내 이름이 뭐지?\") == [{\"role\": \"user\", \"content\": \"내 이름이 뭐지?\"}] 메시지 순서가 응답 문맥에 영향을 준다. 보통 저장된 history → 현재 질문 순이다. 같은 thread_id여야 같은 대화다. 다른 thread는 기억이 없다. 이력이 길어지면 문맥 창(8.1)을 넘는다 → 요약하거나 선별해서 넣는다. Human-in-the-loop 위험한 도구 실행 전에 그래프를 멈추고 사람의 승인을 받는다. 상태가 저장되어 있으므로 승인 후 이어서 재개할 수 있다.\ndef approval_router(s): return \"run\" if s.get(\"approved\") else \"wait\" g3 = Graph() g3.add_node(\"plan\", lambda s: {\"action\": \"파일 삭제\"}) g3.add_node(\"check\", lambda s: {}) g3.add_node(\"run\", lambda s: {\"result\": f\"{s['action']} 실행됨\"}) g3.add_node(\"wait\", lambda s: {\"result\": \"승인 대기\"}) g3.add_edge(START, \"plan\"); g3.add_edge(\"plan\", \"check\") g3.add_conditional_edges(\"check\", approval_router, {\"run\": \"run\", \"wait\": \"wait\"}) g3.add_edge(\"run\", END); g3.add_edge(\"wait\", END) assert g3.run({})[0][\"result\"] == \"승인 대기\" # 승인 없이는 실행되지 않는다 assert g3.run({\"approved\": True})[0][\"result\"] == \"파일 삭제 실행됨\" LLM으로 코드를 만들어 실행하는 노드 (excel worker) DataFrame의 컬럼 정보를 프롬프트에 넣어 LLM이 분석 코드를 쓰게 하고, Python이 실행한다.\n일반 답변 : 질문 → LLM → 자연어 데이터 작업: 질문 → LLM → 코드 → Python 실행 → 결과 LLM은 계산이 아니라 계산 방법을 생성하는 역할이다. 응답에서 코드 블록만 꺼내 실행하고, 실행 전에 검증·격리한다(8.3: 생성 코드는 신뢰하지 않는다).\nimport re def extract_python(llm_text): m = re.search(r\"```python\\s*\\n(.*?)```\", llm_text, re.S) return m.group(1) if m else None reply = \"계산 방법입니다:\\n```python\\nresult = sum(x for x in [1, 2, 3])\\n```\\n설명 끝\" code = extract_python(reply) assert code.strip() == \"result = sum(x for x in [1, 2, 3])\" assert extract_python(\"코드 없음\") is None FORBIDDEN = (\"import\", \"open(\", \"exec(\", \"eval(\", \"__\", \"os.\", \"sys.\") def is_safe(code): return not any(tok in code for tok in FORBIDDEN) assert is_safe(code) and not is_safe(\"import os\\nos.remove('x')\") ns = {} exec(code, {\"__builtins__\": {\"sum\": sum}}, ns) # 허용한 내장 함수만 주고 실행 assert ns[\"result\"] == 6 위 금지어 검사는 최소한의 예시일 뿐 완전한 방어가 아니다. 실제로는 별도 프로세스·권한 제한·시간 제한으로 격리한다.\n출처: 내 노트 — LangGraph State·Node·Edge(2026-09-15, 09-30), LangGraph stream updates(2026-09-15), LangGraph Loop: writer와 critic(2026-09-16), 사람 승인 라우터 루프(2026-09-16), 도구 호출 흐름(2026-09-16), 이전 대화를 프롬프트에 다시 넣기·memory layer(2026-10-01), LLM이 DataFrame 분석 코드를 생성(2026-09-30), LLM Router와 worker 융합(2026-09-30). 내 글 — LangGraph 핵심 구조와 워크플로우 설계(2026-09-15), Conditional Edge(2026-09-15 오후), Loop와 LLM 검증 파이프라인(2026-09-16). 보강: 그래프 실행기, 분기·루프·스트림·승인 구현(코드 실행 검증).\n총평 이 글의 한 줄: 상태, 노드, 엣지로 흐름을 그린다\n내가 틀린 곳: 부품들이 한 화면에 합쳐지면(RAG, Pandas, 코드 생성, 실행, State, Router, LangGrap… / Loop를 while문 같은 반복문이라고 생각했다.\n이어서: Adaptive RAG와 서비스 — 경로를 고르고, 확인한 시점을 적는다\n이전 글: 에이전트와 도구 — LLM은 판단, 도구는 실제 작업\n다음 글: Adaptive RAG와 서비스 — 경로를 고르고, 확인한 시점을 적는다\n연재 안내: RAG·에이전트·LangChain/LangGraph — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "1280",
+  "inLanguage": "en",
+  "datePublished": "2026-11-05T00:00:00Z",
+  "dateModified": "2026-11-05T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/rag-ref-06-langgraph/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      LangGraph — 상태, 노드, 엣지로 흐름을 그린다
+    </h1>
+    <div class="post-description">
+      상태, 노드, 엣지로 흐름을 그린다. LangChain은 부품을 이어 붙이는 체인(프롬프트 → 모델 → 파서)을 쉽게 만든다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>7 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EC%99%9C-%EA%B7%B8%EB%9E%98%ED%94%84%EC%9D%B8%EA%B0%80">왜 그래프인가</a></li>
+<li><a href="#%EC%9E%91%EC%9D%80-%EA%B7%B8%EB%9E%98%ED%94%84-%EC%8B%A4%ED%96%89%EA%B8%B0%EB%A1%9C-%EC%9B%90%EB%A6%AC%EB%A5%BC-%EB%B3%B8%EB%8B%A4">작은 그래프 실행기로 원리를 본다</a></li>
+<li><a href="#loop-writer%EC%99%80-critic">Loop: writer와 critic</a></li>
+<li><a href="#%EC%83%81%ED%83%9C%EB%8A%94-%EC%96%B4%EB%96%BB%EA%B2%8C-%EA%B0%B1%EC%8B%A0%EB%90%98%EB%82%98">상태는 어떻게 갱신되나</a></li>
+<li><a href="#%EB%A9%94%EB%AA%A8%EB%A6%AC-%EC%A0%80%EC%9E%A5%ED%96%88%EB%8B%A4%EA%B3%A0-%EB%AA%A8%EB%8D%B8%EC%9D%B4-%EC%95%84%EB%8A%94-%EA%B2%83%EC%9D%80-%EC%95%84%EB%8B%88%EB%8B%A4">메모리: 저장했다고 모델이 아는 것은 아니다</a></li>
+<li><a href="#human-in-the-loop">Human-in-the-loop</a></li>
+<li><a href="#llm%EC%9C%BC%EB%A1%9C-%EC%BD%94%EB%93%9C%EB%A5%BC-%EB%A7%8C%EB%93%A4%EC%96%B4-%EC%8B%A4%ED%96%89%ED%95%98%EB%8A%94-%EB%85%B8%EB%93%9C-excel-worker">LLM으로 코드를 만들어 실행하는 노드 (excel worker)</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="왜-그래프인가">왜 그래프인가<a hidden class="anchor" aria-hidden="true" href="#왜-그래프인가">#</a></h2>
+<p>LangChain은 <strong>부품을 이어 붙이는 체인</strong>(프롬프트 → 모델 → 파서)을 쉽게 만든다. 일이 <strong>분기하고, 되돌아가고, 상태를 이어 가야</strong> 하면 체인으로는 얽힌다. <strong>LangGraph</strong>는 흐름을 <strong>상태(State), 노드(Node), 엣지(Edge)</strong> 로 그린다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>요소</th>
+					<th>뜻</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>State</strong></td>
+					<td>노드들이 <strong>공유하는 데이터</strong>(질문, 문서, 초안, 피드백, 횟수 …)</td>
+			</tr>
+			<tr>
+					<td><strong>Node</strong></td>
+					<td>상태를 읽고 <strong>일부를 갱신</strong>하는 함수 하나(한 가지 책임)</td>
+			</tr>
+			<tr>
+					<td><strong>Edge</strong></td>
+					<td>다음에 <strong>어느 노드로</strong> 갈지</td>
+			</tr>
+			<tr>
+					<td><strong>Conditional Edge</strong></td>
+					<td><strong>상태를 보고</strong> 다음 노드를 고르는 엣지(분기·반복)</td>
+			</tr>
+			<tr>
+					<td>START / END</td>
+					<td>시작 / 끝</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> 부품들이 한 화면에 합쳐지면(RAG, Pandas, 코드 생성, 실행, State, Router, LangGraph) <strong>패닉</strong>이 왔다. 부품을 몰라서가 아니라 <strong>부품 사이의 흐름(control flow)</strong> 이 새로 나타나 <strong>책임 경계가 안 보여서</strong>였다. 3층으로 나누면 단순하다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Decision Layer  Router     → 무슨 능력이 필요한가?
+</span></span><span style="display:flex;"><span>Worker Layer    plain / excel / vector → 실제 작업
+</span></span><span style="display:flex;"><span>State Layer     question / data / code / context / generation → 결과를 나르는 짐칸
+</span></span></code></pre></div></blockquote>
+<h2 id="작은-그래프-실행기로-원리를-본다">작은 그래프 실행기로 원리를 본다<a hidden class="anchor" aria-hidden="true" href="#작은-그래프-실행기로-원리를-본다">#</a></h2>
+<p>LangGraph가 하는 일을 <strong>순수 Python으로 축소</strong>해 구현한다. 노드는 <code>상태 → 갱신할 부분</code>을 돌려주는 함수이고, 실행기는 그 갱신을 상태에 <strong>합치며</strong> 엣지를 따라간다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>START, END <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;__start__&#34;</span>, <span style="color:#e6db74">&#34;__end__&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Graph</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self):
+</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>nodes, self<span style="color:#f92672">.</span>edges, self<span style="color:#f92672">.</span>cond <span style="color:#f92672">=</span> {}, {}, {}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_node</span>(self, name, fn):
+</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>nodes[name] <span style="color:#f92672">=</span> fn
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_edge</span>(self, a, b):
+</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>edges[a] <span style="color:#f92672">=</span> b
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_conditional_edges</span>(self, a, router, mapping):
+</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>cond[a] <span style="color:#f92672">=</span> (router, mapping)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">run</span>(self, state, max_steps<span style="color:#f92672">=</span><span style="color:#ae81ff">20</span>):
+</span></span><span style="display:flex;"><span>        state, current, trace <span style="color:#f92672">=</span> dict(state), self<span style="color:#f92672">.</span>edges[START], []
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(max_steps):                       <span style="color:#75715e"># 반복이 끝나지 않는 그래프를 막는다</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> current <span style="color:#f92672">==</span> END:
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">return</span> state, trace
+</span></span><span style="display:flex;"><span>            update <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>nodes[current](state) <span style="color:#f92672">or</span> {}
+</span></span><span style="display:flex;"><span>            state<span style="color:#f92672">.</span>update(update)                         <span style="color:#75715e"># 노드가 돌려준 부분만 합친다</span>
+</span></span><span style="display:flex;"><span>            trace<span style="color:#f92672">.</span>append(current)
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> current <span style="color:#f92672">in</span> self<span style="color:#f92672">.</span>cond:
+</span></span><span style="display:flex;"><span>                router, mapping <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>cond[current]
+</span></span><span style="display:flex;"><span>                current <span style="color:#f92672">=</span> mapping[router(state)]          <span style="color:#75715e"># 상태를 보고 다음 노드를 고른다</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>                current <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>edges[current]
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">RuntimeError</span>(<span style="color:#e6db74">&#34;max_steps 초과&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>g <span style="color:#f92672">=</span> Graph()
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;double&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;n&#34;</span>: s[<span style="color:#e6db74">&#34;n&#34;</span>] <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span>})
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;plus1&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;n&#34;</span>: s[<span style="color:#e6db74">&#34;n&#34;</span>] <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>})
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_edge(START, <span style="color:#e6db74">&#34;double&#34;</span>); g<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;double&#34;</span>, <span style="color:#e6db74">&#34;plus1&#34;</span>); g<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;plus1&#34;</span>, END)
+</span></span><span style="display:flex;"><span>final, trace <span style="color:#f92672">=</span> g<span style="color:#f92672">.</span>run({<span style="color:#e6db74">&#34;n&#34;</span>: <span style="color:#ae81ff">5</span>})
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> final[<span style="color:#e6db74">&#34;n&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">11</span> <span style="color:#f92672">and</span> trace <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;double&#34;</span>, <span style="color:#e6db74">&#34;plus1&#34;</span>]
+</span></span></code></pre></div><h3 id="conditional-edge-분기">Conditional Edge: 분기<a hidden class="anchor" aria-hidden="true" href="#conditional-edge-분기">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>g <span style="color:#f92672">=</span> Graph()
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;classify&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;kind&#34;</span>: <span style="color:#e6db74">&#34;number&#34;</span> <span style="color:#66d9ef">if</span> s[<span style="color:#e6db74">&#34;x&#34;</span>]<span style="color:#f92672">.</span>isdigit() <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;text&#34;</span>})
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;as_number&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;out&#34;</span>: int(s[<span style="color:#e6db74">&#34;x&#34;</span>]) <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span>})
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;as_text&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;out&#34;</span>: s[<span style="color:#e6db74">&#34;x&#34;</span>]<span style="color:#f92672">.</span>upper()})
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_edge(START, <span style="color:#e6db74">&#34;classify&#34;</span>)
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_conditional_edges(<span style="color:#e6db74">&#34;classify&#34;</span>, <span style="color:#66d9ef">lambda</span> s: s[<span style="color:#e6db74">&#34;kind&#34;</span>], {<span style="color:#e6db74">&#34;number&#34;</span>: <span style="color:#e6db74">&#34;as_number&#34;</span>, <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#34;as_text&#34;</span>})
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;as_number&#34;</span>, END); g<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;as_text&#34;</span>, END)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> g<span style="color:#f92672">.</span>run({<span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#e6db74">&#34;21&#34;</span>})[<span style="color:#ae81ff">0</span>][<span style="color:#e6db74">&#34;out&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">42</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> g<span style="color:#f92672">.</span>run({<span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#e6db74">&#34;ab&#34;</span>})[<span style="color:#ae81ff">0</span>][<span style="color:#e6db74">&#34;out&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;AB&#34;</span>
+</span></span></code></pre></div><h2 id="loop-writer와-critic">Loop: writer와 critic<a hidden class="anchor" aria-hidden="true" href="#loop-writer와-critic">#</a></h2>
+<blockquote>
+<p><strong>함정</strong> Loop를 <code>while</code>문 같은 반복문이라고 생각했다. LangGraph의 Loop는 <strong>State를 유지한 채 엣지가 이전 노드를 다시 가리키는 구조</strong>다. 반복 횟수와 종료 조건은 <strong>상태(<code>count</code>, <code>state</code>)</strong> 에 들어 있다.</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>writer → critic → router ─(통과)→ END
+</span></span><span style="display:flex;"><span>   ↑________(수정 필요)____|
+</span></span></code></pre></div><p>각 노드는 <strong>한 가지 책임</strong>만 갖는다: <code>writer</code>는 생성, <code>critic</code>은 검토, <code>router</code>는 <strong>이동 결정</strong>만.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>g <span style="color:#f92672">=</span> Graph()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">writer</span>(s):
+</span></span><span style="display:flex;"><span>    n <span style="color:#f92672">=</span> s<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;count&#34;</span>, <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>    draft <span style="color:#f92672">=</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;초안v</span><span style="color:#e6db74">{</span>n <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">+</span> (<span style="color:#e6db74">&#34; +보완&#34;</span> <span style="color:#66d9ef">if</span> s<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;feedback&#34;</span>) <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;&#34;</span>)      <span style="color:#75715e"># 피드백이 있으면 반영</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;draft&#34;</span>: draft, <span style="color:#e6db74">&#34;count&#34;</span>: n <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">critic</span>(s):
+</span></span><span style="display:flex;"><span>    ok <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;+보완&#34;</span> <span style="color:#f92672">in</span> s[<span style="color:#e6db74">&#34;draft&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;state&#34;</span>: <span style="color:#e6db74">&#34;pass&#34;</span> <span style="color:#66d9ef">if</span> ok <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;revise&#34;</span>, <span style="color:#e6db74">&#34;feedback&#34;</span>: <span style="color:#e6db74">&#34;&#34;</span> <span style="color:#66d9ef">if</span> ok <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;근거를 보완하라&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">router</span>(s):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> s[<span style="color:#e6db74">&#34;state&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;pass&#34;</span> <span style="color:#f92672">or</span> s[<span style="color:#e6db74">&#34;count&#34;</span>] <span style="color:#f92672">&gt;=</span> <span style="color:#ae81ff">3</span>:          <span style="color:#75715e"># 통과하거나 상한에 닿으면 끝 (무한 루프 방지)</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;end&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;again&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;writer&#34;</span>, writer); g<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;critic&#34;</span>, critic)
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_edge(START, <span style="color:#e6db74">&#34;writer&#34;</span>); g<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;writer&#34;</span>, <span style="color:#e6db74">&#34;critic&#34;</span>)
+</span></span><span style="display:flex;"><span>g<span style="color:#f92672">.</span>add_conditional_edges(<span style="color:#e6db74">&#34;critic&#34;</span>, router, {<span style="color:#e6db74">&#34;end&#34;</span>: END, <span style="color:#e6db74">&#34;again&#34;</span>: <span style="color:#e6db74">&#34;writer&#34;</span>})
+</span></span><span style="display:flex;"><span>final, trace <span style="color:#f92672">=</span> g<span style="color:#f92672">.</span>run({<span style="color:#e6db74">&#34;topic&#34;</span>: <span style="color:#e6db74">&#34;RAG&#34;</span>})
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> trace <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;writer&#34;</span>, <span style="color:#e6db74">&#34;critic&#34;</span>, <span style="color:#e6db74">&#34;writer&#34;</span>, <span style="color:#e6db74">&#34;critic&#34;</span>]        <span style="color:#75715e"># 1차 실패 → 피드백 → 2차 통과</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> final[<span style="color:#e6db74">&#34;draft&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;초안v2 +보완&#34;</span> <span style="color:#f92672">and</span> final[<span style="color:#e6db74">&#34;count&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span>
+</span></span></code></pre></div><p><strong>반복에는 반드시 상한</strong>을 둔다(<code>count &gt;= 3</code>). 검토자가 영원히 통과시키지 않을 수 있다.</p>
+<h2 id="상태는-어떻게-갱신되나">상태는 어떻게 갱신되나<a hidden class="anchor" aria-hidden="true" href="#상태는-어떻게-갱신되나">#</a></h2>
+<p>노드는 상태 <strong>전체가 아니라 바꿀 키만</strong> 돌려주고, 실행기가 합친다. 스트리밍하면 <strong>노드가 끝날 때마다 그 노드가 낸 갱신</strong>(updates)을 받을 수 있다.</p>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> typing <span style="color:#f92672">import</span> TypedDict
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> langgraph.graph <span style="color:#f92672">import</span> StateGraph, START, END
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">State</span>(TypedDict):
+</span></span><span style="display:flex;"><span>    question: str
+</span></span><span style="display:flex;"><span>    context: list
+</span></span><span style="display:flex;"><span>    answer: str
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>wf <span style="color:#f92672">=</span> StateGraph(State)
+</span></span><span style="display:flex;"><span>wf<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;retrieve&#34;</span>, retrieve)
+</span></span><span style="display:flex;"><span>wf<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;generate&#34;</span>, generate)
+</span></span><span style="display:flex;"><span>wf<span style="color:#f92672">.</span>add_edge(START, <span style="color:#e6db74">&#34;retrieve&#34;</span>); wf<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;retrieve&#34;</span>, <span style="color:#e6db74">&#34;generate&#34;</span>); wf<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;generate&#34;</span>, END)
+</span></span><span style="display:flex;"><span>app <span style="color:#f92672">=</span> wf<span style="color:#f92672">.</span>compile()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> update <span style="color:#f92672">in</span> app<span style="color:#f92672">.</span>stream({<span style="color:#e6db74">&#34;question&#34;</span>: <span style="color:#e6db74">&#34;환불은?&#34;</span>}, stream_mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;updates&#34;</span>):
+</span></span><span style="display:flex;"><span>    print(update)                  <span style="color:#75715e"># {&#34;retrieve&#34;: {...}} → {&#34;generate&#34;: {...}} 노드별 갱신</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">stream_updates</span>(graph, state):
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;노드가 끝날 때마다 (노드 이름, 그 노드의 갱신)을 내보낸다&#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    state, current <span style="color:#f92672">=</span> dict(state), graph<span style="color:#f92672">.</span>edges[START]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> current <span style="color:#f92672">!=</span> END:
+</span></span><span style="display:flex;"><span>        update <span style="color:#f92672">=</span> graph<span style="color:#f92672">.</span>nodes[current](state) <span style="color:#f92672">or</span> {}
+</span></span><span style="display:flex;"><span>        state<span style="color:#f92672">.</span>update(update)
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">yield</span> current, update
+</span></span><span style="display:flex;"><span>        current <span style="color:#f92672">=</span> graph<span style="color:#f92672">.</span>cond[current][<span style="color:#ae81ff">1</span>][graph<span style="color:#f92672">.</span>cond[current][<span style="color:#ae81ff">0</span>](state)] <span style="color:#66d9ef">if</span> current <span style="color:#f92672">in</span> graph<span style="color:#f92672">.</span>cond <span style="color:#66d9ef">else</span> graph<span style="color:#f92672">.</span>edges[current]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>g2 <span style="color:#f92672">=</span> Graph()
+</span></span><span style="display:flex;"><span>g2<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;a&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">1</span>}); g2<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;b&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;y&#34;</span>: s[<span style="color:#e6db74">&#34;x&#34;</span>] <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>})
+</span></span><span style="display:flex;"><span>g2<span style="color:#f92672">.</span>add_edge(START, <span style="color:#e6db74">&#34;a&#34;</span>); g2<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;a&#34;</span>, <span style="color:#e6db74">&#34;b&#34;</span>); g2<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;b&#34;</span>, END)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> list(stream_updates(g2, {})) <span style="color:#f92672">==</span> [(<span style="color:#e6db74">&#34;a&#34;</span>, {<span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">1</span>}), (<span style="color:#e6db74">&#34;b&#34;</span>, {<span style="color:#e6db74">&#34;y&#34;</span>: <span style="color:#ae81ff">2</span>})]
+</span></span></code></pre></div><h2 id="메모리-저장했다고-모델이-아는-것은-아니다">메모리: 저장했다고 모델이 아는 것은 아니다<a hidden class="anchor" aria-hidden="true" href="#메모리-저장했다고-모델이-아는-것은-아니다">#</a></h2>
+<blockquote>
+<p><strong>함정</strong> <code>MemorySaver</code>(체크포인터)를 붙였으니 모델이 <strong>알아서 과거 대화를 기억</strong>할 줄 알았다. 체크포인터는 <strong>과거 State를 복원</strong>할 뿐, LLM이 그 내용을 <strong>자동으로 읽지 않는다.</strong> 복원된 대화를 <strong>다음 호출의 프롬프트에 다시 넣어야</strong> 한다.</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>1. Capture  질문·답변을 context(State)에 기록
+</span></span><span style="display:flex;"><span>2. Persist  checkpointer가 thread의 State를 저장
+</span></span><span style="display:flex;"><span>3. Restore  같은 thread_id로 State를 복원
+</span></span><span style="display:flex;"><span>4. Inject   복원된 history를 다음 LLM 프롬프트에 삽입   ← 이 단계가 없으면 &#34;기억&#34;이 아니다
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Memory</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self):
+</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>threads <span style="color:#f92672">=</span> {}                                       <span style="color:#75715e"># thread_id → [메시지...]</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">capture</span>(self, thread, role, text):
+</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>threads<span style="color:#f92672">.</span>setdefault(thread, [])<span style="color:#f92672">.</span>append({<span style="color:#e6db74">&#34;role&#34;</span>: role, <span style="color:#e6db74">&#34;content&#34;</span>: text})   <span style="color:#75715e"># 저장 (Capture+Persist)</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">restore</span>(self, thread):
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> list(self<span style="color:#f92672">.</span>threads<span style="color:#f92672">.</span>get(thread, []))               <span style="color:#75715e"># Restore</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">build_messages</span>(history, question):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> history <span style="color:#f92672">+</span> [{<span style="color:#e6db74">&#34;role&#34;</span>: <span style="color:#e6db74">&#34;user&#34;</span>, <span style="color:#e6db74">&#34;content&#34;</span>: question}]    <span style="color:#75715e"># Inject: history를 먼저, 현재 질문은 마지막에</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>mem <span style="color:#f92672">=</span> Memory()
+</span></span><span style="display:flex;"><span>mem<span style="color:#f92672">.</span>capture(<span style="color:#e6db74">&#34;t1&#34;</span>, <span style="color:#e6db74">&#34;user&#34;</span>, <span style="color:#e6db74">&#34;내 이름은 한이야&#34;</span>)
+</span></span><span style="display:flex;"><span>mem<span style="color:#f92672">.</span>capture(<span style="color:#e6db74">&#34;t1&#34;</span>, <span style="color:#e6db74">&#34;assistant&#34;</span>, <span style="color:#e6db74">&#34;안녕하세요 한님&#34;</span>)
+</span></span><span style="display:flex;"><span>msgs <span style="color:#f92672">=</span> build_messages(mem<span style="color:#f92672">.</span>restore(<span style="color:#e6db74">&#34;t1&#34;</span>), <span style="color:#e6db74">&#34;내 이름이 뭐지?&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> msgs[<span style="color:#ae81ff">0</span>][<span style="color:#e6db74">&#34;content&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;내 이름은 한이야&#34;</span> <span style="color:#f92672">and</span> msgs[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>][<span style="color:#e6db74">&#34;content&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;내 이름이 뭐지?&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> build_messages(mem<span style="color:#f92672">.</span>restore(<span style="color:#e6db74">&#34;other-thread&#34;</span>), <span style="color:#e6db74">&#34;내 이름이 뭐지?&#34;</span>) <span style="color:#f92672">==</span> [{<span style="color:#e6db74">&#34;role&#34;</span>: <span style="color:#e6db74">&#34;user&#34;</span>, <span style="color:#e6db74">&#34;content&#34;</span>: <span style="color:#e6db74">&#34;내 이름이 뭐지?&#34;</span>}]
+</span></span></code></pre></div><ul>
+<li><strong>메시지 순서</strong>가 응답 문맥에 영향을 준다. 보통 <strong>저장된 history → 현재 질문</strong> 순이다.</li>
+<li>같은 <code>thread_id</code>여야 같은 대화다. 다른 thread는 기억이 없다.</li>
+<li>이력이 길어지면 문맥 창(<a href="/learning/llm-ref-01-tokens-generation/">8.1</a>)을 넘는다 → <strong>요약하거나 선별</strong>해서 넣는다.</li>
+</ul>
+<h2 id="human-in-the-loop">Human-in-the-loop<a hidden class="anchor" aria-hidden="true" href="#human-in-the-loop">#</a></h2>
+<p>위험한 도구 실행 전에 <strong>그래프를 멈추고 사람의 승인</strong>을 받는다. 상태가 저장되어 있으므로 승인 후 <strong>이어서 재개</strong>할 수 있다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">approval_router</span>(s):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;run&#34;</span> <span style="color:#66d9ef">if</span> s<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;approved&#34;</span>) <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;wait&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>g3 <span style="color:#f92672">=</span> Graph()
+</span></span><span style="display:flex;"><span>g3<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;plan&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;action&#34;</span>: <span style="color:#e6db74">&#34;파일 삭제&#34;</span>})
+</span></span><span style="display:flex;"><span>g3<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;check&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {})
+</span></span><span style="display:flex;"><span>g3<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;run&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;result&#34;</span>: <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>s[<span style="color:#e6db74">&#39;action&#39;</span>]<span style="color:#e6db74">}</span><span style="color:#e6db74"> 실행됨&#34;</span>})
+</span></span><span style="display:flex;"><span>g3<span style="color:#f92672">.</span>add_node(<span style="color:#e6db74">&#34;wait&#34;</span>, <span style="color:#66d9ef">lambda</span> s: {<span style="color:#e6db74">&#34;result&#34;</span>: <span style="color:#e6db74">&#34;승인 대기&#34;</span>})
+</span></span><span style="display:flex;"><span>g3<span style="color:#f92672">.</span>add_edge(START, <span style="color:#e6db74">&#34;plan&#34;</span>); g3<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;plan&#34;</span>, <span style="color:#e6db74">&#34;check&#34;</span>)
+</span></span><span style="display:flex;"><span>g3<span style="color:#f92672">.</span>add_conditional_edges(<span style="color:#e6db74">&#34;check&#34;</span>, approval_router, {<span style="color:#e6db74">&#34;run&#34;</span>: <span style="color:#e6db74">&#34;run&#34;</span>, <span style="color:#e6db74">&#34;wait&#34;</span>: <span style="color:#e6db74">&#34;wait&#34;</span>})
+</span></span><span style="display:flex;"><span>g3<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;run&#34;</span>, END); g3<span style="color:#f92672">.</span>add_edge(<span style="color:#e6db74">&#34;wait&#34;</span>, END)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> g3<span style="color:#f92672">.</span>run({})[<span style="color:#ae81ff">0</span>][<span style="color:#e6db74">&#34;result&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;승인 대기&#34;</span>                    <span style="color:#75715e"># 승인 없이는 실행되지 않는다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> g3<span style="color:#f92672">.</span>run({<span style="color:#e6db74">&#34;approved&#34;</span>: <span style="color:#66d9ef">True</span>})[<span style="color:#ae81ff">0</span>][<span style="color:#e6db74">&#34;result&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;파일 삭제 실행됨&#34;</span>
+</span></span></code></pre></div><h2 id="llm으로-코드를-만들어-실행하는-노드-excel-worker">LLM으로 코드를 만들어 실행하는 노드 (excel worker)<a hidden class="anchor" aria-hidden="true" href="#llm으로-코드를-만들어-실행하는-노드-excel-worker">#</a></h2>
+<p>DataFrame의 <strong>컬럼 정보</strong>를 프롬프트에 넣어 LLM이 <strong>분석 코드</strong>를 쓰게 하고, <strong>Python이 실행</strong>한다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>일반 답변  :  질문 → LLM → 자연어
+</span></span><span style="display:flex;"><span>데이터 작업:  질문 → LLM → 코드 → Python 실행 → 결과
+</span></span></code></pre></div><p>LLM은 계산이 아니라 <strong>계산 방법을 생성하는 역할</strong>이다. 응답에서 <strong>코드 블록만 꺼내</strong> 실행하고, 실행 전에 <strong>검증·격리</strong>한다(8.3: 생성 코드는 신뢰하지 않는다).</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> re
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">extract_python</span>(llm_text):
+</span></span><span style="display:flex;"><span>    m <span style="color:#f92672">=</span> re<span style="color:#f92672">.</span>search(<span style="color:#e6db74">r</span><span style="color:#e6db74">&#34;```python\s*\n(.*?)```&#34;</span>, llm_text, re<span style="color:#f92672">.</span>S)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> m<span style="color:#f92672">.</span>group(<span style="color:#ae81ff">1</span>) <span style="color:#66d9ef">if</span> m <span style="color:#66d9ef">else</span> <span style="color:#66d9ef">None</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>reply <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;계산 방법입니다:</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">```python</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">result = sum(x for x in [1, 2, 3])</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">```</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">설명 끝&#34;</span>
+</span></span><span style="display:flex;"><span>code <span style="color:#f92672">=</span> extract_python(reply)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> code<span style="color:#f92672">.</span>strip() <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;result = sum(x for x in [1, 2, 3])&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> extract_python(<span style="color:#e6db74">&#34;코드 없음&#34;</span>) <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>FORBIDDEN <span style="color:#f92672">=</span> (<span style="color:#e6db74">&#34;import&#34;</span>, <span style="color:#e6db74">&#34;open(&#34;</span>, <span style="color:#e6db74">&#34;exec(&#34;</span>, <span style="color:#e6db74">&#34;eval(&#34;</span>, <span style="color:#e6db74">&#34;__&#34;</span>, <span style="color:#e6db74">&#34;os.&#34;</span>, <span style="color:#e6db74">&#34;sys.&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">is_safe</span>(code):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#f92672">not</span> any(tok <span style="color:#f92672">in</span> code <span style="color:#66d9ef">for</span> tok <span style="color:#f92672">in</span> FORBIDDEN)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> is_safe(code) <span style="color:#f92672">and</span> <span style="color:#f92672">not</span> is_safe(<span style="color:#e6db74">&#34;import os</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">os.remove(&#39;x&#39;)&#34;</span>)
+</span></span><span style="display:flex;"><span>ns <span style="color:#f92672">=</span> {}
+</span></span><span style="display:flex;"><span>exec(code, {<span style="color:#e6db74">&#34;__builtins__&#34;</span>: {<span style="color:#e6db74">&#34;sum&#34;</span>: sum}}, ns)                    <span style="color:#75715e"># 허용한 내장 함수만 주고 실행</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> ns[<span style="color:#e6db74">&#34;result&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">6</span>
+</span></span></code></pre></div><p>위 금지어 검사는 <strong>최소한의 예시</strong>일 뿐 완전한 방어가 아니다. 실제로는 <strong>별도 프로세스·권한 제한·시간 제한</strong>으로 격리한다.</p>
+<blockquote>
+<p>출처: 내 노트 — LangGraph State·Node·Edge(2026-09-15, 09-30), LangGraph stream updates(2026-09-15), LangGraph Loop: writer와 critic(2026-09-16), 사람 승인 라우터 루프(2026-09-16), 도구 호출 흐름(2026-09-16), 이전 대화를 프롬프트에 다시 넣기·memory layer(2026-10-01), LLM이 DataFrame 분석 코드를 생성(2026-09-30), LLM Router와 worker 융합(2026-09-30). 내 글 — LangGraph 핵심 구조와 워크플로우 설계(2026-09-15), Conditional Edge(2026-09-15 오후), Loop와 LLM 검증 파이프라인(2026-09-16). 보강: 그래프 실행기, 분기·루프·스트림·승인 구현(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 상태, 노드, 엣지로 흐름을 그린다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 부품들이 한 화면에 합쳐지면(RAG, Pandas, 코드 생성, 실행, State, Router, LangGrap… / Loop를 while문 같은 반복문이라고 생각했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/rag-ref-07-adaptive-service/">Adaptive RAG와 서비스 — 경로를 고르고, 확인한 시점을 적는다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/rag-ref-05-agents-tools/">에이전트와 도구 — LLM은 판단, 도구는 실제 작업</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/rag-ref-07-adaptive-service/">Adaptive RAG와 서비스 — 경로를 고르고, 확인한 시점을 적는다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/rag-ref-00-hub/">RAG·에이전트·LangChain/LangGraph — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/rag/">RAG</a></li>
+      <li><a href="https://Han-think.github.io/tags/langgraph/">LangGraph</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/rag-ref-07-adaptive-service/">
+    <span class="title">« Prev</span>
+    <span>Adaptive RAG와 서비스 — 경로를 고르고, 확인한 시점을 적는다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/llm-ref-00-hub/">
+    <span class="title">Next »</span>
+    <span>LLM·생성 AI — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

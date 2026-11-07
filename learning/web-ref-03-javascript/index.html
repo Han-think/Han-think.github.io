@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 웹개발, JavaScript 핵심">
+<meta name="description" content="스코프, `this`, 배열 메서드, 복사. 기본은 const, 값이 바뀔 때만 let, var는 읽기 위해서만 안다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/web-ref-03-javascript/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/web-ref-03-javascript/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/web-ref-03-javascript/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사">
+  <meta property="og:description" content="스코프, `this`, 배열 메서드, 복사. 기본은 const, 값이 바뀔 때만 let, var는 읽기 위해서만 안다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-06T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-06T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="웹개발">
+    <meta property="article:tag" content="JavaScript 핵심">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사">
+  <meta name="twitter:description" content="스코프, `this`, 배열 메서드, 복사. 기본은 const, 값이 바뀔 때만 let, var는 읽기 위해서만 안다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사",
+      "item": "https://Han-think.github.io/learning/web-ref-03-javascript/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사",
+  "name": "JavaScript 핵심 — 스코프, \u0060this\u0060, 배열 메서드, 복사",
+  "description": "스코프, `this`, 배열 메서드, 복사. 기본은 const, 값이 바뀔 때만 let, var는 읽기 위해서만 안다.",
+  "keywords": [
+    "레퍼런스북", "웹개발", "JavaScript 핵심"
+  ],
+  "articleBody": "목차 변수와 스코프: var, let, const 배열 메서드 구조 분해, 스프레드, 나머지 옵셔널 체이닝과 템플릿 리터럴 숫자와 문자열 변환 this 총평 변수와 스코프: var, let, const 재할당 재선언 스코프 선언 전 접근 var 가능 가능 함수 undefined (호이스팅) let 가능 불가 블록 {} 오류 (TDZ) const 불가 불가 블록 오류 (TDZ) 기본은 const, 값이 바뀔 때만 let, var는 읽기 위해서만 안다.\nif (true) { var a = 1; let b = 2; } console.log(a); // 1 — var는 블록을 새어 나온다 console.log(typeof b); // \"undefined\" — let은 블록 밖에서 보이지 않는다 console.log(typeof hoisted); // \"undefined\" var hoisted = 1; try { console.log(tdz); } catch (e) { console.log(e.name); } // ReferenceError let tdz = 1; 함정 호이스팅을 “코드 줄이 위로 이동한다\"고 이해했다. 코드는 움직이지 않는다. 실행 전에 선언만 먼저 등록되고, var는 undefined로 초기화되며, let·const는 선언 줄에 도달하기 전까지 접근하면 오류가 나는 구간(TDZ)에 있다. 함수 선언문은 통째로 먼저 등록되지만, 함수 표현식(const f = () =\u003e {})은 변수 규칙을 따른다.\n스코프 체인 변수를 찾을 때는 지금 스코프 → 바깥 스코프 → … → 전역 순서로 올라간다. 안쪽에서 바깥은 보이지만 바깥에서 안쪽은 보이지 않는다.\nconst outer = \"전역\"; function f() { const mid = \"함수\"; function g() { return `${mid}/${outer}`; // 안쪽에서 바깥 두 단계를 모두 본다 } return g(); } console.log(f()); // \"함수/전역\" 배열 메서드 원본을 바꾸는 것과 새로 만드는 것 메서드 원본 변경 설명 sort(), reverse() 변경 제자리에서 정렬·뒤집기 push(), pop() 변경 뒤에 넣고 빼기 shift(), unshift(x) 변경 앞에서 빼기 / 앞에 넣기 slice() 안 바뀜 복사본 map(), filter() 안 바뀜 새 배열 reduce() 안 바뀜 하나의 값으로 접기 const fruits = [\"banana\", \"apple\", \"cherry\"]; const reversed = fruits.slice().reverse(); // 복사한 뒤 뒤집는다 console.log(fruits); // [\"banana\",\"apple\",\"cherry\"] — 원본 그대로 fruits.sort(); // 원본이 바뀐다 console.log(fruits); // [\"apple\",\"banana\",\"cherry\"] const q = [1, 2, 3]; q.unshift(0); // 앞에 넣기 q.shift(); // 앞에서 빼기 console.log(q); // [1,2,3] 함정 unshift()를 뒤쪽 메서드로 착각했다. 이름이 비슷해도 shift/unshift는 앞, pop/push는 뒤다. 문제가 말하는 “역순\"이 원본을 뒤집으라는 것인지, 뒤집은 결과를 새로 만들라는 것인지도 먼저 확인한다. [보강] 기본 sort()는 문자열로 비교한다. 숫자는 비교 함수를 준다.\nconsole.log([10, 9, 1].sort()); // [1, 10, 9] — 문자열 순서 console.log([10, 9, 1].sort((a, b) =\u003e a - b)); // [1, 9, 10] forEach, map, filter, reduce 메서드 돌려주는 것 쓰는 때 forEach 없음(undefined) 각 항목에 일을 시킬 때 map 같은 길이의 새 배열 각 항목을 변환 filter 조건 통과분만 고르기 reduce 하나의 값 누적 const nums = [1, 2, 3, 4]; console.log(nums.map(n =\u003e n * 2)); // [2,4,6,8] console.log(nums.filter(n =\u003e n % 2 === 0)); // [2,4] console.log(nums.reduce((sum, n) =\u003e sum + n, 0)); // 10 구조 분해, 스프레드, 나머지 const user = { name: \"Ann\", age: 30 }; const { name: n, role = \"guest\" } = user; // 별칭(n)과 기본값(role) console.log(n, role); // Ann guest — role은 user에 추가되지 않는다 const [first, ...rest] = [1, 2, 3]; // 나머지(rest)는 \"모으기\" console.log(first, rest); // 1 [2,3] const copy = [...[1, 2, 3], 4]; // 스프레드는 \"펼치기\" console.log(copy); // [1,2,3,4] 함정 ...이 하나의 기호라 모으기(rest) 와 펼치기(spread) 를 구분하지 못했다. 받는 쪽(선언·매개변수) 에 있으면 모으고, 쓰는 쪽(호출·리터럴) 에 있으면 펼친다. 구조 분해의 기본값(role = \"guest\")은 변수에 넣는 값이지 객체에 속성을 추가하는 것이 아니다.\n스프레드는 얕은 복사다 const a = { name: \"kim\", tags: [\"x\"] }; const b = { ...a }; b.name = \"lee\"; b.tags.push(\"y\"); console.log(a.name); // \"kim\" — 첫 단계는 복사되었다 console.log(a.tags); // [\"x\",\"y\"] — 중첩 객체는 같은 것을 가리킨다 const deep = structuredClone(a); // 깊은 복사 deep.tags.push(\"z\"); console.log(a.tags); // [\"x\",\"y\"] — 원본은 그대로 함정 복사했다고 믿었는데 안쪽 배열이 같이 바뀌었다. 스프레드는 한 단계만 복사한다. 중첩된 값까지 따로 갖고 싶으면 깊은 복사가 필요하다. 이 규칙은 React의 상태 갱신(11.5)에서 그대로 문제가 된다.\n옵셔널 체이닝과 템플릿 리터럴 const post = { author: null }; console.log(post.author?.name); // undefined — 에러 대신 중단 console.log(post.author?.name ?? \"익명\"); // \"익명\" — null/undefined일 때만 기본값 console.log(`글쓴이: ${post.author?.name ?? \"익명\"}`); 함정 ?.을 어디에 붙일지 감이 없었다. 값이 없을 수 있는 쪽 바로 뒤에 붙인다(author가 null일 수 있으니 author?.name). 템플릿 리터럴 안에서 null의 속성을 읽으면 오류가 난다.\n숫자와 문자열 변환 const price = 1234.5; console.log(price.toFixed(1)); // \"1234.5\" console.log(typeof price.toFixed(1)); // \"string\" — 문자열이다 console.log(typeof Number(\"12\")); // \"number\" console.log([1, 2, 3].toString()); // \"1,2,3\" — 쉼표가 들어간다 console.log(JSON.stringify({ a: 1 })); // '{\"a\":1}' — 객체가 아니라 문자열 console.log(JSON.parse('{\"a\":1}').a); // 1 함정 toFixed()가 숫자를 돌려주는 줄 알고 이어서 계산했다. 문자열을 돌려준다. 객체와 JSON 문자열도 다르다. 객체는 JSON.stringify로 문자열이 되고, JSON.parse로 돌아온다.\nthis this는 어디서 정의했는지가 아니라 어떻게 호출했는지로 정해진다(화살표 함수 제외).\n호출 this obj.method() obj 그냥 f() 엄격 모드에서 undefined(아니면 전역) f.call(obj), f.apply(obj), f.bind(obj) obj로 지정 화살표 함수 정의된 자리의 this를 그대로 가져온다 \"use strict\"; const obj = { name: \"obj\", regular() { return this \u0026\u0026 this.name; }, arrow: () =\u003e (typeof this), // 모듈 최상위의 this를 따라간다 }; console.log(obj.regular()); // \"obj\" const detached = obj.regular; console.log(detached()); // undefined — 호출 방식이 바뀌어 this를 잃었다 function hello(greeting) { return greeting + \" \" + this.name; } console.log(hello.call({ name: \"A\" }, \"hi\")); // \"hi A\" console.log(hello.apply({ name: \"B\" }, [\"yo\"])); // \"yo B\" const bound = hello.bind({ name: \"C\" }); console.log(bound(\"hey\")); // \"hey C\" — 지금 실행하지 않고 묶어 둔다 실행 시점 인자 전달 call 즉시 하나씩 (this, a, b) apply 즉시 배열로 (this, [a, b]) bind 나중 (새 함수 반환) 하나씩 함정 this는 “항상 객체 자신\"이라고 생각했다. const detached = obj.method처럼 메서드를 떼어 내면 호출 방식이 달라져 this를 잃는다. 이벤트 핸들러에서 this가 예상과 다를 때는 evt.currentTarget을 쓰거나(11.4) 화살표 함수를 쓴다.\n객체 메서드 체이닝 메서드가 객체를 바꾸는 일을 한다면 return this로 자신을 돌려주어 이어 쓸 수 있다.\nconst counter = { n: 0, add(k) { this.n += k; return this; }, }; console.log(counter.add(1).add(2).n); // 3 출처: 내 글 — 배열 인덱싱·정렬·역순, 객체 접근·변수·비교, 배열 메서드와 자료구조(2026-07-29 오후), ES6 변수 선언과 스코프 체인(2026-08-04 오전), 스코프 체인·화살표 함수·this·호이스팅·옵셔널 체이닝·Rest·배열 메서드·구조 분해·스프레드(2026-08-04 오후), 내장 객체·실행 컨텍스트·배열 변환(2026-08-05 오후), this와 바인딩·실행 컨텍스트·호이스팅(2026-08-06 오전). 보강: sort 기본 비교, TDZ, structuredClone, ??(코드 실행 검증).\n총평 이 글의 한 줄: 스코프, this, 배열 메서드, 복사\n내가 틀린 곳: 호이스팅을 “코드 줄이 위로 이동한다\"고 이해했다. / unshift()를 뒤쪽 메서드로 착각했다.\n이어서: DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다\n이전 글: HTML·CSS — 구조는 트리, 스타일은 구체성 싸움\n다음 글: DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다\n연재 안내: 웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "1022",
+  "inLanguage": "en",
+  "datePublished": "2026-11-06T00:00:00Z",
+  "dateModified": "2026-11-06T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/web-ref-03-javascript/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사
+    </h1>
+    <div class="post-description">
+      스코프, `this`, 배열 메서드, 복사. 기본은 const, 값이 바뀔 때만 let, var는 읽기 위해서만 안다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>5 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EB%B3%80%EC%88%98%EC%99%80-%EC%8A%A4%EC%BD%94%ED%94%84-var-let-const">변수와 스코프: <code>var</code>, <code>let</code>, <code>const</code></a></li>
+<li><a href="#%EB%B0%B0%EC%97%B4-%EB%A9%94%EC%84%9C%EB%93%9C">배열 메서드</a></li>
+<li><a href="#%EA%B5%AC%EC%A1%B0-%EB%B6%84%ED%95%B4-%EC%8A%A4%ED%94%84%EB%A0%88%EB%93%9C-%EB%82%98%EB%A8%B8%EC%A7%80">구조 분해, 스프레드, 나머지</a></li>
+<li><a href="#%EC%98%B5%EC%85%94%EB%84%90-%EC%B2%B4%EC%9D%B4%EB%8B%9D%EA%B3%BC-%ED%85%9C%ED%94%8C%EB%A6%BF-%EB%A6%AC%ED%84%B0%EB%9F%B4">옵셔널 체이닝과 템플릿 리터럴</a></li>
+<li><a href="#%EC%88%AB%EC%9E%90%EC%99%80-%EB%AC%B8%EC%9E%90%EC%97%B4-%EB%B3%80%ED%99%98">숫자와 문자열 변환</a></li>
+<li><a href="#this"><code>this</code></a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="변수와-스코프-var-let-const">변수와 스코프: <code>var</code>, <code>let</code>, <code>const</code><a hidden class="anchor" aria-hidden="true" href="#변수와-스코프-var-let-const">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>재할당</th>
+					<th>재선언</th>
+					<th>스코프</th>
+					<th>선언 전 접근</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>var</code></td>
+					<td>가능</td>
+					<td>가능</td>
+					<td><strong>함수</strong></td>
+					<td><code>undefined</code> (호이스팅)</td>
+			</tr>
+			<tr>
+					<td><code>let</code></td>
+					<td>가능</td>
+					<td>불가</td>
+					<td><strong>블록</strong> <code>{}</code></td>
+					<td>오류 (TDZ)</td>
+			</tr>
+			<tr>
+					<td><code>const</code></td>
+					<td><strong>불가</strong></td>
+					<td>불가</td>
+					<td><strong>블록</strong></td>
+					<td>오류 (TDZ)</td>
+			</tr>
+	</tbody>
+</table>
+<p>기본은 <code>const</code>, 값이 바뀔 때만 <code>let</code>, <code>var</code>는 읽기 위해서만 안다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">if</span> (<span style="color:#66d9ef">true</span>) {
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">var</span> <span style="color:#a6e22e">a</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">let</span> <span style="color:#a6e22e">b</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">a</span>);                    <span style="color:#75715e">// 1  — var는 블록을 새어 나온다
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#66d9ef">typeof</span> <span style="color:#a6e22e">b</span>);             <span style="color:#75715e">// &#34;undefined&#34; — let은 블록 밖에서 보이지 않는다
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#66d9ef">typeof</span> <span style="color:#a6e22e">hoisted</span>);       <span style="color:#75715e">// &#34;undefined&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">var</span> <span style="color:#a6e22e">hoisted</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">try</span> { <span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">tdz</span>); } <span style="color:#66d9ef">catch</span> (<span style="color:#a6e22e">e</span>) { <span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">e</span>.<span style="color:#a6e22e">name</span>); }   <span style="color:#75715e">// ReferenceError
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> <span style="color:#a6e22e">tdz</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 호이스팅을 &ldquo;코드 줄이 위로 <strong>이동</strong>한다&quot;고 이해했다. 코드는 움직이지 않는다. 실행 전에 <strong>선언만 먼저 등록</strong>되고, <code>var</code>는 <code>undefined</code>로 초기화되며, <code>let</code>·<code>const</code>는 선언 줄에 도달하기 전까지 접근하면 오류가 나는 구간(TDZ)에 있다. 함수 <strong>선언문</strong>은 통째로 먼저 등록되지만, 함수 <strong>표현식</strong>(<code>const f = () =&gt; {}</code>)은 변수 규칙을 따른다.</p>
+</blockquote>
+<h3 id="스코프-체인">스코프 체인<a hidden class="anchor" aria-hidden="true" href="#스코프-체인">#</a></h3>
+<p>변수를 찾을 때는 <strong>지금 스코프 → 바깥 스코프 → … → 전역</strong> 순서로 올라간다. 안쪽에서 바깥은 보이지만 바깥에서 안쪽은 보이지 않는다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">outer</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;전역&#34;</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> <span style="color:#a6e22e">f</span>() {
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">const</span> <span style="color:#a6e22e">mid</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;함수&#34;</span>;
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">function</span> <span style="color:#a6e22e">g</span>() {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">`</span><span style="color:#e6db74">${</span><span style="color:#a6e22e">mid</span><span style="color:#e6db74">}</span><span style="color:#e6db74">/</span><span style="color:#e6db74">${</span><span style="color:#a6e22e">outer</span><span style="color:#e6db74">}</span><span style="color:#e6db74">`</span>;     <span style="color:#75715e">// 안쪽에서 바깥 두 단계를 모두 본다
+</span></span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">g</span>();
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">f</span>());                  <span style="color:#75715e">// &#34;함수/전역&#34;
+</span></span></span></code></pre></div><h2 id="배열-메서드">배열 메서드<a hidden class="anchor" aria-hidden="true" href="#배열-메서드">#</a></h2>
+<h3 id="원본을-바꾸는-것과-새로-만드는-것">원본을 바꾸는 것과 새로 만드는 것<a hidden class="anchor" aria-hidden="true" href="#원본을-바꾸는-것과-새로-만드는-것">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th>메서드</th>
+					<th>원본 변경</th>
+					<th>설명</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>sort()</code>, <code>reverse()</code></td>
+					<td><strong>변경</strong></td>
+					<td>제자리에서 정렬·뒤집기</td>
+			</tr>
+			<tr>
+					<td><code>push()</code>, <code>pop()</code></td>
+					<td><strong>변경</strong></td>
+					<td>뒤에 넣고 빼기</td>
+			</tr>
+			<tr>
+					<td><code>shift()</code>, <code>unshift(x)</code></td>
+					<td><strong>변경</strong></td>
+					<td><strong>앞</strong>에서 빼기 / <strong>앞</strong>에 넣기</td>
+			</tr>
+			<tr>
+					<td><code>slice()</code></td>
+					<td>안 바뀜</td>
+					<td>복사본</td>
+			</tr>
+			<tr>
+					<td><code>map()</code>, <code>filter()</code></td>
+					<td>안 바뀜</td>
+					<td>새 배열</td>
+			</tr>
+			<tr>
+					<td><code>reduce()</code></td>
+					<td>안 바뀜</td>
+					<td>하나의 값으로 접기</td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">fruits</span> <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;banana&#34;</span>, <span style="color:#e6db74">&#34;apple&#34;</span>, <span style="color:#e6db74">&#34;cherry&#34;</span>];
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">reversed</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">fruits</span>.<span style="color:#a6e22e">slice</span>().<span style="color:#a6e22e">reverse</span>();    <span style="color:#75715e">// 복사한 뒤 뒤집는다
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">fruits</span>);                          <span style="color:#75715e">// [&#34;banana&#34;,&#34;apple&#34;,&#34;cherry&#34;] — 원본 그대로
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">fruits</span>.<span style="color:#a6e22e">sort</span>();                                <span style="color:#75715e">// 원본이 바뀐다
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">fruits</span>);                          <span style="color:#75715e">// [&#34;apple&#34;,&#34;banana&#34;,&#34;cherry&#34;]
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">q</span> <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>];
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">q</span>.<span style="color:#a6e22e">unshift</span>(<span style="color:#ae81ff">0</span>);                                 <span style="color:#75715e">// 앞에 넣기
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">q</span>.<span style="color:#a6e22e">shift</span>();                                    <span style="color:#75715e">// 앞에서 빼기
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">q</span>);                               <span style="color:#75715e">// [1,2,3]
+</span></span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>unshift()</code>를 뒤쪽 메서드로 착각했다. 이름이 비슷해도 <strong><code>shift</code>/<code>unshift</code>는 앞, <code>pop</code>/<code>push</code>는 뒤</strong>다. 문제가 말하는 &ldquo;역순&quot;이 <strong>원본을 뒤집으라는 것인지, 뒤집은 결과를 새로 만들라는 것인지</strong>도 먼저 확인한다. <strong>[보강]</strong> 기본 <code>sort()</code>는 <strong>문자열로 비교</strong>한다. 숫자는 비교 함수를 준다.</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>([<span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">9</span>, <span style="color:#ae81ff">1</span>].<span style="color:#a6e22e">sort</span>());               <span style="color:#75715e">// [1, 10, 9]  — 문자열 순서
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>([<span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">9</span>, <span style="color:#ae81ff">1</span>].<span style="color:#a6e22e">sort</span>((<span style="color:#a6e22e">a</span>, <span style="color:#a6e22e">b</span>) =&gt; <span style="color:#a6e22e">a</span> <span style="color:#f92672">-</span> <span style="color:#a6e22e">b</span>)); <span style="color:#75715e">// [1, 9, 10]
+</span></span></span></code></pre></div><h3 id="foreach-map-filter-reduce"><code>forEach</code>, <code>map</code>, <code>filter</code>, <code>reduce</code><a hidden class="anchor" aria-hidden="true" href="#foreach-map-filter-reduce">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th>메서드</th>
+					<th>돌려주는 것</th>
+					<th>쓰는 때</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>forEach</code></td>
+					<td>없음(<code>undefined</code>)</td>
+					<td>각 항목에 <strong>일</strong>을 시킬 때</td>
+			</tr>
+			<tr>
+					<td><code>map</code></td>
+					<td>같은 길이의 새 배열</td>
+					<td>각 항목을 <strong>변환</strong></td>
+			</tr>
+			<tr>
+					<td><code>filter</code></td>
+					<td>조건 통과분만</td>
+					<td><strong>고르기</strong></td>
+			</tr>
+			<tr>
+					<td><code>reduce</code></td>
+					<td>하나의 값</td>
+					<td><strong>누적</strong></td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">nums</span> <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>];
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">nums</span>.<span style="color:#a6e22e">map</span>(<span style="color:#a6e22e">n</span> =&gt; <span style="color:#a6e22e">n</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span>));                  <span style="color:#75715e">// [2,4,6,8]
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">nums</span>.<span style="color:#a6e22e">filter</span>(<span style="color:#a6e22e">n</span> =&gt; <span style="color:#a6e22e">n</span> <span style="color:#f92672">%</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">===</span> <span style="color:#ae81ff">0</span>));          <span style="color:#75715e">// [2,4]
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">nums</span>.<span style="color:#a6e22e">reduce</span>((<span style="color:#a6e22e">sum</span>, <span style="color:#a6e22e">n</span>) =&gt; <span style="color:#a6e22e">sum</span> <span style="color:#f92672">+</span> <span style="color:#a6e22e">n</span>, <span style="color:#ae81ff">0</span>));    <span style="color:#75715e">// 10
+</span></span></span></code></pre></div><h2 id="구조-분해-스프레드-나머지">구조 분해, 스프레드, 나머지<a hidden class="anchor" aria-hidden="true" href="#구조-분해-스프레드-나머지">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">user</span> <span style="color:#f92672">=</span> { <span style="color:#a6e22e">name</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;Ann&#34;</span>, <span style="color:#a6e22e">age</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">30</span> };
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> { <span style="color:#a6e22e">name</span><span style="color:#f92672">:</span> <span style="color:#a6e22e">n</span>, <span style="color:#a6e22e">role</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;guest&#34;</span> } <span style="color:#f92672">=</span> <span style="color:#a6e22e">user</span>;   <span style="color:#75715e">// 별칭(n)과 기본값(role)
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">n</span>, <span style="color:#a6e22e">role</span>);                        <span style="color:#75715e">// Ann guest — role은 user에 추가되지 않는다
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> [<span style="color:#a6e22e">first</span>, ...<span style="color:#a6e22e">rest</span>] <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>];          <span style="color:#75715e">// 나머지(rest)는 &#34;모으기&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">first</span>, <span style="color:#a6e22e">rest</span>);                    <span style="color:#75715e">// 1 [2,3]
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">copy</span> <span style="color:#f92672">=</span> [...[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], <span style="color:#ae81ff">4</span>];              <span style="color:#75715e">// 스프레드는 &#34;펼치기&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">copy</span>);                           <span style="color:#75715e">// [1,2,3,4]
+</span></span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>...</code>이 하나의 기호라 <strong>모으기(rest)</strong> 와 <strong>펼치기(spread)</strong> 를 구분하지 못했다. <strong>받는 쪽(선언·매개변수)</strong> 에 있으면 모으고, <strong>쓰는 쪽(호출·리터럴)</strong> 에 있으면 펼친다. 구조 분해의 기본값(<code>role = &quot;guest&quot;</code>)은 <strong>변수에 넣는 값</strong>이지 객체에 속성을 추가하는 것이 아니다.</p>
+</blockquote>
+<h3 id="스프레드는-얕은-복사다">스프레드는 얕은 복사다<a hidden class="anchor" aria-hidden="true" href="#스프레드는-얕은-복사다">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">a</span> <span style="color:#f92672">=</span> { <span style="color:#a6e22e">name</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;kim&#34;</span>, <span style="color:#a6e22e">tags</span><span style="color:#f92672">:</span> [<span style="color:#e6db74">&#34;x&#34;</span>] };
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">b</span> <span style="color:#f92672">=</span> { ...<span style="color:#a6e22e">a</span> };
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">b</span>.<span style="color:#a6e22e">name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;lee&#34;</span>;
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">b</span>.<span style="color:#a6e22e">tags</span>.<span style="color:#a6e22e">push</span>(<span style="color:#e6db74">&#34;y&#34;</span>);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">a</span>.<span style="color:#a6e22e">name</span>);        <span style="color:#75715e">// &#34;kim&#34;  — 첫 단계는 복사되었다
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">a</span>.<span style="color:#a6e22e">tags</span>);        <span style="color:#75715e">// [&#34;x&#34;,&#34;y&#34;] — 중첩 객체는 같은 것을 가리킨다
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">deep</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">structuredClone</span>(<span style="color:#a6e22e">a</span>);   <span style="color:#75715e">// 깊은 복사
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">deep</span>.<span style="color:#a6e22e">tags</span>.<span style="color:#a6e22e">push</span>(<span style="color:#e6db74">&#34;z&#34;</span>);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">a</span>.<span style="color:#a6e22e">tags</span>);        <span style="color:#75715e">// [&#34;x&#34;,&#34;y&#34;] — 원본은 그대로
+</span></span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 복사했다고 믿었는데 안쪽 배열이 같이 바뀌었다. 스프레드는 <strong>한 단계만</strong> 복사한다. 중첩된 값까지 따로 갖고 싶으면 깊은 복사가 필요하다. 이 규칙은 React의 상태 갱신(<a href="/learning/web-ref-05-react/">11.5</a>)에서 그대로 문제가 된다.</p>
+</blockquote>
+<h2 id="옵셔널-체이닝과-템플릿-리터럴">옵셔널 체이닝과 템플릿 리터럴<a hidden class="anchor" aria-hidden="true" href="#옵셔널-체이닝과-템플릿-리터럴">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">post</span> <span style="color:#f92672">=</span> { <span style="color:#a6e22e">author</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">null</span> };
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">post</span>.<span style="color:#a6e22e">author</span><span style="color:#f92672">?</span>.<span style="color:#a6e22e">name</span>);             <span style="color:#75715e">// undefined — 에러 대신 중단
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">post</span>.<span style="color:#a6e22e">author</span><span style="color:#f92672">?</span>.<span style="color:#a6e22e">name</span> <span style="color:#f92672">??</span> <span style="color:#e6db74">&#34;익명&#34;</span>);    <span style="color:#75715e">// &#34;익명&#34; — null/undefined일 때만 기본값
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#e6db74">`글쓴이: </span><span style="color:#e6db74">${</span><span style="color:#a6e22e">post</span>.<span style="color:#a6e22e">author</span><span style="color:#f92672">?</span>.<span style="color:#a6e22e">name</span> <span style="color:#f92672">??</span> <span style="color:#e6db74">&#34;익명&#34;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">`</span>);
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>?.</code>을 어디에 붙일지 감이 없었다. <strong>값이 없을 수 있는 쪽 바로 뒤</strong>에 붙인다(<code>author</code>가 <code>null</code>일 수 있으니 <code>author?.name</code>). 템플릿 리터럴 안에서 <code>null</code>의 속성을 읽으면 오류가 난다.</p>
+</blockquote>
+<h2 id="숫자와-문자열-변환">숫자와 문자열 변환<a hidden class="anchor" aria-hidden="true" href="#숫자와-문자열-변환">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">price</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">1234.5</span>;
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">price</span>.<span style="color:#a6e22e">toFixed</span>(<span style="color:#ae81ff">1</span>));               <span style="color:#75715e">// &#34;1234.5&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#66d9ef">typeof</span> <span style="color:#a6e22e">price</span>.<span style="color:#a6e22e">toFixed</span>(<span style="color:#ae81ff">1</span>));        <span style="color:#75715e">// &#34;string&#34; — 문자열이다
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#66d9ef">typeof</span> Number(<span style="color:#e6db74">&#34;12&#34;</span>));            <span style="color:#75715e">// &#34;number&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>([<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>].<span style="color:#a6e22e">toString</span>());           <span style="color:#75715e">// &#34;1,2,3&#34; — 쉼표가 들어간다
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">JSON</span>.<span style="color:#a6e22e">stringify</span>({ <span style="color:#a6e22e">a</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">1</span> }));       <span style="color:#75715e">// &#39;{&#34;a&#34;:1}&#39;  — 객체가 아니라 문자열
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">JSON</span>.<span style="color:#a6e22e">parse</span>(<span style="color:#e6db74">&#39;{&#34;a&#34;:1}&#39;</span>).<span style="color:#a6e22e">a</span>);        <span style="color:#75715e">// 1
+</span></span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> <code>toFixed()</code>가 숫자를 돌려주는 줄 알고 이어서 계산했다. <strong>문자열을 돌려준다.</strong> 객체와 JSON 문자열도 다르다. 객체는 <code>JSON.stringify</code>로 문자열이 되고, <code>JSON.parse</code>로 돌아온다.</p>
+</blockquote>
+<h2 id="this"><code>this</code><a hidden class="anchor" aria-hidden="true" href="#this">#</a></h2>
+<p><code>this</code>는 <strong>어디서 정의했는지가 아니라 어떻게 호출했는지</strong>로 정해진다(화살표 함수 제외).</p>
+<table>
+	<thead>
+			<tr>
+					<th>호출</th>
+					<th><code>this</code></th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>obj.method()</code></td>
+					<td><code>obj</code></td>
+			</tr>
+			<tr>
+					<td>그냥 <code>f()</code></td>
+					<td>엄격 모드에서 <code>undefined</code>(아니면 전역)</td>
+			</tr>
+			<tr>
+					<td><code>f.call(obj)</code>, <code>f.apply(obj)</code>, <code>f.bind(obj)</code></td>
+					<td><code>obj</code>로 <strong>지정</strong></td>
+			</tr>
+			<tr>
+					<td>화살표 함수</td>
+					<td>정의된 자리의 <code>this</code>를 <strong>그대로 가져온다</strong></td>
+			</tr>
+	</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#e6db74">&#34;use strict&#34;</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">obj</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">name</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;obj&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">regular</span>() { <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">this</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#66d9ef">this</span>.<span style="color:#a6e22e">name</span>; },
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">arrow</span><span style="color:#f92672">:</span> () =&gt; (<span style="color:#66d9ef">typeof</span> <span style="color:#66d9ef">this</span>),            <span style="color:#75715e">// 모듈 최상위의 this를 따라간다
+</span></span></span><span style="display:flex;"><span>};
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">obj</span>.<span style="color:#a6e22e">regular</span>());                      <span style="color:#75715e">// &#34;obj&#34;
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">detached</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">obj</span>.<span style="color:#a6e22e">regular</span>;
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">detached</span>());                         <span style="color:#75715e">// undefined — 호출 방식이 바뀌어 this를 잃었다
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> <span style="color:#a6e22e">hello</span>(<span style="color:#a6e22e">greeting</span>) { <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">greeting</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34; &#34;</span> <span style="color:#f92672">+</span> <span style="color:#66d9ef">this</span>.<span style="color:#a6e22e">name</span>; }
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">hello</span>.<span style="color:#a6e22e">call</span>({ <span style="color:#a6e22e">name</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;A&#34;</span> }, <span style="color:#e6db74">&#34;hi&#34;</span>));     <span style="color:#75715e">// &#34;hi A&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">hello</span>.<span style="color:#a6e22e">apply</span>({ <span style="color:#a6e22e">name</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;B&#34;</span> }, [<span style="color:#e6db74">&#34;yo&#34;</span>]));  <span style="color:#75715e">// &#34;yo B&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">bound</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">hello</span>.<span style="color:#a6e22e">bind</span>({ <span style="color:#a6e22e">name</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;C&#34;</span> });
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">bound</span>(<span style="color:#e6db74">&#34;hey&#34;</span>));                        <span style="color:#75715e">// &#34;hey C&#34; — 지금 실행하지 않고 묶어 둔다
+</span></span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>실행 시점</th>
+					<th>인자 전달</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>call</code></td>
+					<td>즉시</td>
+					<td>하나씩 <code>(this, a, b)</code></td>
+			</tr>
+			<tr>
+					<td><code>apply</code></td>
+					<td>즉시</td>
+					<td>배열로 <code>(this, [a, b])</code></td>
+			</tr>
+			<tr>
+					<td><code>bind</code></td>
+					<td><strong>나중</strong> (새 함수 반환)</td>
+					<td>하나씩</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> <code>this</code>는 &ldquo;항상 객체 자신&quot;이라고 생각했다. <code>const detached = obj.method</code>처럼 <strong>메서드를 떼어 내면</strong> 호출 방식이 달라져 <code>this</code>를 잃는다. 이벤트 핸들러에서 <code>this</code>가 예상과 다를 때는 <code>evt.currentTarget</code>을 쓰거나(<a href="/learning/web-ref-04-dom-events-async/">11.4</a>) 화살표 함수를 쓴다.</p>
+</blockquote>
+<h3 id="객체-메서드-체이닝">객체 메서드 체이닝<a hidden class="anchor" aria-hidden="true" href="#객체-메서드-체이닝">#</a></h3>
+<p>메서드가 객체를 바꾸는 일을 한다면 <code>return this</code>로 자신을 돌려주어 이어 쓸 수 있다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">counter</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">n</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">0</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">add</span>(<span style="color:#a6e22e">k</span>) { <span style="color:#66d9ef">this</span>.<span style="color:#a6e22e">n</span> <span style="color:#f92672">+=</span> <span style="color:#a6e22e">k</span>; <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">this</span>; },
+</span></span><span style="display:flex;"><span>};
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">counter</span>.<span style="color:#a6e22e">add</span>(<span style="color:#ae81ff">1</span>).<span style="color:#a6e22e">add</span>(<span style="color:#ae81ff">2</span>).<span style="color:#a6e22e">n</span>);     <span style="color:#75715e">// 3
+</span></span></span></code></pre></div><blockquote>
+<p>출처: 내 글 — 배열 인덱싱·정렬·역순, 객체 접근·변수·비교, 배열 메서드와 자료구조(2026-07-29 오후), ES6 변수 선언과 스코프 체인(2026-08-04 오전), 스코프 체인·화살표 함수·this·호이스팅·옵셔널 체이닝·Rest·배열 메서드·구조 분해·스프레드(2026-08-04 오후), 내장 객체·실행 컨텍스트·배열 변환(2026-08-05 오후), this와 바인딩·실행 컨텍스트·호이스팅(2026-08-06 오전). 보강: <code>sort</code> 기본 비교, TDZ, <code>structuredClone</code>, <code>??</code>(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 스코프, <code>this</code>, 배열 메서드, 복사</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 호이스팅을 &ldquo;코드 줄이 위로 이동한다&quot;고 이해했다. / unshift()를 뒤쪽 메서드로 착각했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/web-ref-04-dom-events-async/">DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/web-ref-02-html-css/">HTML·CSS — 구조는 트리, 스타일은 구체성 싸움</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/web-ref-04-dom-events-async/">DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/web-ref-00-hub/">웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/">웹개발</a></li>
+      <li><a href="https://Han-think.github.io/tags/javascript-%ED%95%B5%EC%8B%AC/">JavaScript 핵심</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/web-ref-08-fastapi-auth/">
+    <span class="title">« Prev</span>
+    <span>FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/web-ref-05-react/">
+    <span class="title">Next »</span>
+    <span>React — 화면은 상태의 함수다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

@@ -203,162 +203,162 @@
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">비지도 학습과 시계열 — 정답 없이 구조를 찾고, 시간 순서를 지킨다
+    <h2 class="entry-hint-parent">부록 B. 코드는 어떻게 검증했나 — 실행한 것과 못 한 것
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 비지도 학습: 정답 없이 구조를 찾는다 시계열: 순서가 의미다 총평 비지도 학습: 정답 없이 구조를 찾는다 지도 학습은 정답(라벨) 이 있고, 비지도 학습은 없다. 데이터 자체의 구조 — 비슷한 것끼리 묶기(군집), 정보를 보존하며 줄이기(차원 축소) — 를 찾는다.
-함정 군집의 “군집 안은 비슷하고 군집끼리는 다르다&#34;를 회귀의 독립변수 관계와 비슷하다고 생각했다. 군집은 정답 없이 거리로 묶는 것이고, 회귀·다중공선성과는 다른 이야기다. 또 K-Fold의 K(조각 수)와 K-means의 K(군집 수)는 전혀 다른 K다.
+    <p>목차 규칙 도구와 결과 실행해서 바로잡은 것들 한계 직접 돌려 보려면 총평 이 책의 코드는 쓰기만 한 것이 아니라 실행해서 확인했다. 어떤 것을 어떻게 확인했고, 무엇은 확인하지 못했는지를 정직하게 남긴다.
+규칙 코드 블록 앞에 ‘실행해서 확인하지 않았다’는 문장이 없으면 실제로 실행했다. 있으면 실행하지 않았다. 한 장 안의 블록은 위에서 아래로 같은 이름 공간을 공유해 실행한다(독자가 읽는 순서와 같다). 블록 안의 assert는 본문이 말한 동작 자체를 확인한다(출력 모양이 아니라 사실). 본문의 주장 중 코드 블록 밖에 있는 것은 별도의 주장 점검(claims)으로 확인했다. 실행에 필요한 라이브러리가 이 환경에 없으면(numpy, pandas, PyTorch, LangChain 등) 실행하지 않고 ‘실행 안 함’ 표시으로 표시했다. 대신 같은 원리를 순수 Python으로 직접 구현해 확인했다. 도구와 결과 장 도구 실행한 것 실행하지 않은 것 1 verify_env.py Git·셸·가상환경의 동작 17개(임시 저장소) Docker, PyPI, AWS 명령 2 verify_py.py 블록 42 NumPy·pandas 11 3 verify_py.py 블록 25 NumPy·SymPy 1 4 verify_py.py 블록 10 pandas·matplotlib 4 5 verify_sql.py SQL 블록 42 &#43; 주장 16 (SQLite) MariaDB/MySQL 방식 6 6 verify_py.py 블록 25 scikit-learn 등 2 7 verify_py.py 블록 21 PyTorch·Keras·YOLO 7 8 verify_py.py 블록 19 Transformers·모델 5 9 verify_py.py 블록 28 LangChain·Chroma 2 10 verify_py.py 블록 18 (가짜 로컬 서버로 HTTP 실제 요청) 실제 LM Studio·Docker 1 11 verify_web.py JS·Python 블록 22 &#43; 주장 20 (Node, FastAPI) 브라우저·React·DB 13 12 verify_py.py 블록 12 — 13 verify_py.py 블록 13 (임시 git 저장소 포함) — 합계: 실행해서 통과한 블록 약 280개와 주장 점검 약 50개, 실패 0. (실행하지 않은 블록은 모두 위 표의 ‘실행 안 함’ 표시 항목이다.)
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 비지도 학습과 시계열 — 정답 없이 구조를 찾고, 시간 순서를 지킨다" href="https://Han-think.github.io/learning/ml-ref-06-unsupervised-timeseries/"></a>
+<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to 부록 B. 코드는 어떻게 검증했나 — 실행한 것과 못 한 것" href="https://Han-think.github.io/learning/book-appendix-b-verification/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날
+    <h2 class="entry-hint-parent">사례 한눈에 — 네 가지 사례와 각각이 가르친 것
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 문제와 지표 단계 1 — 베이스라인을 의심한다 단계 2 — 치명적 버그: 수치형을 LabelEncoder로 단계 3 — 확률 보정과 nested 검증 단계 4 — 앙상블: 더하는 모델의 질이 중요하다 단계 5 — 튜닝은 시간부터 재고, 결과의 “모양&#34;을 읽는다 단계 6 — “더 안 오르는 거 아냐?“라는 질문과 EDA 단계 7 — 로컬 최고점이 Public 최저점이 된 날 실패를 분류하고, 증거에 등급을 매긴다 이 사례에서 가져갈 것 총평 이 절은 내가 직접 한 Kaggle Playground S6E7(학생 건강 위험 분류)의 기록에서 교훈만 추려 쓴 것이다. 숫자는 내 블로그 회고 글에 적은 값이다. 앞 절의 원리가 실제 프로젝트에서 어떻게 나타났는지 보는 것이 목적이다.
+    <p>목차 네 가지 사례 공통된 한 가지 패턴 사례를 읽는 법 총평 네 가지 사례 사례 유형 내가 한 일 가장 크게 배운 것 관련 장 House Prices 개인, 첫 ML 프로젝트 전처리·모델 비교·제출 파일까지 한 흐름으로 산출물이 같은 실험을 말해야 기록이 된다 6장 Kaggle S6E7 개인 → 팀, 분류(불균형) 0.882 → 0.950, 실험 339 fit 추적, 서비스 제안 점수의 계보를 분리하고, 완료/제안을 나눈다 6.7, 6.5 그린존 팀, 공공자료 &#43; 지도 &#43; AI 안내 분석·화면·AI 안내 흐름의 설계와 검토 범위를 좁히고, 제안·근거·선택의 경계를 긋는다 5·9·11장 작은 도구들 개인, 로컬 도구·배포 LearningLog Kit, DailyLog Kit, classmap(PyPI) 배포는 접근성을 높이는 일, 위생과 공개 범위 1·10장 공통된 한 가지 패턴 네 사례를 관통하는 것은 기술이 아니라 “무엇을 말해도 되는가” 를 정하는 습관이었다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 사례: Kaggle 점수의 여정 — 로컬 최고점이 Public 최저점이 된 날" href="https://Han-think.github.io/learning/ml-ref-07-case-kaggle/"></a>
+<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
+  <a class="entry-link" aria-label="post link to 사례 한눈에 — 네 가지 사례와 각각이 가르친 것" href="https://Han-think.github.io/learning/cases-ref-01-overview/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">신경망의 기본 단위 — 뉴런 = 가중합 &#43; 활성화, 한 층으로는 XOR을 못 푼다
+    <h2 class="entry-hint-parent">작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 머신러닝과 딥러닝 텐서: 숫자의 N차원 배열 뉴런(퍼셉트론): 가중합 → 활성화 단층 퍼셉트론의 학습과 한계 총평 머신러닝과 딥러닝 머신러닝은 사람이 특징(feature)을 골라 가공해서 넣는 경우가 많고, 딥러닝은 신경망 구조와 데이터만으로 모델이 스스로 특징을 학습한다(층을 깊게 쌓는다). 딥러닝은 머신러닝의 한 갈래이고, 둘이 칼로 자른 듯 나뉘지는 않는다.
-텐서: 숫자의 N차원 배열 이름 차원 예 스칼라 0 3 벡터 1 [1, 2] 행렬 2 [[1, 2], [3, 4]] 텐서 N 이미지 한 장 (높이, 너비, 채널), 이미지 묶음 (배치, 채널, 높이, 너비) 함정 벡터·행렬에서 행(가로)과 열(세로) 을 구분하지 못했고, 신경망 그림의 원 하나가 무엇인지 몰랐다. 원은 노드(뉴런) 하나이고, 노드들이 모인 세로 줄이 층이다. 데이터의 모양(shape) 을 늘 먼저 확인한다(2.6).
+    <p>목차 사례 배포를 다시 정의하다 프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다 공개 전 점검: 내 흔적을 남기지 않는다 버전과 문서가 한 묶음이다 이 사례에서 가져갈 것 총평 사례 도구 용도 특징 LearningLog Kit 학습 노트를 블로그 글로 만들고 안전하게 발행하는 파이프라인 초안 → 검토 → 승인 → 발행. 안전장치가 핵심 DailyLog Kit 하루 메모를 카테고리별 포인트로 정리(텍스트 브이로그) 로컬에만 정리, 발행 없음. LLM(Gemini/Ollama) 없이 양식 채우기 모드도 classmap 작은 파이썬 패키지 GitHub → 태그 → 빌드 → PyPI 배포 연습(1.5) DailyLog는 “복잡한 자동 발행 파이프라인 말고, ‘오늘 뭐 했지’를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다. 공개 가능한 글을 다루는 도구와 개인 기록 도구를 섞지 않는다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 신경망의 기본 단위 — 뉴런 = 가중합 &#43; 활성화, 한 층으로는 XOR을 못 푼다" href="https://Han-think.github.io/learning/dl-ref-01-neural-basics/"></a>
+<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to 작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다" href="https://Han-think.github.io/learning/cases-ref-05-tools-distribution/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다
+    <h2 class="entry-hint-parent">프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 MLP로 이미지를 다루는 한계 합성곱(Convolution): 작은 필터를 밀며 본다 풀링: 크기를 줄이고 요약한다 파라미터 비교: MLP와 CNN 전형적인 구조 소프트맥스: 점수를 확률로 총평 MLP로 이미지를 다루는 한계 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다. 28×28 이미지만 해도 784개 입력이고, 224×224×3이면 150,528개다.
-합성곱(Convolution): 작은 필터를 밀며 본다 작은 필터(커널) 를 이미지 위에서 한 칸씩 밀면서 겹친 부분을 곱해 더한다. 같은 필터를 모든 위치에 재사용하므로 파라미터가 적고, 어디에 있든 같은 패턴을 찾는다.
+    <p>목차 이 장의 지도 표기 약속 총평 점수보다 “무엇을 어떻게 믿을 수 있게 남겼는가&#34;가 프로젝트를 남긴다.
+이 연재는 내가 공부하고 만든 것을 내 말로 정리한 레퍼런스 북의 한 장이다. 글은 AI(Claude)와 함께 썼고, 실행할 수 있는 코드는 실제로 실행해 확인했다(장 끝의 표기 약속에 무엇을 어떻게 확인했는지 적었다). 확인하지 못한 것은 글 안에 그렇게 적었다. 절 번호(예: 5.9)는 장.절이다.
+이 장은 내가 만든 프로젝트 — Kaggle House Prices, Kaggle Playground S6E7(개인 → 팀), 그린존(팀), 작은 도구 배포(LearningLog Kit·DailyLog Kit·classmap) — 를 사례별 요약이 아니라 “프로젝트를 시작하고 닫는 법” 으로 엮은 것이다. 기술은 앞 장들(5·6·8·9·10·11장)에 있으므로 여기서는 결정, 범위, 증거, 책임의 경계를 다룬다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다" href="https://Han-think.github.io/learning/dl-ref-04-cnn/"></a>
+<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>2 min</span></footer>
+  <a class="entry-link" aria-label="post link to 프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)" href="https://Han-think.github.io/learning/cases-ref-00-hub/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">트리와 앙상블 — 틀리는 방식이 다른 모델을 섞는다
+    <h2 class="entry-hint-parent">프로젝트 사례에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 결정 트리: 질문으로 나누어 간다 앙상블: 약한 모델을 모아 강하게 총평 결정 트리: 질문으로 나누어 간다 트리는 “이 특성이 이 값보다 큰가?” 같은 질문으로 데이터를 둘로 나누고, 나뉜 각 조각에서 다시 나누기를 반복한다. 나누는 기준은 나눈 뒤 조각들이 얼마나 순해지는가(불순도 감소)다.
-분류: 지니 불순도 한 조각 안에서 클래스가 섞인 정도다. 한 클래스뿐이면 0, 반반이면 가장 크다.
-지니 = 1 − Σ pₖ² (pₖ = 클래스 k의 비율) def gini(labels): n = len(labels) return 1 - sum((labels.count(c) / n) ** 2 for c in set(labels)) assert gini([&#34;a&#34;, &#34;a&#34;, &#34;a&#34;, &#34;a&#34;]) == 0.0 # 순수 assert gini([&#34;a&#34;, &#34;a&#34;, &#34;b&#34;, &#34;b&#34;]) == 0.5 # 가장 섞임(2클래스) def best_split(xs, ys): &#34;&#34;&#34;가장 좋은 임계값(이웃한 값의 중간점)을 찾는다&#34;&#34;&#34; pairs = sorted(zip(xs, ys)) best = None for i in range(1, len(pairs)): if pairs[i - 1][0] == pairs[i][0]: continue thr = (pairs[i - 1][0] &#43; pairs[i][0]) / 2 left = [y for x, y in pairs if x &lt;= thr] right = [y for x, y in pairs if x &gt; thr] score = (len(left) * gini(left) &#43; len(right) * gini(right)) / len(pairs) if best is None or score &lt; best[1]: best = (thr, score) return best xs = [1, 2, 3, 10, 11, 12] ys = [&#34;a&#34;, &#34;a&#34;, &#34;a&#34;, &#34;b&#34;, &#34;b&#34;, &#34;b&#34;] thr, score = best_split(xs, ys) assert thr == 6.5 and score == 0.0 # 3과 10의 중간점. 나눈 뒤 두 조각이 모두 순수 함정 임계값 117.5 같은 값이 갑자기 나와서 어디서 온 숫자인지 몰랐다. 트리는 이웃한 두 값의 중간점을 후보로 놓고, 각 후보로 나눈 뒤의 불순도(분류) 또는 RSS(회귀)가 가장 낮은 것을 고른다. 그래서 데이터에 없는 값(6.5)이 임계값으로 나온다.
+    <p>목차 막히면 이 순서로 내가 반복해서 틀린 곳 자가 점검 문제 총평 막히면 이 순서로 ① 이 결과로 누가 무엇을 결정하는가? (12.3, 12.6) ② 지금 말하려는 것이 완료/제안/미검증 중 무엇인가? 근거는? (12.3) ③ 이 숫자는 무엇을 대신하고, 무엇은 대신하지 못하는가? (12.4) ④ 산출물들이 같은 실험·같은 버전을 말하는가? (12.2) ⑤ 모델/AI는 후보까지, 근거는 공식 자료, 선택은 사람인가? (12.4) ⑥ 내보내기 전에 경로·비밀·개인정보를 훑었는가? (12.5) 내가 반복해서 틀린 곳 상황 원인 처방 프로젝트를 결과 만들기로만 봄 과정·근거가 사라진다 목표·산출물·판단 흐름을 남긴다 (12.1) 마지막에 보고서를 맞추느라 버전이 섞임 시작할 때 기준 없음 산출물을 같은 실험 id로 (12.2) 형식이 틀린 제출 점검 부재 제출 전 코드 점검 (12.2) LLM 리뷰의 합의를 정답으로 합의≠검증 재현·확인 후 채택 (12.2) 최고점을 우리 모델의 성능이라 말함 조건이 다른 점수 혼합 점수 계보 분리 (12.3) 정확도만 성공 기준 운영 조건 누락 검토 시간·집단별 성능·철회·기록 (12.3) 모델이 지원 대상을 정한다고 설계 결정 주체 불명 후보 제안, 사람이 결정 (12.3) 거절·보류에 사유가 없다 감사 불가 사유 기록 필수 (12.3) 제안을 완료처럼 표현 증거 표기 없음 완료/제안/미검증 (12.3) 기능을 늘리다 설명이 안 된다 범위 없음 이용 흐름 한 줄로 좁힌다 (12.4) 광역 통계를 동네 실측처럼 범위가 다름 참고용으로만 (12.4) 대리값을 실제 값처럼 읽힘 한계 미표기 무엇이 아닌지까지 적는다 (12.4) “숫자가 크면 최적 위치” 다른 검토 항목 무시 수요·안전·권한을 분리 (12.4) 6개와 9개를 같은 단계로 과정 혼동 어디서 나온 수인지 적는다 (12.4) 후보 마커를 “승인된 장소&#34;로 제안과 운영 혼동 조사 후보 &#43; 현장 확인 필요 (12.4) 사진 인식으로 규격·수수료 확정 AI의 한계 후보 → 사용자 선택 → 공식 근거 (12.4) 연결(관측 도구)을 정확성 증거로 증거 등급 혼동 고정 평가로 따로 확인 (12.4) ERD를 완성된 DB처럼 개념≠구현 개념 설계와 구현 범위 분리 (12.4) “배포는 큰 제품 출시” 정의 오해 ZIP &#43; README도 배포 (12.5) 옵션이 많은 도구 기본값 부재 필수 최소, 기본값 (12.5) 모델·.venv까지 통째로 소스와 산물 혼동 소스 보존, 산물 재생성 (12.5) 공개 후 경로가 남아 있음 공개 전 점검 부재 공개 전 스캔, 나간 것은 노출로 가정 (12.5) 자가 점검 문제 답을 보지 말고 직접 써 본 뒤 각 절로 돌아가 확인한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
-  <a class="entry-link" aria-label="post link to 트리와 앙상블 — 틀리는 방식이 다른 모델을 섞는다" href="https://Han-think.github.io/learning/ml-ref-04-trees-ensembles/"></a>
+<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to 프로젝트 사례에서 내가 반복해서 틀린 곳 — 체크리스트와 자가 점검" href="https://Han-think.github.io/learning/cases-ref-07-checklist/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다
+    <h2 class="entry-hint-parent">프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 학습 = 손실을 줄이는 방향으로 가중치를 고치기 역전파: 연쇄 법칙으로 기울기를 거꾸로 전한다 에포크, 배치, 반복 옵티마이저와 학습률 기울기 소실과 활성화 함수 두 가지 “정규화&#34;는 다른 것이다 손실 지형과 조기 종료 훈련 로그를 읽는 법 총평 학습 = 손실을 줄이는 방향으로 가중치를 고치기 순전파(forward) : 입력 → 층들을 지나 → 예측 손실(loss) : 예측이 정답과 얼마나 다른가 (숫자 하나) 역전파(backward): 손실을 줄이려면 각 가중치를 어느 쪽으로 얼마 고칠지 계산 (기울기) 갱신(step) : 가중치 ← 가중치 − 학습률 × 기울기 함정 순전파와 역전파가 동시에 일어나는 줄 알았다. 순서대로다. 먼저 순전파로 예측과 손실을 구하고, 그다음 역전파로 기울기를 구하고, 마지막에 옵티마이저가 가중치를 갱신한다.
+    <p>목차 1. 한 문장과 결정 주체 2. 범위: 하지 않을 것을 적는다 3. 산출물 기준 4. 증거 기준 5. 경계: 누가 결정하고, 누가 멈출 수 있나 6. 재현성 7. 마무리 점검(닫는 날) 이 틀을 코드로 점검하기 회고에 남길 것 총평 네 사례에서 마지막에 급하게 맞추느라 힘들었던 것을 거꾸로 돌려, 시작할 때 적어 둘 것으로 만든 틀이다. 길게 쓰지 않는다. 한 쪽(1page)이면 된다.
+1. 한 문장과 결정 주체 이 프로젝트는 [누가 쓰는 어떤 결과]를 만들어 [무엇을 돕는다]. 이 결과로 [누가] [무엇을] 결정한다. 예측 대상보다 먼저 “결정 주체” 를 쓴다. 같은 분류 문제라도 자동 처리 / 담당자 검토 / 단순 참고는 필요한 오류 기준이 다르다(12.3).
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
-  <a class="entry-link" aria-label="post link to 학습의 원리 — 손실을 거꾸로 흘려 가중치를 고친다" href="https://Han-think.github.io/learning/dl-ref-02-training/"></a>
+<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to 프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다" href="https://Han-think.github.io/learning/cases-ref-06-project-template/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">회귀와 과적합 — 오차를 재고, 복잡도를 조절한다
+    <h2 class="entry-hint-parent">학습 노트와 설명하기 — 헷갈린 곳이 가장 값진 재료다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 선형 회귀: 오차 제곱합을 최소로 회귀의 평가지표 과적합: 훈련 오차만 계속 내려간다 정규화: 계수를 얌전하게 만든다 선형 모델은 해석이 된다 [보강] 총평 선형 회귀: 오차 제곱합을 최소로 입력 x로 숫자 y를 예측하는 직선 ŷ = a·x &#43; b를 그린다. “가장 잘 맞는” 직선은 오차의 제곱 합(RSS, SSE)이 최소인 직선이다.
-def fit_line(xs, ys): n = len(xs) mx, my = sum(xs) / n, sum(ys) / n sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) sxx = sum((x - mx) ** 2 for x in xs) a = sxy / sxx # 기울기 b = my - a * mx # 절편 return a, b xs = [1, 2, 3, 4, 5] ys = [2.1, 3.9, 6.2, 7.8, 10.1] a, b = fit_line(xs, ys) assert abs(a - 2.0) &lt; 0.05 and abs(b) &lt; 0.2 predict = lambda x: a * x &#43; b sse = sum((y - predict(x)) ** 2 for x, y in zip(xs, ys)) # 이 직선의 기울기·절편을 조금 바꾸면 SSE는 반드시 커진다 (최소점이므로) for da, db in [(0.05, 0), (-0.05, 0), (0, 0.1), (0, -0.1)]: assert sum((y - ((a &#43; da) * x &#43; (b &#43; db))) ** 2 for x, y in zip(xs, ys)) &gt; sse 함정 “회귀 기울기&#34;와 경사하강법의 “기울기&#34;를 같은 것으로 봤다. 회귀 기울기는 입력이 1 늘 때 출력이 얼마나 느는지(모델의 계수), 경사하강법의 기울기는 손실 함수를 줄이려고 가중치를 어느 방향으로 움직일지(3.5)다. 이름만 같은 다른 개념이다.
+    <p>목차 내 학습 노트의 네 칸 헷갈린 지점을 잘 쓰는 법 설명하기: 비유와 반례 내 프로젝트와 연결하기 공개 글과 비공개 글 노트를 모아 책으로 총평 이 책의 모든 장은 이 절의 방법으로 쓰였다. 내가 헷갈린 곳을 기록하는 것이 가장 값진 재료였다.
+내 학습 노트의 네 칸 수업이나 실습이 끝나면 노트를 네 칸으로 쓴다.
+칸 내용 이 책에서 what I learned 오늘 배운 것을 내 말로 본문 what confused me 헷갈린 지점 — 어디서 막혔나 “함정” corrected understanding 수정된 이해 — 이제 어떻게 이해하나 본문의 정리 personal interpretation / project connection 내 해석, 내 프로젝트와의 연결 사례·활용 여기에 다음에 복습할 주제를 남긴다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>6 min</span></footer>
-  <a class="entry-link" aria-label="post link to 회귀와 과적합 — 오차를 재고, 복잡도를 조절한다" href="https://Han-think.github.io/learning/ml-ref-02-regression/"></a>
+<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
+  <a class="entry-link" aria-label="post link to 학습 노트와 설명하기 — 헷갈린 곳이 가장 값진 재료다" href="https://Han-think.github.io/learning/writing-ref-03-study-notes/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다
+    <h2 class="entry-hint-parent">DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 rank: 실제 독립 정보의 개수 rank가 데이터 분석과 만나는 곳: 다중공선성 직교와 직교여공간 영공간(null space) 총평 rank: 실제 독립 정보의 개수 rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.
-행·열의 개수 = 겉보기 정보량 rank = 실제 독립 정보량 3×3 행렬이어도 rank가 1일 수 있다. 행들이 서로 배수이거나 조합으로 만들어지면 새로운 정보가 아니기 때문이다.
-a = [1, 2, 3] # 1×3 b = [2, 4, -2] # 1×3 M = [[x * y for y in b] for x in a] # aᵀ @ b (외적) → 3×3 assert M == [[2, 4, -2], [4, 8, -4], [6, 12, -6]] # 2행 = 2 × 1행, 3행 = 3 × 1행 → 독립 정보는 1개 가우스 소거법으로 rank를 센다(0이 아닌 행이 몇 개 남는가).
+    <p>목차 DOM: HTML을 JavaScript가 만지는 방법 이벤트 흐름: 캡처링 → 타깃 → 버블링 이벤트 위임 타이머 비동기와 이벤트 루프 폼과 FormData Axios와 async/await 총평 DOM: HTML을 JavaScript가 만지는 방법 브라우저는 HTML을 읽어 DOM 트리로 만든다. JavaScript는 그 트리의 요소를 찾아서(선택) 값을 읽거나 바꾼다.
+아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).
+const input = document.querySelector(&#34;#name&#34;); // 요소를 한 번 찾아 변수에 담는다 const msg = document.querySelector(&#34;#msg&#34;); msg.textContent = input.value; // 글자로만 넣는다 (안전) // msg.innerHTML = input.value; // HTML로 해석한다 (입력값에 쓰면 위험) 함정 같은 요소를 계속 다시 찾았다. 한 번 찾아 변수에 담아 쓰면 코드가 짧아진다. 사용자 입력을 화면에 넣을 때는 textContent가 안전하다. innerHTML은 입력에 &lt;script&gt; 같은 태그가 섞이면 그대로 해석한다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다" href="https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/"></a>
+<span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>5 min</span></footer>
+  <a class="entry-link" aria-label="post link to DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다" href="https://Han-think.github.io/learning/web-ref-04-dom-events-async/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">가설검정 — 차이가 우연인지 묻는다
+    <h2 class="entry-hint-parent">Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 흐름: 보이는 차이가 정말 차이인가 귀무가설과 대립가설 p-value: “차이가 없다고 가정해도 이만큼 나올 확률” 모수 검정과 비모수 검정 검정을 읽는 순서 총평 흐름: 보이는 차이가 정말 차이인가 시각화 → 차이가 &#34;보인다&#34; 기술통계 → 얼마나 다른가 가설검정 → 이 정도 차이가 우연히 생길 수 있는가 시각화는 차이를 발견하는 단계이고, 검정은 그 차이가 믿을 만한지 확인하는 단계다. 막대 높이가 달라 보여도 표본이 작거나 흩어짐이 크면 우연일 수 있다.
-귀무가설과 대립가설 내용 귀무가설 H0 차이가 없다(우연이다) 대립가설 H1 차이가 있다 예: tips 데이터에서 흡연자와 비흡연자의 평균 팁 비교.
+    <p>목차 요청이 지나가는 길 최종 주소 = app.use 접두사 &#43; router.METHOD 경로 Schema와 Model: DB를 감싸는 계약서 식별자와 토큰은 다른 것이다 프로젝트 기준선 잡기 총평 요청이 지나가는 길 백엔드 프로젝트에서 파일 이름은 단순한 이름표가 아니라 요청이 거치는 단계다.
+test.http(요청) → app.js(진입·미들웨어) → routes(경로) → models(데이터 규칙) → MongoDB ↓ 응답(JSON)이 같은 길을 거꾸로 파일 하는 일 app.js 서버를 만들고 미들웨어·라우터를 연결, 포트에서 대기 routes/ 경로(URL)와 방식(GET·POST)에 맞는 처리 연결 models/ 데이터의 모양과 규칙(Schema)과 DB 접근(Model) test.http 화면 없이 요청을 보내 확인하는 파일 Node.js는 JavaScript를 브라우저 밖에서 실행하는 환경이고, NPM은 그 패키지를 설치·관리하는 도구, Express는 그 위의 웹 서버 프레임워크다. 한 번 설치해 두고 app.listen(port)로 서버를 연다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 가설검정 — 차이가 우연인지 묻는다" href="https://Han-think.github.io/learning/stats-ref-04-hypothesis-tests/"></a>
+<span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>3 min</span></footer>
+  <a class="entry-link" aria-label="post link to Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다" href="https://Han-think.github.io/learning/web-ref-07-express-mongodb/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축
+    <h2 class="entry-hint-parent">FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드
     </h2>
   </header>
   <div class="entry-content">
-    <p>목차 핵심 식 하나 어떻게 구하는가: (λI − A) v = 0 대각화: 방향과 크기 변화로 나누기 SVD로 가는 길 [보강] 총평 핵심 식 하나 A v = λ v 행렬 A가 벡터 v를 변환했는데 방향은 그대로이고 크기만 λ배가 되면, v는 고유벡터, λ는 고윳값이다. 대부분의 벡터는 변환되면 방향이 돌아가지만, 몇몇 특별한 축은 방향이 유지된다.
-A = [[4, 2], [3, 5]] def apply(A, v): return [sum(a * x for a, x in zip(row, v)) for row in A] v1 = [2, 3] # λ = 7 일 때 v2 = [1, -1] # λ = 2 일 때 assert apply(A, v1) == [7 * x for x in v1] # A v = 7 v assert apply(A, v2) == [2 * x for x in v2] # A v = 2 v assert apply(A, [1, 0]) == [4, 3] # 평범한 벡터 (1,0)은 (4,3)이 되어 방향이 바뀐다 assert 4 * 0 != 3 * 1 # (1,0)과 (4,3)은 평행하지 않다(외적 ≠ 0) 어떻게 구하는가: (λI − A) v = 0 Av = λv를 정리하면 (λI − A)v = 0이다. 즉 λI − A의 영공간에서 v를 찾는다(3.3). 영공간이 0이 아닌 벡터를 가지려면 λI − A의 행렬식이 0이어야 한다.
+    <p>목차 FastAPI 앱 만들기: 모듈과 클래스 Uvicorn과 FastAPI는 역할이 다르다 DB에 연결해 회원가입 만들기 비밀번호는 복호화하지 않고 비교한다 JWT로 로그인 상태를 이어 가기 파일 업로드: FormData와 File/Form 컨테이너로 돌려 보기: 바인드 마운트 총평 FastAPI 앱 만들기: 모듈과 클래스 Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.
+from fastapi import FastAPI app = FastAPI() # FastAPI는 &#34;클래스&#34;, 괄호로 호출해야 앱 객체가 생긴다 @app.get(&#34;/&#34;) def read_root(): return {&#34;message&#34;: &#34;Hello World&#34;} assert type(app).__name__ == &#34;FastAPI&#34; assert &#34;get&#34; in app.openapi()[&#34;paths&#34;][&#34;/&#34;] # 라우트가 등록되었다 Express FastAPI const app = express(); app = FastAPI() app.get(&#34;/&#34;, (req, res) =&gt; ...) @app.get(&#34;/&#34;) 아래 함수 (데코레이터) 함정 fastapi와 FastAPI를 구분하지 못해 자동 완성에 속았다. fastapi는 import하는 모듈(소문자), FastAPI는 그 안의 클래스(대문자)다. FastAPI()처럼 괄호로 호출해야 실제 앱 객체가 만들어진다. 대소문자와 괄호가 둘 다 필요하다.
 ...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></footer>
-  <a class="entry-link" aria-label="post link to 고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축" href="https://Han-think.github.io/learning/math-ref-04-eigen/"></a>
+<span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>7 min</span></footer>
+  <a class="entry-link" aria-label="post link to FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드" href="https://Han-think.github.io/learning/web-ref-08-fastapi-auth/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, LLM, 프롬프트와 출력 제어">
+<meta name="description" content="환각은 없애는 것이 아니라 관리한다. LLM에게 일을 시킬 때는 무엇을, 어떤 자료로, 어떤 형식으로 달라는 요청서를 쓴다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/llm-ref-03-prompt-control/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/llm-ref-03-prompt-control/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/llm-ref-03-prompt-control/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다">
+  <meta property="og:description" content="환각은 없애는 것이 아니라 관리한다. LLM에게 일을 시킬 때는 무엇을, 어떤 자료로, 어떤 형식으로 달라는 요청서를 쓴다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="Llm">
+    <meta property="article:tag" content="프롬프트와 출력 제어">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다">
+  <meta name="twitter:description" content="환각은 없애는 것이 아니라 관리한다. LLM에게 일을 시킬 때는 무엇을, 어떤 자료로, 어떤 형식으로 달라는 요청서를 쓴다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다",
+      "item": "https://Han-think.github.io/learning/llm-ref-03-prompt-control/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다",
+  "name": "프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다",
+  "description": "환각은 없애는 것이 아니라 관리한다. LLM에게 일을 시킬 때는 무엇을, 어떤 자료로, 어떤 형식으로 달라는 요청서를 쓴다.",
+  "keywords": [
+    "레퍼런스북", "LLM", "프롬프트와 출력 제어"
+  ],
+  "articleBody": "목차 프롬프트는 “요청서\"다 환각(hallucination)은 없애는 것이 아니라 관리하는 것 RLHF: 좋은 답과 나쁜 답을 사람이 가르친다 프롬프트 안에서 코드를 믿지 않는다 [보강] AI에게 프로젝트의 구조를 맡기지 않는다 서로 다른 관점의 LLM에게 검토시키기 총평 프롬프트는 “요청서\"다 LLM에게 일을 시킬 때는 무엇을, 어떤 자료로, 어떤 형식으로 달라는 요청서를 쓴다. 막연한 한 줄보다 구조가 결과를 좌우한다.\n구성 내용 예 역할·맥락 누구의 입장에서, 어떤 상황인가 “데이터 분석 컨설턴트로서” 과제 하나의 명확한 일 “보고서 초안을 쓰라” 입력 자료 근거가 될 데이터·문서 (붙여 넣거나 검색해 온 자료) 제약 길이, 금지 사항, 범위 “자료에 없는 수치는 쓰지 않는다” 출력 형식 목차, 표, JSON “다음 키를 가진 JSON” 컨설팅 보고서 같은 긴 문서는 한 번에 쓰게 하지 않고 목차 → 절별 작성 → 검토로 나누어 시키면 품질이 안정된다.\n함정 질문 한 줄에 모든 것을 기대했다. 입력 자료와 제약, 출력 형식을 빼면 모델은 그럴듯한 일반론으로 빈칸을 채운다. 같은 요청서(템플릿)를 재사용하면 결과를 비교할 수도 있다.\n환각(hallucination)은 없애는 것이 아니라 관리하는 것 LLM은 그럴듯한 다음 토큰을 만들 뿐 사실 여부를 보증하지 않는다. 그래서 자신감 있게 틀린 말을 한다.\n함정 RLHF나 프롬프트를 잘 다듬으면 환각을 완전히 없앨 수 있다고 생각했다. 친절하고 자신 있는 말투는 오히려 위험을 가린다. 목표는 제거가 아니라 입력 · 출력 · 검증 · 실패를 제어하는 것이다.\n제어 하는 일 예 입력 제어 모델이 쓸 근거를 주고 범위를 좁힌다 검색한 문서만 근거로 답하라(RAG, 9장) 출력 제어 자유 서술을 줄이고 구조화된 응답을 유도 JSON·스키마, 근거 인용 요구 검증 제어 나온 답을 코드·규칙으로 확인 스키마 검증, 값 범위, 출처 존재 확인 실패 제어 틀렸을 때의 처리 경로 재시도, 사람에게 넘기기, “모른다” 허용 함정 ‘검증 제어’를 “모델이 답을 고쳐 쓰는 것\"으로 생각했다. 핵심은 모델 바깥의 확인이다. 모델이 낸 값을 내가 짠 코드가 검사하고, 통과하지 못하면 거절하거나 다시 시킨다.\n구조화 출력과 검증 모델에게 JSON을 요구하고, 받은 뒤 내 코드가 검사한다. 말로만 “JSON으로 줘\"라고 하고 믿으면 안 된다.\nimport json ALLOWED_ROUTES = {\"plain\", \"excel\", \"vector\"} def parse_route(raw): \"\"\"모델 출력을 검증해서, 이상하면 안전한 기본값으로 떨어뜨린다\"\"\" try: data = json.loads(raw) route = data[\"route\"] except (json.JSONDecodeError, KeyError, TypeError): return \"plain\", \"invalid_json\" if route not in ALLOWED_ROUTES: return \"plain\", \"unknown_route\" return route, \"ok\" assert parse_route('{\"route\": \"vector\"}') == (\"vector\", \"ok\") assert parse_route('{\"route\": \"delete_all\"}') == (\"plain\", \"unknown_route\") # 허용 목록 밖의 값은 거절 assert parse_route(\"vector라고 생각합니다\") == (\"plain\", \"invalid_json\") # 설명문은 구조가 아니다 assert parse_route('{\"router\": \"vector\"}') == (\"plain\", \"invalid_json\") # 키 이름이 틀리면 실패 함정 프롬프트 예시에는 {\"route\":\"plain\"}이라고 써 놓고 코드에서는 result['router']로 읽어 키 이름이 어긋났다. 모델 출력의 형식 계약(키 이름, 허용 값)은 프롬프트와 파싱 코드가 한 곳의 정의를 공유해야 한다. 허용 목록에 없는 값은 실행하지 않는다.\n근거를 요구하고 확인한다 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\n아래 [자료]에 있는 내용만 근거로 답하라. 답변의 각 주장 뒤에 근거가 된 문장을 [근거: \"…\"]로 인용하라. [자료]에 답이 없으면 \"자료에 없음\"이라고만 답하라. def check_citations(answer, source): \"\"\"인용한 문장이 실제로 자료에 있는지 확인한다\"\"\" import re quotes = re.findall(r'\\[근거: \"([^\"]+)\"\\]', answer) return bool(quotes) and all(q in source for q in quotes) source = \"서울은 대한민국의 수도이다. 부산은 항구 도시이다.\" good = '서울은 수도이다. [근거: \"서울은 대한민국의 수도이다\"]' bad = '서울은 인구가 천만이다. [근거: \"서울의 인구는 천만이다\"]' # 자료에 없는 문장을 지어냈다 assert check_citations(good, source) and not check_citations(bad, source) 인용이 있다고 해서 참인 것은 아니다. 위 검사는 “자료에 실제로 있는 문장인가“만 확인한다. 의미가 맞는지는 별도 판단이 필요하다.\nRLHF: 좋은 답과 나쁜 답을 사람이 가르친다 RLHF(사람의 피드백을 통한 강화학습)는 같은 질문의 여러 답을 사람이 비교해서 더 나은 쪽을 고르고, 그 선호를 모델이 따르도록 학습시킨다. 그래서 친절하고 도움이 되는 말투가 학습된다.\n함정 RLHF가 사실성을 보증한다고 생각했다. 사람이 고른 것은 선호되는 답이다. 자연스럽고 자신 있게 쓴 틀린 답이 선호될 수도 있다. RLHF는 말투와 안전성을 다듬지만, 사실 확인은 별도의 장치(근거, 검증)로 해야 한다.\n프롬프트 안에서 코드를 믿지 않는다 [보강] LLM이 만든 SQL, 코드, 명령은 그대로 실행하지 않는다. 특히 읽기 전용 질의만 허용하는 것처럼 경계를 코드로 둔다.\nimport re def is_read_only_sql(sql): s = sql.strip().rstrip(\";\").lower() if \";\" in s: # 여러 문장은 거절 return False return bool(re.match(r\"^(select|with)\\b\", s)) and not re.search( r\"\\b(insert|update|delete|drop|alter|create|truncate|attach|pragma)\\b\", s) assert is_read_only_sql(\"SELECT * FROM employees WHERE team = 'AI'\") assert not is_read_only_sql(\"DROP TABLE employees\") assert not is_read_only_sql(\"SELECT 1; DELETE FROM employees\") assert not is_read_only_sql(\"select * from t where a = (delete from t)\") 이 검사만으로 충분하지는 않다. 읽기 전용 DB 계정을 쓰고, 실행 시간·결과 크기를 제한하는 여러 겹의 경계를 둔다. 프롬프트로 “삭제하지 마라\"고 부탁하는 것은 경계가 아니다.\nAI에게 프로젝트의 구조를 맡기지 않는다 LLM이 코드를 대신 써 주는 시대에도, 구조(경계·상태·실패 처리) 를 정하는 책임은 사람에게 있다. 모델의 출력은 결정적(deterministic)인 틀 안에서 쓰이게 하고, 틀 자체를 LLM이 바꾸게 두지 않는다. 구조를 AI에게 맡기면 다음 실행에서 다른 구조가 나올 수 있고, 어디서 틀렸는지 추적할 수 없다.\n서로 다른 관점의 LLM에게 검토시키기 같은 실험을 여러 LLM(또는 여러 관점의 프롬프트) 에게 검토시키면 서로 다른 곳을 짚는다. 이는 쓸모 있지만, 합의가 곧 정답은 아니다. 검토 의견은 내가 직접 재현하거나 검증한 뒤에 채택한다(6.7의 “남의 결론은 가정”).\n출처: 내 글 — 할루시네이션 제어(2026-06-09), RLHF 좋은 답과 나쁜 답(2026-06-09), 컨설팅 보고서 작성 프롬프트(2026-06-11), 공식 문서·LLM 설계와 원본 구조(2026-06-08), SQL 프롬프트 경계 확인(2026-09-23), Synapse mini — AI에게 프로젝트의 구조를 맡기지 않기(2026-09-20), Kaggle House Prices — 네 가지 LLM 리뷰 관점(2026-07-06). 내 노트 — LLM Router와 worker 융합(2026-09-30). 보강: 구조화 출력 검증, 인용 확인, 읽기 전용 SQL 경계(코드 실행 검증).\n총평 이 글의 한 줄: 환각은 없애는 것이 아니라 관리한다\n내가 틀린 곳: 질문 한 줄에 모든 것을 기대했다. / RLHF나 프롬프트를 잘 다듬으면 환각을 완전히 없앨 수 있다고 생각했다.\n이어서: 서비스화와 스트리밍 — 요청 받기, 추론, 조각 내보내기는 다른 일이다\n이전 글: 모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다\n다음 글: 서비스화와 스트리밍 — 요청 받기, 추론, 조각 내보내기는 다른 일이다\n연재 안내: LLM·생성 AI — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "914",
+  "inLanguage": "en",
+  "datePublished": "2026-11-05T00:00:00Z",
+  "dateModified": "2026-11-05T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/llm-ref-03-prompt-control/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      프롬프트와 출력 제어 — 환각은 없애는 것이 아니라 관리한다
+    </h1>
+    <div class="post-description">
+      환각은 없애는 것이 아니라 관리한다. LLM에게 일을 시킬 때는 무엇을, 어떤 자료로, 어떤 형식으로 달라는 요청서를 쓴다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>5 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%8A%94-%EC%9A%94%EC%B2%AD%EC%84%9C%EB%8B%A4">프롬프트는 &ldquo;요청서&quot;다</a></li>
+<li><a href="#%ED%99%98%EA%B0%81hallucination%EC%9D%80-%EC%97%86%EC%95%A0%EB%8A%94-%EA%B2%83%EC%9D%B4-%EC%95%84%EB%8B%88%EB%9D%BC-%EA%B4%80%EB%A6%AC%ED%95%98%EB%8A%94-%EA%B2%83">환각(hallucination)은 없애는 것이 아니라 관리하는 것</a></li>
+<li><a href="#rlhf-%EC%A2%8B%EC%9D%80-%EB%8B%B5%EA%B3%BC-%EB%82%98%EC%81%9C-%EB%8B%B5%EC%9D%84-%EC%82%AC%EB%9E%8C%EC%9D%B4-%EA%B0%80%EB%A5%B4%EC%B9%9C%EB%8B%A4">RLHF: 좋은 답과 나쁜 답을 사람이 가르친다</a></li>
+<li><a href="#%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8-%EC%95%88%EC%97%90%EC%84%9C-%EC%BD%94%EB%93%9C%EB%A5%BC-%EB%AF%BF%EC%A7%80-%EC%95%8A%EB%8A%94%EB%8B%A4-%EB%B3%B4%EA%B0%95">프롬프트 안에서 코드를 믿지 않는다 [보강]</a></li>
+<li><a href="#ai%EC%97%90%EA%B2%8C-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%9D%98-%EA%B5%AC%EC%A1%B0%EB%A5%BC-%EB%A7%A1%EA%B8%B0%EC%A7%80-%EC%95%8A%EB%8A%94%EB%8B%A4">AI에게 프로젝트의 구조를 맡기지 않는다</a></li>
+<li><a href="#%EC%84%9C%EB%A1%9C-%EB%8B%A4%EB%A5%B8-%EA%B4%80%EC%A0%90%EC%9D%98-llm%EC%97%90%EA%B2%8C-%EA%B2%80%ED%86%A0%EC%8B%9C%ED%82%A4%EA%B8%B0">서로 다른 관점의 LLM에게 검토시키기</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="프롬프트는-요청서다">프롬프트는 &ldquo;요청서&quot;다<a hidden class="anchor" aria-hidden="true" href="#프롬프트는-요청서다">#</a></h2>
+<p>LLM에게 일을 시킬 때는 <strong>무엇을, 어떤 자료로, 어떤 형식으로</strong> 달라는 요청서를 쓴다. 막연한 한 줄보다 <strong>구조</strong>가 결과를 좌우한다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>구성</th>
+					<th>내용</th>
+					<th>예</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>역할·맥락</td>
+					<td>누구의 입장에서, 어떤 상황인가</td>
+					<td>&ldquo;데이터 분석 컨설턴트로서&rdquo;</td>
+			</tr>
+			<tr>
+					<td>과제</td>
+					<td><strong>하나의</strong> 명확한 일</td>
+					<td>&ldquo;보고서 초안을 쓰라&rdquo;</td>
+			</tr>
+			<tr>
+					<td>입력 자료</td>
+					<td>근거가 될 데이터·문서</td>
+					<td>(붙여 넣거나 검색해 온 자료)</td>
+			</tr>
+			<tr>
+					<td>제약</td>
+					<td>길이, 금지 사항, 범위</td>
+					<td>&ldquo;자료에 없는 수치는 쓰지 않는다&rdquo;</td>
+			</tr>
+			<tr>
+					<td>출력 형식</td>
+					<td>목차, 표, JSON</td>
+					<td>&ldquo;다음 키를 가진 JSON&rdquo;</td>
+			</tr>
+	</tbody>
+</table>
+<p>컨설팅 보고서 같은 <strong>긴 문서</strong>는 한 번에 쓰게 하지 않고 <strong>목차 → 절별 작성 → 검토</strong>로 나누어 시키면 품질이 안정된다.</p>
+<blockquote>
+<p><strong>함정</strong> 질문 한 줄에 모든 것을 기대했다. <strong>입력 자료와 제약, 출력 형식을 빼면</strong> 모델은 그럴듯한 일반론으로 빈칸을 채운다. 같은 요청서(템플릿)를 재사용하면 결과를 <strong>비교</strong>할 수도 있다.</p>
+</blockquote>
+<h2 id="환각hallucination은-없애는-것이-아니라-관리하는-것">환각(hallucination)은 없애는 것이 아니라 관리하는 것<a hidden class="anchor" aria-hidden="true" href="#환각hallucination은-없애는-것이-아니라-관리하는-것">#</a></h2>
+<p>LLM은 <strong>그럴듯한 다음 토큰</strong>을 만들 뿐 사실 여부를 보증하지 않는다. 그래서 자신감 있게 <strong>틀린 말</strong>을 한다.</p>
+<blockquote>
+<p><strong>함정</strong> RLHF나 프롬프트를 잘 다듬으면 환각을 <strong>완전히 없앨 수 있다</strong>고 생각했다. 친절하고 자신 있는 말투는 오히려 <strong>위험을 가린다.</strong> 목표는 제거가 아니라 <strong>입력 · 출력 · 검증 · 실패를 제어</strong>하는 것이다.</p>
+</blockquote>
+<table>
+	<thead>
+			<tr>
+					<th>제어</th>
+					<th>하는 일</th>
+					<th>예</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>입력 제어</strong></td>
+					<td>모델이 쓸 <strong>근거를 주고 범위를 좁힌다</strong></td>
+					<td>검색한 문서만 근거로 답하라(RAG, 9장)</td>
+			</tr>
+			<tr>
+					<td><strong>출력 제어</strong></td>
+					<td>자유 서술을 줄이고 <strong>구조화된 응답</strong>을 유도</td>
+					<td>JSON·스키마, <strong>근거 인용 요구</strong></td>
+			</tr>
+			<tr>
+					<td><strong>검증 제어</strong></td>
+					<td>나온 답을 <strong>코드·규칙으로 확인</strong></td>
+					<td>스키마 검증, 값 범위, 출처 존재 확인</td>
+			</tr>
+			<tr>
+					<td><strong>실패 제어</strong></td>
+					<td>틀렸을 때의 <strong>처리 경로</strong></td>
+					<td>재시도, 사람에게 넘기기, &ldquo;모른다&rdquo; 허용</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> &lsquo;검증 제어&rsquo;를 &ldquo;모델이 답을 고쳐 쓰는 것&quot;으로 생각했다. 핵심은 <strong>모델 바깥의 확인</strong>이다. 모델이 낸 값을 <strong>내가 짠 코드가 검사</strong>하고, 통과하지 못하면 거절하거나 다시 시킨다.</p>
+</blockquote>
+<h3 id="구조화-출력과-검증">구조화 출력과 검증<a hidden class="anchor" aria-hidden="true" href="#구조화-출력과-검증">#</a></h3>
+<p>모델에게 JSON을 요구하고, 받은 뒤 <strong>내 코드가 검사</strong>한다. 말로만 &ldquo;JSON으로 줘&quot;라고 하고 믿으면 안 된다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> json
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>ALLOWED_ROUTES <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;plain&#34;</span>, <span style="color:#e6db74">&#34;excel&#34;</span>, <span style="color:#e6db74">&#34;vector&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">parse_route</span>(raw):
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;모델 출력을 검증해서, 이상하면 안전한 기본값으로 떨어뜨린다&#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">try</span>:
+</span></span><span style="display:flex;"><span>        data <span style="color:#f92672">=</span> json<span style="color:#f92672">.</span>loads(raw)
+</span></span><span style="display:flex;"><span>        route <span style="color:#f92672">=</span> data[<span style="color:#e6db74">&#34;route&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">except</span> (json<span style="color:#f92672">.</span>JSONDecodeError, <span style="color:#a6e22e">KeyError</span>, <span style="color:#a6e22e">TypeError</span>):
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;plain&#34;</span>, <span style="color:#e6db74">&#34;invalid_json&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> route <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> ALLOWED_ROUTES:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;plain&#34;</span>, <span style="color:#e6db74">&#34;unknown_route&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> route, <span style="color:#e6db74">&#34;ok&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> parse_route(<span style="color:#e6db74">&#39;{&#34;route&#34;: &#34;vector&#34;}&#39;</span>) <span style="color:#f92672">==</span> (<span style="color:#e6db74">&#34;vector&#34;</span>, <span style="color:#e6db74">&#34;ok&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> parse_route(<span style="color:#e6db74">&#39;{&#34;route&#34;: &#34;delete_all&#34;}&#39;</span>) <span style="color:#f92672">==</span> (<span style="color:#e6db74">&#34;plain&#34;</span>, <span style="color:#e6db74">&#34;unknown_route&#34;</span>)    <span style="color:#75715e"># 허용 목록 밖의 값은 거절</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> parse_route(<span style="color:#e6db74">&#34;vector라고 생각합니다&#34;</span>) <span style="color:#f92672">==</span> (<span style="color:#e6db74">&#34;plain&#34;</span>, <span style="color:#e6db74">&#34;invalid_json&#34;</span>)          <span style="color:#75715e"># 설명문은 구조가 아니다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> parse_route(<span style="color:#e6db74">&#39;{&#34;router&#34;: &#34;vector&#34;}&#39;</span>) <span style="color:#f92672">==</span> (<span style="color:#e6db74">&#34;plain&#34;</span>, <span style="color:#e6db74">&#34;invalid_json&#34;</span>)          <span style="color:#75715e"># 키 이름이 틀리면 실패</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 프롬프트 예시에는 <code>{&quot;route&quot;:&quot;plain&quot;}</code>이라고 써 놓고 코드에서는 <code>result['router']</code>로 읽어 <strong>키 이름이 어긋났다.</strong> 모델 출력의 <strong>형식 계약</strong>(키 이름, 허용 값)은 프롬프트와 파싱 코드가 <strong>한 곳의 정의</strong>를 공유해야 한다. 허용 목록에 없는 값은 실행하지 않는다.</p>
+</blockquote>
+<h3 id="근거를-요구하고-확인한다">근거를 요구하고 확인한다<a hidden class="anchor" aria-hidden="true" href="#근거를-요구하고-확인한다">#</a></h3>
+<blockquote>
+<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>아래 [자료]에 있는 내용만 근거로 답하라.
+</span></span><span style="display:flex;"><span>답변의 각 주장 뒤에 근거가 된 문장을 [근거: &#34;…&#34;]로 인용하라.
+</span></span><span style="display:flex;"><span>[자료]에 답이 없으면 &#34;자료에 없음&#34;이라고만 답하라.
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">check_citations</span>(answer, source):
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;인용한 문장이 실제로 자료에 있는지 확인한다&#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">import</span> re
+</span></span><span style="display:flex;"><span>    quotes <span style="color:#f92672">=</span> re<span style="color:#f92672">.</span>findall(<span style="color:#e6db74">r</span><span style="color:#e6db74">&#39;\[근거: &#34;([^&#34;]+)&#34;\]&#39;</span>, answer)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> bool(quotes) <span style="color:#f92672">and</span> all(q <span style="color:#f92672">in</span> source <span style="color:#66d9ef">for</span> q <span style="color:#f92672">in</span> quotes)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>source <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;서울은 대한민국의 수도이다. 부산은 항구 도시이다.&#34;</span>
+</span></span><span style="display:flex;"><span>good <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;서울은 수도이다. [근거: &#34;서울은 대한민국의 수도이다&#34;]&#39;</span>
+</span></span><span style="display:flex;"><span>bad <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;서울은 인구가 천만이다. [근거: &#34;서울의 인구는 천만이다&#34;]&#39;</span>      <span style="color:#75715e"># 자료에 없는 문장을 지어냈다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> check_citations(good, source) <span style="color:#f92672">and</span> <span style="color:#f92672">not</span> check_citations(bad, source)
+</span></span></code></pre></div><p>인용이 있다고 해서 <strong>참</strong>인 것은 아니다. 위 검사는 &ldquo;<strong>자료에 실제로 있는 문장인가</strong>&ldquo;만 확인한다. 의미가 맞는지는 별도 판단이 필요하다.</p>
+<h2 id="rlhf-좋은-답과-나쁜-답을-사람이-가르친다">RLHF: 좋은 답과 나쁜 답을 사람이 가르친다<a hidden class="anchor" aria-hidden="true" href="#rlhf-좋은-답과-나쁜-답을-사람이-가르친다">#</a></h2>
+<p>RLHF(사람의 피드백을 통한 강화학습)는 <strong>같은 질문의 여러 답을 사람이 비교해서 더 나은 쪽을 고르고</strong>, 그 선호를 모델이 따르도록 학습시킨다. 그래서 <strong>친절하고 도움이 되는</strong> 말투가 학습된다.</p>
+<blockquote>
+<p><strong>함정</strong> RLHF가 <strong>사실성</strong>을 보증한다고 생각했다. 사람이 고른 것은 <strong>선호되는 답</strong>이다. 자연스럽고 자신 있게 쓴 틀린 답이 선호될 수도 있다. RLHF는 말투와 안전성을 다듬지만, <strong>사실 확인은 별도의 장치</strong>(근거, 검증)로 해야 한다.</p>
+</blockquote>
+<h2 id="프롬프트-안에서-코드를-믿지-않는다-보강">프롬프트 안에서 코드를 믿지 않는다 [보강]<a hidden class="anchor" aria-hidden="true" href="#프롬프트-안에서-코드를-믿지-않는다-보강">#</a></h2>
+<p>LLM이 만든 <strong>SQL, 코드, 명령</strong>은 그대로 실행하지 않는다. 특히 <strong>읽기 전용 질의만 허용</strong>하는 것처럼 <strong>경계</strong>를 코드로 둔다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> re
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">is_read_only_sql</span>(sql):
+</span></span><span style="display:flex;"><span>    s <span style="color:#f92672">=</span> sql<span style="color:#f92672">.</span>strip()<span style="color:#f92672">.</span>rstrip(<span style="color:#e6db74">&#34;;&#34;</span>)<span style="color:#f92672">.</span>lower()
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> <span style="color:#e6db74">&#34;;&#34;</span> <span style="color:#f92672">in</span> s:                                    <span style="color:#75715e"># 여러 문장은 거절</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">False</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> bool(re<span style="color:#f92672">.</span><span style="color:#66d9ef">match</span>(<span style="color:#e6db74">r</span><span style="color:#e6db74">&#34;^(select|with)\b&#34;</span>, s)) <span style="color:#f92672">and</span> <span style="color:#f92672">not</span> re<span style="color:#f92672">.</span>search(
+</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">r</span><span style="color:#e6db74">&#34;\b(insert|update|delete|drop|alter|create|truncate|attach|pragma)\b&#34;</span>, s)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> is_read_only_sql(<span style="color:#e6db74">&#34;SELECT * FROM employees WHERE team = &#39;AI&#39;&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#f92672">not</span> is_read_only_sql(<span style="color:#e6db74">&#34;DROP TABLE employees&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#f92672">not</span> is_read_only_sql(<span style="color:#e6db74">&#34;SELECT 1; DELETE FROM employees&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#f92672">not</span> is_read_only_sql(<span style="color:#e6db74">&#34;select * from t where a = (delete from t)&#34;</span>)
+</span></span></code></pre></div><p>이 검사만으로 충분하지는 않다. <strong>읽기 전용 DB 계정</strong>을 쓰고, 실행 시간·결과 크기를 제한하는 <strong>여러 겹의 경계</strong>를 둔다. 프롬프트로 &ldquo;삭제하지 마라&quot;고 <strong>부탁하는 것은 경계가 아니다.</strong></p>
+<h2 id="ai에게-프로젝트의-구조를-맡기지-않는다">AI에게 프로젝트의 구조를 맡기지 않는다<a hidden class="anchor" aria-hidden="true" href="#ai에게-프로젝트의-구조를-맡기지-않는다">#</a></h2>
+<p>LLM이 코드를 대신 써 주는 시대에도, <strong>구조(경계·상태·실패 처리)</strong> 를 정하는 책임은 사람에게 있다. 모델의 출력은 <strong>결정적(deterministic)인 틀 안에서</strong> 쓰이게 하고, 틀 자체를 LLM이 바꾸게 두지 않는다. 구조를 AI에게 맡기면 <strong>다음 실행에서 다른 구조</strong>가 나올 수 있고, 어디서 틀렸는지 추적할 수 없다.</p>
+<h2 id="서로-다른-관점의-llm에게-검토시키기">서로 다른 관점의 LLM에게 검토시키기<a hidden class="anchor" aria-hidden="true" href="#서로-다른-관점의-llm에게-검토시키기">#</a></h2>
+<p>같은 실험을 <strong>여러 LLM(또는 여러 관점의 프롬프트)</strong> 에게 검토시키면 서로 <strong>다른 곳</strong>을 짚는다. 이는 쓸모 있지만, 합의가 곧 정답은 아니다. 검토 의견은 <strong>내가 직접 재현하거나 검증</strong>한 뒤에 채택한다(6.7의 &ldquo;남의 결론은 가정&rdquo;).</p>
+<blockquote>
+<p>출처: 내 글 — 할루시네이션 제어(2026-06-09), RLHF 좋은 답과 나쁜 답(2026-06-09), 컨설팅 보고서 작성 프롬프트(2026-06-11), 공식 문서·LLM 설계와 원본 구조(2026-06-08), SQL 프롬프트 경계 확인(2026-09-23), Synapse mini — AI에게 프로젝트의 구조를 맡기지 않기(2026-09-20), Kaggle House Prices — 네 가지 LLM 리뷰 관점(2026-07-06). 내 노트 — LLM Router와 worker 융합(2026-09-30). 보강: 구조화 출력 검증, 인용 확인, 읽기 전용 SQL 경계(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 환각은 없애는 것이 아니라 관리한다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 질문 한 줄에 모든 것을 기대했다. / RLHF나 프롬프트를 잘 다듬으면 환각을 완전히 없앨 수 있다고 생각했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/llm-ref-04-serving-streaming/">서비스화와 스트리밍 — 요청 받기, 추론, 조각 내보내기는 다른 일이다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/llm-ref-02-model-files-runtimes/">모델 파일과 실행 환경 — 원본 구조를 이해하고, 실행 도구를 고른다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/llm-ref-04-serving-streaming/">서비스화와 스트리밍 — 요청 받기, 추론, 조각 내보내기는 다른 일이다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/llm-ref-00-hub/">LLM·생성 AI — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/llm/">Llm</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%B6%9C%EB%A0%A5-%EC%A0%9C%EC%96%B4/">프롬프트와 출력 제어</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/llm-ref-05-evaluation-llmops/">
+    <span class="title">« Prev</span>
+    <span>평가와 LLMOps — 공식 문서가 없는 구조는 내 기준으로 검증한다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/dl-ref-03-frameworks/">
+    <span class="title">Next »</span>
+    <span>PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

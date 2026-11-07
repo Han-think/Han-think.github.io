@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>하드웨어와 메모리 — weight만이 아니라 KV 캐시를 더해 계산한다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, 로컬AI, 하드웨어와 메모리">
+<meta name="description" content="weight만이 아니라 KV 캐시를 더해 계산한다. 함정 문자열만 &#34;cuda&#34; → &#34;xpu&#34;로 바꾸면 같은 코드가 돈다고 생각했다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/localai-ref-03-hardware-memory/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/localai-ref-03-hardware-memory/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/localai-ref-03-hardware-memory/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="하드웨어와 메모리 — weight만이 아니라 KV 캐시를 더해 계산한다">
+  <meta property="og:description" content="weight만이 아니라 KV 캐시를 더해 계산한다. 함정 문자열만 &#34;cuda&#34; → &#34;xpu&#34;로 바꾸면 같은 코드가 돈다고 생각했다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-06T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-06T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="로컬AI">
+    <meta property="article:tag" content="하드웨어와 메모리">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="하드웨어와 메모리 — weight만이 아니라 KV 캐시를 더해 계산한다">
+  <meta name="twitter:description" content="weight만이 아니라 KV 캐시를 더해 계산한다. 함정 문자열만 &#34;cuda&#34; → &#34;xpu&#34;로 바꾸면 같은 코드가 돈다고 생각했다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "하드웨어와 메모리 — weight만이 아니라 KV 캐시를 더해 계산한다",
+      "item": "https://Han-think.github.io/learning/localai-ref-03-hardware-memory/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "하드웨어와 메모리 — weight만이 아니라 KV 캐시를 더해 계산한다",
+  "name": "하드웨어와 메모리 — weight만이 아니라 KV 캐시를 더해 계산한다",
+  "description": "weight만이 아니라 KV 캐시를 더해 계산한다. 함정 문자열만 \"cuda\" → \"xpu\"로 바꾸면 같은 코드가 돈다고 생각했다.",
+  "keywords": [
+    "레퍼런스북", "로컬AI", "하드웨어와 메모리"
+  ],
+  "articleBody": "목차 GPU 백엔드는 제조사마다 다르다 메모리는 weight만이 아니다 메모리가 모자랄 때 컨테이너에서는 CPU로 돌린다 [내 실습] 속도를 재는 법 [보강] 총평 GPU 백엔드는 제조사마다 다르다 백엔드 대상 비고 CUDA NVIDIA GPU PyTorch·llama.cpp·vLLM의 가장 넓은 지원 XPU (oneAPI/IPEX) Intel GPU(Arc 등) PyTorch의 Intel 경로, 버전·드라이버·연산 지원에 민감 Vulkan 여러 제조사 GPU llama.cpp가 쓰는 범용 경로(LM Studio에서 Intel Arc에 사용) Metal Apple Silicon CPU 어디서나 느리지만 항상 동작, 컨테이너 실습용으로도 함정 문자열만 \"cuda\" → \"xpu\"로 바꾸면 같은 코드가 돈다고 생각했다. 둘은 같은 자리의 다른 백엔드지만, PyTorch 빌드, 드라이버, 모델 구조, 데이터 타입(dtype), 연산자 지원, GPU 메모리가 모두 결과에 영향을 준다. 옮길 때는 작은 모델·짧은 입력으로 동작부터 확인한다.\n메모리는 weight만이 아니다 모델을 메모리에 올릴 때 필요한 것:\n필요 메모리 ≈ weight(양자화 크기) + KV 캐시(문맥 길이에 비례) + 런타임 오버헤드·활성값 weight 파라미터 수 × 비트 / 8(8.2). 4비트 양자화한 7B 모델은 약 3.5GB다.\nKV 캐시 생성할 때 앞 토큰들의 key/value를 저장해 두는 공간이다. 문맥이 길수록, 동시 요청이 많을수록 커진다.\nKV 캐시 = 2(K와 V) × 층 수 × KV 헤드 수 × 헤드 차원 × 문맥 길이 × 원소당 바이트 def kv_cache_bytes(layers, kv_heads, head_dim, context, bytes_per=2, batch=1): return 2 * layers * kv_heads * head_dim * context * bytes_per * batch GIB = 1024 ** 3 base = kv_cache_bytes(layers=32, kv_heads=8, head_dim=128, context=8192) # fp16, 문맥 8K assert base == 1 * GIB # 정확히 1 GiB assert kv_cache_bytes(32, 8, 128, 32768) == 4 * GIB # 문맥 4배 → 4배 assert kv_cache_bytes(32, 8, 128, 8192, batch=4) == 4 * GIB # 동시 4요청 → 4배 assert kv_cache_bytes(32, 8, 128, 8192, bytes_per=1) == GIB // 2 # KV를 8비트로 줄이면 절반 def total_gb(params_b, bits, kv_bytes, overhead_gb=1.0): return params_b * bits / 8 + kv_bytes / 1e9 + overhead_gb fits = lambda need_gb, vram_gb: need_gb \u003c= vram_gb need = total_gb(7, 4, base) assert round(need, 2) == 5.57 # 3.5 + 1.07 + 1.0 assert fits(need, 8) and not fits(total_gb(7, 4, kv_cache_bytes(32, 8, 128, 131072)), 8) # 문맥 128K면 8GB에 안 들어간다 함정 모델 파일이 4GB니까 VRAM 8GB에 여유롭다고 판단했다. 문맥을 길게 쓰면 KV 캐시가 weight보다 커질 수 있다. 위 계산처럼 문맥 길이를 늘리면 같은 모델도 메모리에 안 들어간다. “이 모델\"이 아니라 “이 모델 + 이 문맥 길이 + 동시 요청 수” 로 판단한다.\n메모리가 모자랄 때 방법 효과 대가 더 낮은 비트로 양자화 weight 감소 품질 저하 가능 문맥 길이 줄이기 KV 캐시 감소 긴 입력 불가 일부 층을 CPU로 오프로드 VRAM 절약 속도가 크게 떨어진다 작은 모델 전체 감소 능력 저하 KV 캐시 양자화 KV 감소 약간의 품질 저하 속도는 GPU에 올라간 층의 비율에 크게 좌우된다. 일부만 올라가면 느린 CPU 구간이 병목이 된다.\n컨테이너에서는 CPU로 돌린다 [내 실습] Docker Desktop(Windows)에서 Ollama를 돌린 실습은 CPU 구성이었다(ollama ps가 100% CPU). Intel Arc GPU는 LM Studio 개인 작업에 유지했다. --gpus=all은 NVIDIA 경로이므로 Intel GPU와 혼동하지 않는다.\n함정 “GPU가 있으니 컨테이너 안의 모델도 GPU를 쓰겠지\"라고 생각했다. 컨테이너가 어떤 장치를 받는지는 별도 설정이다. 실제로 어디서 도는지는 ollama ps·런타임 로그로 확인한다(8.4의 “시작 로그에 장치를 남긴다”).\n속도를 재는 법 [보강] 첫 토큰까지 시간(TTFT): 모델 로드·프롬프트 처리 시간. 워밍업(첫 호출)은 느리다. 초당 토큰 수(tokens/s): 생성 속도. 같은 입력·같은 설정으로 여러 번 재고, 첫 호출은 제외한다. import statistics as st def summarize(samples_ms, skip_warmup=1): xs = samples_ms[skip_warmup:] return {\"median_ms\": st.median(xs), \"n\": len(xs)} runs = [5200, 700, 650, 690, 720] # 첫 호출은 모델 로드로 오래 걸린다 assert summarize(runs)[\"median_ms\"] == 695 assert summarize(runs, skip_warmup=0)[\"median_ms\"] == 700 and summarize(runs, 0)[\"n\"] == 5 출처: 내 글 — GPU 스택 차이와 실행 경로의 오해(2026-09-14), Intel Arc CPU 추론과 임베딩(2026-10-13). 내 노트 — CUDA 환경을 Intel XPU와 LM Studio로 옮겨 이해하기(2026-09-14), Intel Arc·CPU 추론과 임베딩(2026-10-13), Docker Ollama 포트와 CPU 구성(2026-10-13~15). 보강: KV 캐시 계산식, 메모리 적합성 판단, 지연 측정(코드 실행 검증).\n총평 이 글의 한 줄: weight만이 아니라 KV 캐시를 더해 계산한다\n내가 틀린 곳: 문자열만 “cuda” → “xpu\"로 바꾸면 같은 코드가 돈다고 생각했다. / 모델 파일이 4GB니까 VRAM 8GB에 여유롭다고 판단했다.\n이어서: 컨테이너와 네트워크 — localhost는 프로세스가 도는 곳을 가리킨다\n이전 글: 실행 엔진과 API — 같은 GPU도 누가 runtime을 소유하느냐가 전부다\n다음 글: 컨테이너와 네트워크 — localhost는 프로세스가 도는 곳을 가리킨다\n연재 안내: 로컬 AI 운영 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "677",
+  "inLanguage": "en",
+  "datePublished": "2026-11-06T00:00:00Z",
+  "dateModified": "2026-11-06T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/localai-ref-03-hardware-memory/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      하드웨어와 메모리 — weight만이 아니라 KV 캐시를 더해 계산한다
+    </h1>
+    <div class="post-description">
+      weight만이 아니라 KV 캐시를 더해 계산한다. 함정 문자열만 &#34;cuda&#34; → &#34;xpu&#34;로 바꾸면 같은 코드가 돈다고 생각했다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>4 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#gpu-%EB%B0%B1%EC%97%94%EB%93%9C%EB%8A%94-%EC%A0%9C%EC%A1%B0%EC%82%AC%EB%A7%88%EB%8B%A4-%EB%8B%A4%EB%A5%B4%EB%8B%A4">GPU 백엔드는 제조사마다 다르다</a></li>
+<li><a href="#%EB%A9%94%EB%AA%A8%EB%A6%AC%EB%8A%94-weight%EB%A7%8C%EC%9D%B4-%EC%95%84%EB%8B%88%EB%8B%A4">메모리는 weight만이 아니다</a></li>
+<li><a href="#%EB%A9%94%EB%AA%A8%EB%A6%AC%EA%B0%80-%EB%AA%A8%EC%9E%90%EB%9E%84-%EB%95%8C">메모리가 모자랄 때</a></li>
+<li><a href="#%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%EC%97%90%EC%84%9C%EB%8A%94-cpu%EB%A1%9C-%EB%8F%8C%EB%A6%B0%EB%8B%A4-%EB%82%B4-%EC%8B%A4%EC%8A%B5">컨테이너에서는 CPU로 돌린다 [내 실습]</a></li>
+<li><a href="#%EC%86%8D%EB%8F%84%EB%A5%BC-%EC%9E%AC%EB%8A%94-%EB%B2%95-%EB%B3%B4%EA%B0%95">속도를 재는 법 [보강]</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<h2 id="gpu-백엔드는-제조사마다-다르다">GPU 백엔드는 제조사마다 다르다<a hidden class="anchor" aria-hidden="true" href="#gpu-백엔드는-제조사마다-다르다">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>백엔드</th>
+					<th>대상</th>
+					<th>비고</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>CUDA</strong></td>
+					<td>NVIDIA GPU</td>
+					<td>PyTorch·llama.cpp·vLLM의 가장 넓은 지원</td>
+			</tr>
+			<tr>
+					<td><strong>XPU</strong> (oneAPI/IPEX)</td>
+					<td>Intel GPU(Arc 등)</td>
+					<td>PyTorch의 Intel 경로, <strong>버전·드라이버·연산 지원</strong>에 민감</td>
+			</tr>
+			<tr>
+					<td><strong>Vulkan</strong></td>
+					<td>여러 제조사 GPU</td>
+					<td>llama.cpp가 쓰는 범용 경로(LM Studio에서 Intel Arc에 사용)</td>
+			</tr>
+			<tr>
+					<td><strong>Metal</strong></td>
+					<td>Apple Silicon</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td><strong>CPU</strong></td>
+					<td>어디서나</td>
+					<td>느리지만 <strong>항상 동작</strong>, 컨테이너 실습용으로도</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p><strong>함정</strong> 문자열만 <code>&quot;cuda&quot;</code> → <code>&quot;xpu&quot;</code>로 바꾸면 같은 코드가 돈다고 생각했다. 둘은 <strong>같은 자리의 다른 백엔드</strong>지만, <strong>PyTorch 빌드, 드라이버, 모델 구조, 데이터 타입(dtype), 연산자 지원, GPU 메모리</strong>가 모두 결과에 영향을 준다. 옮길 때는 작은 모델·짧은 입력으로 <strong>동작부터 확인</strong>한다.</p>
+</blockquote>
+<h2 id="메모리는-weight만이-아니다">메모리는 weight만이 아니다<a hidden class="anchor" aria-hidden="true" href="#메모리는-weight만이-아니다">#</a></h2>
+<p>모델을 메모리에 올릴 때 필요한 것:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>필요 메모리 ≈ weight(양자화 크기) + KV 캐시(문맥 길이에 비례) + 런타임 오버헤드·활성값
+</span></span></code></pre></div><h3 id="weight">weight<a hidden class="anchor" aria-hidden="true" href="#weight">#</a></h3>
+<p><code>파라미터 수 × 비트 / 8</code>(<a href="/learning/llm-ref-02-model-files-runtimes/">8.2</a>). 4비트 양자화한 7B 모델은 약 3.5GB다.</p>
+<h3 id="kv-캐시">KV 캐시<a hidden class="anchor" aria-hidden="true" href="#kv-캐시">#</a></h3>
+<p>생성할 때 <strong>앞 토큰들의 key/value</strong>를 저장해 두는 공간이다. <strong>문맥이 길수록, 동시 요청이 많을수록</strong> 커진다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>KV 캐시 = 2(K와 V) × 층 수 × KV 헤드 수 × 헤드 차원 × 문맥 길이 × 원소당 바이트
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">kv_cache_bytes</span>(layers, kv_heads, head_dim, context, bytes_per<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>, batch<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> layers <span style="color:#f92672">*</span> kv_heads <span style="color:#f92672">*</span> head_dim <span style="color:#f92672">*</span> context <span style="color:#f92672">*</span> bytes_per <span style="color:#f92672">*</span> batch
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>GIB <span style="color:#f92672">=</span> <span style="color:#ae81ff">1024</span> <span style="color:#f92672">**</span> <span style="color:#ae81ff">3</span>
+</span></span><span style="display:flex;"><span>base <span style="color:#f92672">=</span> kv_cache_bytes(layers<span style="color:#f92672">=</span><span style="color:#ae81ff">32</span>, kv_heads<span style="color:#f92672">=</span><span style="color:#ae81ff">8</span>, head_dim<span style="color:#f92672">=</span><span style="color:#ae81ff">128</span>, context<span style="color:#f92672">=</span><span style="color:#ae81ff">8192</span>)       <span style="color:#75715e"># fp16, 문맥 8K</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> base <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">*</span> GIB                                                          <span style="color:#75715e"># 정확히 1 GiB</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> kv_cache_bytes(<span style="color:#ae81ff">32</span>, <span style="color:#ae81ff">8</span>, <span style="color:#ae81ff">128</span>, <span style="color:#ae81ff">32768</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">4</span> <span style="color:#f92672">*</span> GIB                              <span style="color:#75715e"># 문맥 4배 → 4배</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> kv_cache_bytes(<span style="color:#ae81ff">32</span>, <span style="color:#ae81ff">8</span>, <span style="color:#ae81ff">128</span>, <span style="color:#ae81ff">8192</span>, batch<span style="color:#f92672">=</span><span style="color:#ae81ff">4</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">4</span> <span style="color:#f92672">*</span> GIB                      <span style="color:#75715e"># 동시 4요청 → 4배</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> kv_cache_bytes(<span style="color:#ae81ff">32</span>, <span style="color:#ae81ff">8</span>, <span style="color:#ae81ff">128</span>, <span style="color:#ae81ff">8192</span>, bytes_per<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">==</span> GIB <span style="color:#f92672">//</span> <span style="color:#ae81ff">2</span>                 <span style="color:#75715e"># KV를 8비트로 줄이면 절반</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">total_gb</span>(params_b, bits, kv_bytes, overhead_gb<span style="color:#f92672">=</span><span style="color:#ae81ff">1.0</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> params_b <span style="color:#f92672">*</span> bits <span style="color:#f92672">/</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">+</span> kv_bytes <span style="color:#f92672">/</span> <span style="color:#ae81ff">1e9</span> <span style="color:#f92672">+</span> overhead_gb
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>fits <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> need_gb, vram_gb: need_gb <span style="color:#f92672">&lt;=</span> vram_gb
+</span></span><span style="display:flex;"><span>need <span style="color:#f92672">=</span> total_gb(<span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">4</span>, base)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> round(need, <span style="color:#ae81ff">2</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">5.57</span>                      <span style="color:#75715e"># 3.5 + 1.07 + 1.0</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> fits(need, <span style="color:#ae81ff">8</span>) <span style="color:#f92672">and</span> <span style="color:#f92672">not</span> fits(total_gb(<span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">4</span>, kv_cache_bytes(<span style="color:#ae81ff">32</span>, <span style="color:#ae81ff">8</span>, <span style="color:#ae81ff">128</span>, <span style="color:#ae81ff">131072</span>)), <span style="color:#ae81ff">8</span>)    <span style="color:#75715e"># 문맥 128K면 8GB에 안 들어간다</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 모델 파일이 4GB니까 VRAM 8GB에 여유롭다고 판단했다. 문맥을 길게 쓰면 <strong>KV 캐시가 weight보다 커질 수</strong> 있다. 위 계산처럼 문맥 길이를 늘리면 같은 모델도 메모리에 안 들어간다. <strong>&ldquo;이 모델&quot;이 아니라 &ldquo;이 모델 + 이 문맥 길이 + 동시 요청 수&rdquo;</strong> 로 판단한다.</p>
+</blockquote>
+<h2 id="메모리가-모자랄-때">메모리가 모자랄 때<a hidden class="anchor" aria-hidden="true" href="#메모리가-모자랄-때">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>방법</th>
+					<th>효과</th>
+					<th>대가</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>더 낮은 비트로 양자화</td>
+					<td>weight 감소</td>
+					<td>품질 저하 가능</td>
+			</tr>
+			<tr>
+					<td>문맥 길이 줄이기</td>
+					<td>KV 캐시 감소</td>
+					<td>긴 입력 불가</td>
+			</tr>
+			<tr>
+					<td><strong>일부 층을 CPU로 오프로드</strong></td>
+					<td>VRAM 절약</td>
+					<td><strong>속도가 크게 떨어진다</strong></td>
+			</tr>
+			<tr>
+					<td>작은 모델</td>
+					<td>전체 감소</td>
+					<td>능력 저하</td>
+			</tr>
+			<tr>
+					<td>KV 캐시 양자화</td>
+					<td>KV 감소</td>
+					<td>약간의 품질 저하</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p>속도는 <strong>GPU에 올라간 층의 비율</strong>에 크게 좌우된다. 일부만 올라가면 느린 CPU 구간이 병목이 된다.</p>
+</blockquote>
+<h2 id="컨테이너에서는-cpu로-돌린다-내-실습">컨테이너에서는 CPU로 돌린다 [내 실습]<a hidden class="anchor" aria-hidden="true" href="#컨테이너에서는-cpu로-돌린다-내-실습">#</a></h2>
+<p>Docker Desktop(Windows)에서 Ollama를 돌린 실습은 <strong>CPU 구성</strong>이었다(<code>ollama ps</code>가 <code>100% CPU</code>). Intel Arc GPU는 <strong>LM Studio 개인 작업에 유지</strong>했다. <code>--gpus=all</code>은 <strong>NVIDIA 경로</strong>이므로 Intel GPU와 혼동하지 않는다.</p>
+<blockquote>
+<p><strong>함정</strong> &ldquo;GPU가 있으니 컨테이너 안의 모델도 GPU를 쓰겠지&quot;라고 생각했다. <strong>컨테이너가 어떤 장치를 받는지는 별도 설정</strong>이다. 실제로 어디서 도는지는 <code>ollama ps</code>·런타임 로그로 확인한다(8.4의 &ldquo;시작 로그에 장치를 남긴다&rdquo;).</p>
+</blockquote>
+<h2 id="속도를-재는-법-보강">속도를 재는 법 [보강]<a hidden class="anchor" aria-hidden="true" href="#속도를-재는-법-보강">#</a></h2>
+<ul>
+<li><strong>첫 토큰까지 시간(TTFT)</strong>: 모델 로드·프롬프트 처리 시간. <strong>워밍업</strong>(첫 호출)은 느리다.</li>
+<li><strong>초당 토큰 수(tokens/s)</strong>: 생성 속도.</li>
+<li>같은 입력·같은 설정으로 <strong>여러 번</strong> 재고, 첫 호출은 제외한다.</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> statistics <span style="color:#66d9ef">as</span> st
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">summarize</span>(samples_ms, skip_warmup<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>    xs <span style="color:#f92672">=</span> samples_ms[skip_warmup:]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;median_ms&#34;</span>: st<span style="color:#f92672">.</span>median(xs), <span style="color:#e6db74">&#34;n&#34;</span>: len(xs)}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>runs <span style="color:#f92672">=</span> [<span style="color:#ae81ff">5200</span>, <span style="color:#ae81ff">700</span>, <span style="color:#ae81ff">650</span>, <span style="color:#ae81ff">690</span>, <span style="color:#ae81ff">720</span>]                    <span style="color:#75715e"># 첫 호출은 모델 로드로 오래 걸린다</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> summarize(runs)[<span style="color:#e6db74">&#34;median_ms&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">695</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> summarize(runs, skip_warmup<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>)[<span style="color:#e6db74">&#34;median_ms&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">700</span> <span style="color:#f92672">and</span> summarize(runs, <span style="color:#ae81ff">0</span>)[<span style="color:#e6db74">&#34;n&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">5</span>
+</span></span></code></pre></div><blockquote>
+<p>출처: 내 글 — GPU 스택 차이와 실행 경로의 오해(2026-09-14), Intel Arc CPU 추론과 임베딩(2026-10-13). 내 노트 — CUDA 환경을 Intel XPU와 LM Studio로 옮겨 이해하기(2026-09-14), Intel Arc·CPU 추론과 임베딩(2026-10-13), Docker Ollama 포트와 CPU 구성(2026-10-13~15). 보강: KV 캐시 계산식, 메모리 적합성 판단, 지연 측정(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> weight만이 아니라 KV 캐시를 더해 계산한다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> 문자열만 &ldquo;cuda&rdquo; → &ldquo;xpu&quot;로 바꾸면 같은 코드가 돈다고 생각했다. / 모델 파일이 4GB니까 VRAM 8GB에 여유롭다고 판단했다.</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/localai-ref-04-containers-network/">컨테이너와 네트워크 — <code>localhost</code>는 프로세스가 도는 곳을 가리킨다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/localai-ref-02-runtimes/">실행 엔진과 API — 같은 GPU도 누가 runtime을 소유하느냐가 전부다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/localai-ref-04-containers-network/">컨테이너와 네트워크 — <code>localhost</code>는 프로세스가 도는 곳을 가리킨다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/localai-ref-00-hub/">로컬 AI 운영 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EB%A1%9C%EC%BB%ACai/">로컬AI</a></li>
+      <li><a href="https://Han-think.github.io/tags/%ED%95%98%EB%93%9C%EC%9B%A8%EC%96%B4%EC%99%80-%EB%A9%94%EB%AA%A8%EB%A6%AC/">하드웨어와 메모리</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/localai-ref-04-containers-network/">
+    <span class="title">« Prev</span>
+    <span>컨테이너와 네트워크 — `localhost`는 프로세스가 도는 곳을 가리킨다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/rag-ref-07-adaptive-service/">
+    <span class="title">Next »</span>
+    <span>Adaptive RAG와 서비스 — 경로를 고르고, 확인한 시점을 적는다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

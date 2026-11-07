@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다 | Han-think Blog</title>
+<meta name="keywords" content="레퍼런스북, RAG, 검색">
+<meta name="description" content="임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다. 검색 품질 문제는 한 번에 하나만 바꿔서 원인을 찾는다.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/learning/rag-ref-03-retrieval/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/rag-ref-03-retrieval/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/learning/rag-ref-03-retrieval/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다">
+  <meta property="og:description" content="임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다. 검색 품질 문제는 한 번에 하나만 바꿔서 원인을 찾는다.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="learning">
+    <meta property="article:published_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-05T00:00:00+00:00">
+    <meta property="article:tag" content="레퍼런스북">
+    <meta property="article:tag" content="RAG">
+    <meta property="article:tag" content="검색">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다">
+  <meta name="twitter:description" content="임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다. 검색 품질 문제는 한 번에 하나만 바꿔서 원인을 찾는다.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "학습 기록",
+      "item": "https://Han-think.github.io/learning/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다",
+      "item": "https://Han-think.github.io/learning/rag-ref-03-retrieval/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다",
+  "name": "검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다",
+  "description": "임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다. 검색 품질 문제는 한 번에 하나만 바꿔서 원인을 찾는다.",
+  "keywords": [
+    "레퍼런스북", "RAG", "검색"
+  ],
+  "articleBody": "목차 검색 결과를 바꾸는 원인은 하나가 아니다 top-k: 많이 가져온다고 정확해지지 않는다 임베딩 모델의 언어 적합성 메타데이터로 조건 검색 하이브리드 검색: 키워드와 벡터를 섞는다 검색 품질을 재는 법 [보강] 총평 검색 품질 문제는 한 번에 하나만 바꿔서 원인을 찾는다. chunk, 임베딩 모델, 질문, k, 필터를 한꺼번에 바꾸면 무엇이 효과였는지 알 수 없다.\n검색 결과를 바꾸는 원인은 하나가 아니다 설정 어느 단계 바꾸는 것 chunk size / overlap 색인 전 검색 후보의 단위 (9.2) 임베딩 모델 색인·질의 의미를 숫자로 바꾸는 방식(언어 적합성) 질문(query) 질의 찾는 말 top-k 질의 몇 개를 가져오나 메타데이터 필터 질의 어디서 찾나 문제가 생기면 다음 순서로 분리해서 본다.\n① 정답 청크가 색인에 존재하나? (청킹이 정답을 쪼개지 않았나) ② 질문을 바꿔 보면 찾아지나? (질문 표현의 문제인가) ③ 임베딩 모델을 바꾸면? (언어·도메인 적합성) ④ k를 늘리면 후보에 들어오나? (순위의 문제인가) top-k: 많이 가져온다고 정확해지지 않는다 from math import sqrt from collections import Counter def embed(text, vocab): c = Counter(text.split()) return [c.get(w, 0) for w in vocab] def cosine(a, b): dot = sum(x * y for x, y in zip(a, b)) na, nb = sqrt(sum(x * x for x in a)), sqrt(sum(y * y for y in b)) return dot / (na * nb) if na and nb else 0.0 docs = { \"rag\": \"RAG 는 검색 한 자료 를 프롬프트 에 넣어 답한다\", \"embed\": \"임베딩 은 글 을 벡터 로 바꾼다\", \"prompt\": \"프롬프트 는 모델 에 주는 요청서 이다\", \"db\": \"벡터 DB 는 벡터 를 저장 하고 검색 한다\", \"menu\": \"점심 메뉴 는 김치찌개 이다\", } vocab = sorted({w for d in docs.values() for w in d.split()}) index = {k: embed(v, vocab) for k, v in docs.items()} def search(q, k): qv = embed(q, vocab) scored = sorted(((cosine(qv, index[d]), d) for d in index), reverse=True) return [(d, round(s, 3)) for s, d in scored[:k]] top1 = search(\"벡터 DB 검색\", 1) top4 = search(\"벡터 DB 검색\", 4) assert top1[0][0] == \"db\" assert [d for d, _ in top4][:1] == [\"db\"] and len(top4) == 4 # k를 늘려도 1등은 같고 assert any(s \u003c 0.2 for _, s in top4) # 뒤쪽에는 관련성이 약한 것이 섞인다 함정 “k를 키우면 검색이 좋아진다\"고 단순화했다. k가 작으면 좋은 후보를 놓치고, 너무 크면 관련 약한 문서가 섞여 LLM을 헷갈리게 한다(프롬프트도 길어진다). k는 정답이 후보에 들어오는지(재현율) 와 잡음의 양(정밀도) 사이의 조절이다.\n함정 검색 결과의 score가 클수록 가까운지, 작을수록 가까운지 라이브러리마다 다르다(코사인 유사도는 클수록, 거리는 작을수록). 사용하는 도구의 metric 방향을 확인하고 비교한다.\n임베딩 모델의 언어 적합성 영어 위주로 학습된 임베딩 모델에 한국어를 넣으면 의미 비슷한 글을 가깝게 만들지 못한다. 다국어·한국어에 강한 임베딩 모델을 쓰고, 색인과 질의에 같은 모델을 써야 한다. 다른 모델의 벡터끼리는 비교할 수 없다.\n함정 임베딩 모델을 바꾸고 기존 색인을 그대로 둔 채 질의만 새 모델로 했더니 결과가 엉망이었다. 모델을 바꾸면 전체를 다시 색인해야 한다.\n메타데이터로 조건 검색 의미 검색은 “비슷한 것\"을 찾고, 메타데이터 필터는 “조건에 맞는 것으로 좁힌다.” 둘을 함께 쓴다.\nchunks = [ {\"id\": 1, \"text\": \"벡터 검색 원리\", \"meta\": {\"subject\": \"ai\", \"year\": 2026}}, {\"id\": 2, \"text\": \"벡터 계산 숙제\", \"meta\": {\"subject\": \"math\", \"year\": 2026}}, {\"id\": 3, \"text\": \"벡터 DB 운영\", \"meta\": {\"subject\": \"ai\", \"year\": 2025}}, ] vocab2 = sorted({w for c in chunks for w in c[\"text\"].split()} | {\"벡터\", \"검색\"}) def search_filtered(q, where, k=2): qv = embed(q, vocab2) pool = [c for c in chunks if all(c[\"meta\"].get(f) == v for f, v in where.items())] # 먼저 좁힌다 scored = sorted(((cosine(qv, embed(c[\"text\"], vocab2)), c[\"id\"]) for c in pool), reverse=True) return [i for _, i in scored[:k]] assert search_filtered(\"벡터 검색\", {}, k=3)[0] == 1 assert set(search_filtered(\"벡터 검색\", {\"subject\": \"ai\"})) == {1, 3} # 과목 필터: 수학 문서는 제외 assert search_filtered(\"벡터 검색\", {\"subject\": \"ai\", \"year\": 2026}) == [1] # 조건을 더하면 더 좁아진다 함정 여러 과목의 PDF를 한 컬렉션에 넣고 질문했더니 다른 과목 문서가 섞여 나왔다. 질문이 어느 범위에 속하는지 알 수 있다면 필터로 범위를 먼저 좁히는 것이 임베딩 모델을 바꾸는 것보다 빠르다. 필터 키(subject 등)는 색인할 때 넣어 두어야 쓸 수 있다(9.2).\n하이브리드 검색: 키워드와 벡터를 섞는다 강점 약점 벡터(의미) 검색 표현이 달라도 뜻이 같으면 찾는다 고유명사·숫자·코드명을 놓칠 수 있다 키워드(BM25) 검색 정확한 단어·번호에 강하다 동의어·표현 변화에 약하다 두 순위를 RRF(Reciprocal Rank Fusion) 로 합친다. 점수의 크기가 아니라 순위를 쓰므로 척도가 다른 두 검색을 안전하게 섞을 수 있다.\nRRF 점수(문서) = Σ 1 / (c + 그 검색에서의 순위) (c는 보통 60) def rrf(rankings, c=60): scores = {} for ranking in rankings: for rank, doc in enumerate(ranking, start=1): scores[doc] = scores.get(doc, 0.0) + 1 / (c + rank) return [d for d, _ in sorted(scores.items(), key=lambda kv: -kv[1])] vector_rank = [\"A\", \"B\", \"C\", \"D\"] # 의미 검색의 순위 keyword_rank = [\"C\", \"A\", \"E\", \"B\"] # 키워드 검색의 순위 fused = rrf([vector_rank, keyword_rank]) assert fused[0] == \"A\" # 두 검색 모두 상위인 문서가 1등 assert set(fused) == {\"A\", \"B\", \"C\", \"D\", \"E\"} assert fused.index(\"A\") \u003c fused.index(\"D\") # 한쪽에만 있고 순위가 낮은 D는 뒤로 재순위화(reranking) 1단계에서 넉넉히(예: 상위 50개) 후보를 모은 뒤, 더 정교한(대신 느린) 모델이 후보만 다시 줄 세워 상위 몇 개를 고른다. 싼 검색으로 넓게 → 비싼 모델로 정밀하게의 2단계 구조다.\ndef two_stage(query, candidates, cheap, expensive, n_first=3, n_final=1): first = sorted(candidates, key=lambda c: -cheap(query, c))[:n_first] return sorted(first, key=lambda c: -expensive(query, c))[:n_final] cheap = lambda q, c: len(set(q.split()) \u0026 set(c.split())) # 단어 겹침 expensive = lambda q, c: cheap(q, c) + (1 if c.startswith(\"정답\") else 0) # 더 정교한 판단(가정) cands = [\"정답 벡터 검색 방법\", \"벡터 검색 일반\", \"검색 엔진 역사\", \"점심 메뉴\"] assert two_stage(\"벡터 검색 방법\", cands, cheap, expensive) == [\"정답 벡터 검색 방법\"] 검색 품질을 재는 법 [보강] 정답 청크를 아는 작은 질문 세트(10~30개)를 만들어 둔다.\ndef hit_at_k(results_per_query, gold, k): \"\"\"상위 k개 안에 정답 청크가 하나라도 있는 질문의 비율\"\"\" hits = sum(1 for q, res in results_per_query.items() if gold[q] in res[:k]) return hits / len(results_per_query) results = {\"q1\": [\"a\", \"b\", \"c\"], \"q2\": [\"x\", \"a\", \"y\"], \"q3\": [\"m\", \"n\", \"o\"]} gold = {\"q1\": \"a\", \"q2\": \"a\", \"q3\": \"z\"} assert hit_at_k(results, gold, 1) == 1 / 3 assert hit_at_k(results, gold, 2) == 2 / 3 assert hit_at_k(results, gold, 3) == 2 / 3 # q3는 어떤 k에서도 못 찾는다 → 청킹/색인 문제 Hit@k가 k를 키워도 안 오르는 질문은 순위 문제가 아니라 색인(청킹·임베딩) 문제다.\n출처: 내 노트 — 임베딩 모델과 top-k: 검색 품질 설정(2026-10-07), 청킹과 검색 단위(2026-10-07), 검색 파이프라인 통합(2026-10-07), BM25·벡터 하이브리드 RRF(2026-10-07), 2단계 재순위화(2026-10-07), Chroma where 검토(2026-09-29), 여러 PDF 과목별 RAG(2026-09-29). 내 글 — PDF RAG 메타데이터 활용과 검색 정밀화(2026-09-29 오후). 보강: top-k·필터·RRF·재순위화·Hit@k 구현(코드 실행 검증).\n총평 이 글의 한 줄: 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다\n내가 틀린 곳: “k를 키우면 검색이 좋아진다\"고 단순화했다. / 검색 결과의 score가 클수록 가까운지, 작을수록 가까운지 라이브러리마다\n이어서: 검색 결과로 답하기 — 근거를 프롬프트에 넣고, 출처를 남긴다\n이전 글: 문서를 검색 단위로 — 청킹은 검색 단위를 설계하는 일이다\n다음 글: 검색 결과로 답하기 — 근거를 프롬프트에 넣고, 출처를 남긴다\n연재 안내: RAG·에이전트·LangChain/LangGraph — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
+  "wordCount" : "1112",
+  "inLanguage": "en",
+  "datePublished": "2026-11-05T00:00:00Z",
+  "dateModified": "2026-11-05T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/learning/rag-ref-03-retrieval/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      검색 — 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다
+    </h1>
+    <div class="post-description">
+      임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다. 검색 품질 문제는 한 번에 하나만 바꿔서 원인을 찾는다.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-05 00:00:00 +0000 UTC'>2026년 11월 5일</span>&nbsp;·&nbsp;<span>6 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li><a href="#%EA%B2%80%EC%83%89-%EA%B2%B0%EA%B3%BC%EB%A5%BC-%EB%B0%94%EA%BE%B8%EB%8A%94-%EC%9B%90%EC%9D%B8%EC%9D%80-%ED%95%98%EB%82%98%EA%B0%80-%EC%95%84%EB%8B%88%EB%8B%A4">검색 결과를 바꾸는 원인은 하나가 아니다</a></li>
+<li><a href="#top-k-%EB%A7%8E%EC%9D%B4-%EA%B0%80%EC%A0%B8%EC%98%A8%EB%8B%A4%EA%B3%A0-%EC%A0%95%ED%99%95%ED%95%B4%EC%A7%80%EC%A7%80-%EC%95%8A%EB%8A%94%EB%8B%A4">top-k: 많이 가져온다고 정확해지지 않는다</a></li>
+<li><a href="#%EC%9E%84%EB%B2%A0%EB%94%A9-%EB%AA%A8%EB%8D%B8%EC%9D%98-%EC%96%B8%EC%96%B4-%EC%A0%81%ED%95%A9%EC%84%B1">임베딩 모델의 언어 적합성</a></li>
+<li><a href="#%EB%A9%94%ED%83%80%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%A1%9C-%EC%A1%B0%EA%B1%B4-%EA%B2%80%EC%83%89">메타데이터로 조건 검색</a></li>
+<li><a href="#%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C-%EA%B2%80%EC%83%89-%ED%82%A4%EC%9B%8C%EB%93%9C%EC%99%80-%EB%B2%A1%ED%84%B0%EB%A5%BC-%EC%84%9E%EB%8A%94%EB%8B%A4">하이브리드 검색: 키워드와 벡터를 섞는다</a></li>
+<li><a href="#%EA%B2%80%EC%83%89-%ED%92%88%EC%A7%88%EC%9D%84-%EC%9E%AC%EB%8A%94-%EB%B2%95-%EB%B3%B4%EA%B0%95">검색 품질을 재는 법 [보강]</a></li>
+<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
+</ul>
+<blockquote>
+<p>검색 품질 문제는 <strong>한 번에 하나만 바꿔서</strong> 원인을 찾는다. chunk, 임베딩 모델, 질문, k, 필터를 한꺼번에 바꾸면 무엇이 효과였는지 알 수 없다.</p>
+</blockquote>
+<h2 id="검색-결과를-바꾸는-원인은-하나가-아니다">검색 결과를 바꾸는 원인은 하나가 아니다<a hidden class="anchor" aria-hidden="true" href="#검색-결과를-바꾸는-원인은-하나가-아니다">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>설정</th>
+					<th>어느 단계</th>
+					<th>바꾸는 것</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>chunk size / overlap</td>
+					<td>색인 전</td>
+					<td>검색 <strong>후보의 단위</strong> (<a href="/learning/rag-ref-02-chunking/">9.2</a>)</td>
+			</tr>
+			<tr>
+					<td>임베딩 모델</td>
+					<td>색인·질의</td>
+					<td><strong>의미를 숫자로 바꾸는 방식</strong>(언어 적합성)</td>
+			</tr>
+			<tr>
+					<td>질문(query)</td>
+					<td>질의</td>
+					<td>찾는 <strong>말</strong></td>
+			</tr>
+			<tr>
+					<td><strong>top-k</strong></td>
+					<td>질의</td>
+					<td><strong>몇 개를</strong> 가져오나</td>
+			</tr>
+			<tr>
+					<td>메타데이터 필터</td>
+					<td>질의</td>
+					<td><strong>어디서</strong> 찾나</td>
+			</tr>
+	</tbody>
+</table>
+<p>문제가 생기면 다음 순서로 <strong>분리</strong>해서 본다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>① 정답 청크가 색인에 존재하나?   (청킹이 정답을 쪼개지 않았나)
+</span></span><span style="display:flex;"><span>② 질문을 바꿔 보면 찾아지나?    (질문 표현의 문제인가)
+</span></span><span style="display:flex;"><span>③ 임베딩 모델을 바꾸면?         (언어·도메인 적합성)
+</span></span><span style="display:flex;"><span>④ k를 늘리면 후보에 들어오나?   (순위의 문제인가)
+</span></span></code></pre></div><h2 id="top-k-많이-가져온다고-정확해지지-않는다">top-k: 많이 가져온다고 정확해지지 않는다<a hidden class="anchor" aria-hidden="true" href="#top-k-많이-가져온다고-정확해지지-않는다">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> math <span style="color:#f92672">import</span> sqrt
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> collections <span style="color:#f92672">import</span> Counter
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">embed</span>(text, vocab):
+</span></span><span style="display:flex;"><span>    c <span style="color:#f92672">=</span> Counter(text<span style="color:#f92672">.</span>split())
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [c<span style="color:#f92672">.</span>get(w, <span style="color:#ae81ff">0</span>) <span style="color:#66d9ef">for</span> w <span style="color:#f92672">in</span> vocab]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">cosine</span>(a, b):
+</span></span><span style="display:flex;"><span>    dot <span style="color:#f92672">=</span> sum(x <span style="color:#f92672">*</span> y <span style="color:#66d9ef">for</span> x, y <span style="color:#f92672">in</span> zip(a, b))
+</span></span><span style="display:flex;"><span>    na, nb <span style="color:#f92672">=</span> sqrt(sum(x <span style="color:#f92672">*</span> x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> a)), sqrt(sum(y <span style="color:#f92672">*</span> y <span style="color:#66d9ef">for</span> y <span style="color:#f92672">in</span> b))
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> dot <span style="color:#f92672">/</span> (na <span style="color:#f92672">*</span> nb) <span style="color:#66d9ef">if</span> na <span style="color:#f92672">and</span> nb <span style="color:#66d9ef">else</span> <span style="color:#ae81ff">0.0</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>docs <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;rag&#34;</span>:   <span style="color:#e6db74">&#34;RAG 는 검색 한 자료 를 프롬프트 에 넣어 답한다&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;embed&#34;</span>: <span style="color:#e6db74">&#34;임베딩 은 글 을 벡터 로 바꾼다&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;prompt&#34;</span>: <span style="color:#e6db74">&#34;프롬프트 는 모델 에 주는 요청서 이다&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;db&#34;</span>:    <span style="color:#e6db74">&#34;벡터 DB 는 벡터 를 저장 하고 검색 한다&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;menu&#34;</span>:  <span style="color:#e6db74">&#34;점심 메뉴 는 김치찌개 이다&#34;</span>,
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>vocab <span style="color:#f92672">=</span> sorted({w <span style="color:#66d9ef">for</span> d <span style="color:#f92672">in</span> docs<span style="color:#f92672">.</span>values() <span style="color:#66d9ef">for</span> w <span style="color:#f92672">in</span> d<span style="color:#f92672">.</span>split()})
+</span></span><span style="display:flex;"><span>index <span style="color:#f92672">=</span> {k: embed(v, vocab) <span style="color:#66d9ef">for</span> k, v <span style="color:#f92672">in</span> docs<span style="color:#f92672">.</span>items()}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">search</span>(q, k):
+</span></span><span style="display:flex;"><span>    qv <span style="color:#f92672">=</span> embed(q, vocab)
+</span></span><span style="display:flex;"><span>    scored <span style="color:#f92672">=</span> sorted(((cosine(qv, index[d]), d) <span style="color:#66d9ef">for</span> d <span style="color:#f92672">in</span> index), reverse<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [(d, round(s, <span style="color:#ae81ff">3</span>)) <span style="color:#66d9ef">for</span> s, d <span style="color:#f92672">in</span> scored[:k]]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>top1 <span style="color:#f92672">=</span> search(<span style="color:#e6db74">&#34;벡터 DB 검색&#34;</span>, <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>top4 <span style="color:#f92672">=</span> search(<span style="color:#e6db74">&#34;벡터 DB 검색&#34;</span>, <span style="color:#ae81ff">4</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> top1[<span style="color:#ae81ff">0</span>][<span style="color:#ae81ff">0</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;db&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [d <span style="color:#66d9ef">for</span> d, _ <span style="color:#f92672">in</span> top4][:<span style="color:#ae81ff">1</span>] <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;db&#34;</span>] <span style="color:#f92672">and</span> len(top4) <span style="color:#f92672">==</span> <span style="color:#ae81ff">4</span>         <span style="color:#75715e"># k를 늘려도 1등은 같고</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> any(s <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0.2</span> <span style="color:#66d9ef">for</span> _, s <span style="color:#f92672">in</span> top4)                                   <span style="color:#75715e"># 뒤쪽에는 관련성이 약한 것이 섞인다</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> &ldquo;k를 키우면 검색이 좋아진다&quot;고 단순화했다. <strong>k가 작으면 좋은 후보를 놓치고, 너무 크면 관련 약한 문서가 섞여 LLM을 헷갈리게 한다</strong>(프롬프트도 길어진다). k는 <strong>정답이 후보에 들어오는지(재현율)</strong> 와 <strong>잡음의 양(정밀도)</strong> 사이의 조절이다.</p>
+</blockquote>
+<blockquote>
+<p><strong>함정</strong> 검색 결과의 <code>score</code>가 <strong>클수록 가까운지, 작을수록 가까운지</strong> 라이브러리마다 다르다(코사인 <strong>유사도</strong>는 클수록, <strong>거리</strong>는 작을수록). 사용하는 도구의 <strong>metric 방향을 확인</strong>하고 비교한다.</p>
+</blockquote>
+<h2 id="임베딩-모델의-언어-적합성">임베딩 모델의 언어 적합성<a hidden class="anchor" aria-hidden="true" href="#임베딩-모델의-언어-적합성">#</a></h2>
+<p>영어 위주로 학습된 임베딩 모델에 한국어를 넣으면 의미 비슷한 글을 가깝게 만들지 못한다. <strong>다국어·한국어에 강한 임베딩 모델</strong>을 쓰고, <strong>색인과 질의에 같은 모델</strong>을 써야 한다. 다른 모델의 벡터끼리는 비교할 수 없다.</p>
+<blockquote>
+<p><strong>함정</strong> 임베딩 모델을 바꾸고 <strong>기존 색인을 그대로 둔 채</strong> 질의만 새 모델로 했더니 결과가 엉망이었다. 모델을 바꾸면 <strong>전체를 다시 색인</strong>해야 한다.</p>
+</blockquote>
+<h2 id="메타데이터로-조건-검색">메타데이터로 조건 검색<a hidden class="anchor" aria-hidden="true" href="#메타데이터로-조건-검색">#</a></h2>
+<p>의미 검색은 &ldquo;비슷한 것&quot;을 찾고, <strong>메타데이터 필터는 &ldquo;조건에 맞는 것으로 좁힌다.&rdquo;</strong> 둘을 함께 쓴다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>chunks <span style="color:#f92672">=</span> [
+</span></span><span style="display:flex;"><span>    {<span style="color:#e6db74">&#34;id&#34;</span>: <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#34;벡터 검색 원리&#34;</span>, <span style="color:#e6db74">&#34;meta&#34;</span>: {<span style="color:#e6db74">&#34;subject&#34;</span>: <span style="color:#e6db74">&#34;ai&#34;</span>, <span style="color:#e6db74">&#34;year&#34;</span>: <span style="color:#ae81ff">2026</span>}},
+</span></span><span style="display:flex;"><span>    {<span style="color:#e6db74">&#34;id&#34;</span>: <span style="color:#ae81ff">2</span>, <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#34;벡터 계산 숙제&#34;</span>, <span style="color:#e6db74">&#34;meta&#34;</span>: {<span style="color:#e6db74">&#34;subject&#34;</span>: <span style="color:#e6db74">&#34;math&#34;</span>, <span style="color:#e6db74">&#34;year&#34;</span>: <span style="color:#ae81ff">2026</span>}},
+</span></span><span style="display:flex;"><span>    {<span style="color:#e6db74">&#34;id&#34;</span>: <span style="color:#ae81ff">3</span>, <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#34;벡터 DB 운영&#34;</span>, <span style="color:#e6db74">&#34;meta&#34;</span>: {<span style="color:#e6db74">&#34;subject&#34;</span>: <span style="color:#e6db74">&#34;ai&#34;</span>, <span style="color:#e6db74">&#34;year&#34;</span>: <span style="color:#ae81ff">2025</span>}},
+</span></span><span style="display:flex;"><span>]
+</span></span><span style="display:flex;"><span>vocab2 <span style="color:#f92672">=</span> sorted({w <span style="color:#66d9ef">for</span> c <span style="color:#f92672">in</span> chunks <span style="color:#66d9ef">for</span> w <span style="color:#f92672">in</span> c[<span style="color:#e6db74">&#34;text&#34;</span>]<span style="color:#f92672">.</span>split()} <span style="color:#f92672">|</span> {<span style="color:#e6db74">&#34;벡터&#34;</span>, <span style="color:#e6db74">&#34;검색&#34;</span>})
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">search_filtered</span>(q, where, k<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>):
+</span></span><span style="display:flex;"><span>    qv <span style="color:#f92672">=</span> embed(q, vocab2)
+</span></span><span style="display:flex;"><span>    pool <span style="color:#f92672">=</span> [c <span style="color:#66d9ef">for</span> c <span style="color:#f92672">in</span> chunks <span style="color:#66d9ef">if</span> all(c[<span style="color:#e6db74">&#34;meta&#34;</span>]<span style="color:#f92672">.</span>get(f) <span style="color:#f92672">==</span> v <span style="color:#66d9ef">for</span> f, v <span style="color:#f92672">in</span> where<span style="color:#f92672">.</span>items())]   <span style="color:#75715e"># 먼저 좁힌다</span>
+</span></span><span style="display:flex;"><span>    scored <span style="color:#f92672">=</span> sorted(((cosine(qv, embed(c[<span style="color:#e6db74">&#34;text&#34;</span>], vocab2)), c[<span style="color:#e6db74">&#34;id&#34;</span>]) <span style="color:#66d9ef">for</span> c <span style="color:#f92672">in</span> pool), reverse<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [i <span style="color:#66d9ef">for</span> _, i <span style="color:#f92672">in</span> scored[:k]]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> search_filtered(<span style="color:#e6db74">&#34;벡터 검색&#34;</span>, {}, k<span style="color:#f92672">=</span><span style="color:#ae81ff">3</span>)[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> set(search_filtered(<span style="color:#e6db74">&#34;벡터 검색&#34;</span>, {<span style="color:#e6db74">&#34;subject&#34;</span>: <span style="color:#e6db74">&#34;ai&#34;</span>})) <span style="color:#f92672">==</span> {<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">3</span>}         <span style="color:#75715e"># 과목 필터: 수학 문서는 제외</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> search_filtered(<span style="color:#e6db74">&#34;벡터 검색&#34;</span>, {<span style="color:#e6db74">&#34;subject&#34;</span>: <span style="color:#e6db74">&#34;ai&#34;</span>, <span style="color:#e6db74">&#34;year&#34;</span>: <span style="color:#ae81ff">2026</span>}) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">1</span>]    <span style="color:#75715e"># 조건을 더하면 더 좁아진다</span>
+</span></span></code></pre></div><blockquote>
+<p><strong>함정</strong> 여러 과목의 PDF를 한 컬렉션에 넣고 질문했더니 <strong>다른 과목 문서가 섞여</strong> 나왔다. 질문이 어느 범위에 속하는지 알 수 있다면 <strong>필터로 범위를 먼저 좁히는</strong> 것이 임베딩 모델을 바꾸는 것보다 빠르다. 필터 키(<code>subject</code> 등)는 <strong>색인할 때</strong> 넣어 두어야 쓸 수 있다(<a href="/learning/rag-ref-02-chunking/">9.2</a>).</p>
+</blockquote>
+<h2 id="하이브리드-검색-키워드와-벡터를-섞는다">하이브리드 검색: 키워드와 벡터를 섞는다<a hidden class="anchor" aria-hidden="true" href="#하이브리드-검색-키워드와-벡터를-섞는다">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>강점</th>
+					<th>약점</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>벡터(의미) 검색</strong></td>
+					<td>표현이 달라도 뜻이 같으면 찾는다</td>
+					<td>고유명사·숫자·코드명을 놓칠 수 있다</td>
+			</tr>
+			<tr>
+					<td><strong>키워드(BM25) 검색</strong></td>
+					<td>정확한 단어·번호에 강하다</td>
+					<td>동의어·표현 변화에 약하다</td>
+			</tr>
+	</tbody>
+</table>
+<p>두 순위를 <strong>RRF(Reciprocal Rank Fusion)</strong> 로 합친다. 점수의 <strong>크기</strong>가 아니라 <strong>순위</strong>를 쓰므로 척도가 다른 두 검색을 안전하게 섞을 수 있다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>RRF 점수(문서) = Σ 1 / (c + 그 검색에서의 순위)      (c는 보통 60)
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">rrf</span>(rankings, c<span style="color:#f92672">=</span><span style="color:#ae81ff">60</span>):
+</span></span><span style="display:flex;"><span>    scores <span style="color:#f92672">=</span> {}
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> ranking <span style="color:#f92672">in</span> rankings:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> rank, doc <span style="color:#f92672">in</span> enumerate(ranking, start<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>            scores[doc] <span style="color:#f92672">=</span> scores<span style="color:#f92672">.</span>get(doc, <span style="color:#ae81ff">0.0</span>) <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> (c <span style="color:#f92672">+</span> rank)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [d <span style="color:#66d9ef">for</span> d, _ <span style="color:#f92672">in</span> sorted(scores<span style="color:#f92672">.</span>items(), key<span style="color:#f92672">=</span><span style="color:#66d9ef">lambda</span> kv: <span style="color:#f92672">-</span>kv[<span style="color:#ae81ff">1</span>])]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>vector_rank <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;A&#34;</span>, <span style="color:#e6db74">&#34;B&#34;</span>, <span style="color:#e6db74">&#34;C&#34;</span>, <span style="color:#e6db74">&#34;D&#34;</span>]        <span style="color:#75715e"># 의미 검색의 순위</span>
+</span></span><span style="display:flex;"><span>keyword_rank <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;C&#34;</span>, <span style="color:#e6db74">&#34;A&#34;</span>, <span style="color:#e6db74">&#34;E&#34;</span>, <span style="color:#e6db74">&#34;B&#34;</span>]       <span style="color:#75715e"># 키워드 검색의 순위</span>
+</span></span><span style="display:flex;"><span>fused <span style="color:#f92672">=</span> rrf([vector_rank, keyword_rank])
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> fused[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;A&#34;</span>                      <span style="color:#75715e"># 두 검색 모두 상위인 문서가 1등</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> set(fused) <span style="color:#f92672">==</span> {<span style="color:#e6db74">&#34;A&#34;</span>, <span style="color:#e6db74">&#34;B&#34;</span>, <span style="color:#e6db74">&#34;C&#34;</span>, <span style="color:#e6db74">&#34;D&#34;</span>, <span style="color:#e6db74">&#34;E&#34;</span>}
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> fused<span style="color:#f92672">.</span>index(<span style="color:#e6db74">&#34;A&#34;</span>) <span style="color:#f92672">&lt;</span> fused<span style="color:#f92672">.</span>index(<span style="color:#e6db74">&#34;D&#34;</span>)  <span style="color:#75715e"># 한쪽에만 있고 순위가 낮은 D는 뒤로</span>
+</span></span></code></pre></div><h3 id="재순위화reranking">재순위화(reranking)<a hidden class="anchor" aria-hidden="true" href="#재순위화reranking">#</a></h3>
+<p>1단계에서 <strong>넉넉히(예: 상위 50개)</strong> 후보를 모은 뒤, <strong>더 정교한(대신 느린) 모델</strong>이 후보만 다시 줄 세워 <strong>상위 몇 개</strong>를 고른다. <strong>싼 검색으로 넓게 → 비싼 모델로 정밀하게</strong>의 2단계 구조다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">two_stage</span>(query, candidates, cheap, expensive, n_first<span style="color:#f92672">=</span><span style="color:#ae81ff">3</span>, n_final<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>    first <span style="color:#f92672">=</span> sorted(candidates, key<span style="color:#f92672">=</span><span style="color:#66d9ef">lambda</span> c: <span style="color:#f92672">-</span>cheap(query, c))[:n_first]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> sorted(first, key<span style="color:#f92672">=</span><span style="color:#66d9ef">lambda</span> c: <span style="color:#f92672">-</span>expensive(query, c))[:n_final]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>cheap <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> q, c: len(set(q<span style="color:#f92672">.</span>split()) <span style="color:#f92672">&amp;</span> set(c<span style="color:#f92672">.</span>split()))          <span style="color:#75715e"># 단어 겹침</span>
+</span></span><span style="display:flex;"><span>expensive <span style="color:#f92672">=</span> <span style="color:#66d9ef">lambda</span> q, c: cheap(q, c) <span style="color:#f92672">+</span> (<span style="color:#ae81ff">1</span> <span style="color:#66d9ef">if</span> c<span style="color:#f92672">.</span>startswith(<span style="color:#e6db74">&#34;정답&#34;</span>) <span style="color:#66d9ef">else</span> <span style="color:#ae81ff">0</span>)   <span style="color:#75715e"># 더 정교한 판단(가정)</span>
+</span></span><span style="display:flex;"><span>cands <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;정답 벡터 검색 방법&#34;</span>, <span style="color:#e6db74">&#34;벡터 검색 일반&#34;</span>, <span style="color:#e6db74">&#34;검색 엔진 역사&#34;</span>, <span style="color:#e6db74">&#34;점심 메뉴&#34;</span>]
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> two_stage(<span style="color:#e6db74">&#34;벡터 검색 방법&#34;</span>, cands, cheap, expensive) <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;정답 벡터 검색 방법&#34;</span>]
+</span></span></code></pre></div><h2 id="검색-품질을-재는-법-보강">검색 품질을 재는 법 [보강]<a hidden class="anchor" aria-hidden="true" href="#검색-품질을-재는-법-보강">#</a></h2>
+<p>정답 청크를 아는 <strong>작은 질문 세트</strong>(10~30개)를 만들어 둔다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">hit_at_k</span>(results_per_query, gold, k):
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;상위 k개 안에 정답 청크가 하나라도 있는 질문의 비율&#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    hits <span style="color:#f92672">=</span> sum(<span style="color:#ae81ff">1</span> <span style="color:#66d9ef">for</span> q, res <span style="color:#f92672">in</span> results_per_query<span style="color:#f92672">.</span>items() <span style="color:#66d9ef">if</span> gold[q] <span style="color:#f92672">in</span> res[:k])
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> hits <span style="color:#f92672">/</span> len(results_per_query)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>results <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;q1&#34;</span>: [<span style="color:#e6db74">&#34;a&#34;</span>, <span style="color:#e6db74">&#34;b&#34;</span>, <span style="color:#e6db74">&#34;c&#34;</span>], <span style="color:#e6db74">&#34;q2&#34;</span>: [<span style="color:#e6db74">&#34;x&#34;</span>, <span style="color:#e6db74">&#34;a&#34;</span>, <span style="color:#e6db74">&#34;y&#34;</span>], <span style="color:#e6db74">&#34;q3&#34;</span>: [<span style="color:#e6db74">&#34;m&#34;</span>, <span style="color:#e6db74">&#34;n&#34;</span>, <span style="color:#e6db74">&#34;o&#34;</span>]}
+</span></span><span style="display:flex;"><span>gold <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;q1&#34;</span>: <span style="color:#e6db74">&#34;a&#34;</span>, <span style="color:#e6db74">&#34;q2&#34;</span>: <span style="color:#e6db74">&#34;a&#34;</span>, <span style="color:#e6db74">&#34;q3&#34;</span>: <span style="color:#e6db74">&#34;z&#34;</span>}
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> hit_at_k(results, gold, <span style="color:#ae81ff">1</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> <span style="color:#ae81ff">3</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> hit_at_k(results, gold, <span style="color:#ae81ff">2</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> <span style="color:#ae81ff">3</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> hit_at_k(results, gold, <span style="color:#ae81ff">3</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> <span style="color:#ae81ff">3</span>                           <span style="color:#75715e"># q3는 어떤 k에서도 못 찾는다 → 청킹/색인 문제</span>
+</span></span></code></pre></div><p><code>Hit@k</code>가 k를 키워도 안 오르는 질문은 <strong>순위 문제가 아니라 색인(청킹·임베딩) 문제</strong>다.</p>
+<blockquote>
+<p>출처: 내 노트 — 임베딩 모델과 top-k: 검색 품질 설정(2026-10-07), 청킹과 검색 단위(2026-10-07), 검색 파이프라인 통합(2026-10-07), BM25·벡터 하이브리드 RRF(2026-10-07), 2단계 재순위화(2026-10-07), Chroma where 검토(2026-09-29), 여러 PDF 과목별 RAG(2026-09-29). 내 글 — PDF RAG 메타데이터 활용과 검색 정밀화(2026-09-29 오후). 보강: top-k·필터·RRF·재순위화·Hit@k 구현(코드 실행 검증).</p>
+</blockquote>
+<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
+<ul>
+<li>
+<p><strong>이 글의 한 줄:</strong> 임베딩, top-k, 필터, 하이브리드를 하나씩 바꿔 본다</p>
+</li>
+<li>
+<p><strong>내가 틀린 곳:</strong> &ldquo;k를 키우면 검색이 좋아진다&quot;고 단순화했다. / 검색 결과의 score가 클수록 가까운지, 작을수록 가까운지 라이브러리마다</p>
+</li>
+<li>
+<p><strong>이어서:</strong> <a href="/learning/rag-ref-04-generation/">검색 결과로 답하기 — 근거를 프롬프트에 넣고, 출처를 남긴다</a></p>
+</li>
+<li>
+<p>이전 글: <a href="/learning/rag-ref-02-chunking/">문서를 검색 단위로 — 청킹은 검색 단위를 설계하는 일이다</a></p>
+</li>
+<li>
+<p>다음 글: <a href="/learning/rag-ref-04-generation/">검색 결과로 답하기 — 근거를 프롬프트에 넣고, 출처를 남긴다</a></p>
+</li>
+<li>
+<p>연재 안내: <a href="/learning/rag-ref-00-hub/">RAG·에이전트·LangChain/LangGraph — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
+</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
+      <li><a href="https://Han-think.github.io/tags/rag/">RAG</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EA%B2%80%EC%83%89/">검색</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://Han-think.github.io/learning/rag-ref-01-rag-overview/">
+    <span class="title">« Prev</span>
+    <span>RAG의 큰 그림 — 색인 단계와 질의 단계를 나눠서 본다</span>
+  </a>
+  <a class="next" href="https://Han-think.github.io/learning/rag-ref-04-generation/">
+    <span class="title">Next »</span>
+    <span>검색 결과로 답하기 — 근거를 프롬프트에 넣고, 출처를 남긴다</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
