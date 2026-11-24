@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>LiveChatBot — 노트북 iGPU로 한국어 캐릭터 음성 챗봇 만들기 | Han-think Blog</title>
+<meta name="keywords" content="LiveChatBot, LM-Studio, llama.cpp, Vulkan, Qwen3-TTS, TTS, 로컬LLM, 캐릭터챗봇">
+<meta name="description" content="Core Ultra 5 125H 노트북 한 대에서 LM Studio 소형 모델과 Qwen3-TTS로 한국어 캐릭터와 음성 대화하는 챗봇을 만들었다. 목소리를 글로 설계하고, 숫자로 다듬고, 하나로 고정하기까지의 기록.">
+<meta name="author" content="">
+<link rel="canonical" href="https://Han-think.github.io/projects/livechatbot-local-korean-voice-chatbot-20261124/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://Han-think.github.io/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#1f3345">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://Han-think.github.io/projects/livechatbot-local-korean-voice-chatbot-20261124/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+  (function () {
+    var saved = window.localStorage.getItem('hanthink-scene');
+    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
+  }());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
+    if (!button) return;
+    button.classList.add('scene-toggle-header');
+    button.removeAttribute('accesskey');
+    button.removeAttribute('title');
+    button.setAttribute('aria-label', '장면 전환');
+    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
+    var label = button.querySelector('[data-scene-label]');
+    var icon = button.querySelector('.scene-icon');
+
+    function sync() {
+      var cyber = document.documentElement.dataset.scene === 'cyber';
+      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
+      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
+      if (icon) icon.textContent = cyber ? '⌁' : '☼';
+    }
+
+    button.addEventListener('click', function (event) {
+      if (button.id === 'theme-toggle') {
+        event.stopImmediatePropagation();
+      }
+      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
+      document.documentElement.dataset.scene = next;
+      window.localStorage.setItem('hanthink-scene', next);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-9YN1SZZ1G8');
+        }
+      </script><meta property="og:url" content="https://Han-think.github.io/projects/livechatbot-local-korean-voice-chatbot-20261124/">
+  <meta property="og:site_name" content="Han-think Blog">
+  <meta property="og:title" content="LiveChatBot — 노트북 iGPU로 한국어 캐릭터 음성 챗봇 만들기">
+  <meta property="og:description" content="Core Ultra 5 125H 노트북 한 대에서 LM Studio 소형 모델과 Qwen3-TTS로 한국어 캐릭터와 음성 대화하는 챗봇을 만들었다. 목소리를 글로 설계하고, 숫자로 다듬고, 하나로 고정하기까지의 기록.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="projects">
+    <meta property="article:published_time" content="2026-11-24T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-11-24T00:00:00+00:00">
+    <meta property="article:tag" content="LiveChatBot">
+    <meta property="article:tag" content="LM-Studio">
+    <meta property="article:tag" content="Llama.cpp">
+    <meta property="article:tag" content="Vulkan">
+    <meta property="article:tag" content="Qwen3-Tts">
+    <meta property="article:tag" content="TTS">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LiveChatBot — 노트북 iGPU로 한국어 캐릭터 음성 챗봇 만들기">
+  <meta name="twitter:description" content="Core Ultra 5 125H 노트북 한 대에서 LM Studio 소형 모델과 Qwen3-TTS로 한국어 캐릭터와 음성 대화하는 챗봇을 만들었다. 목소리를 글로 설계하고, 숫자로 다듬고, 하나로 고정하기까지의 기록.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "프로젝트",
+      "item": "https://Han-think.github.io/projects/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "LiveChatBot — 노트북 iGPU로 한국어 캐릭터 음성 챗봇 만들기",
+      "item": "https://Han-think.github.io/projects/livechatbot-local-korean-voice-chatbot-20261124/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "LiveChatBot — 노트북 iGPU로 한국어 캐릭터 음성 챗봇 만들기",
+  "name": "LiveChatBot — 노트북 iGPU로 한국어 캐릭터 음성 챗봇 만들기",
+  "description": "Core Ultra 5 125H 노트북 한 대에서 LM Studio 소형 모델과 Qwen3-TTS로 한국어 캐릭터와 음성 대화하는 챗봇을 만들었다. 목소리를 글로 설계하고, 숫자로 다듬고, 하나로 고정하기까지의 기록.",
+  "keywords": [
+    "LiveChatBot", "LM-Studio", "llama.cpp", "Vulkan", "Qwen3-TTS", "TTS", "로컬LLM", "캐릭터챗봇"
+  ],
+  "articleBody": "목차 문제와 목표: 무엇을 만들었나 구조와 결정 구현 1: 캐릭터 카드, 로어북, 기억 구현 2: 목소리 만들기 검증과 결과: 속도와 품질 확인한 한계: 해보고 안 된 것들 다음 단계 문제와 목표: 무엇을 만들었나 외부 API 없이 노트북 한 대에서 돌아가는 한국어 캐릭터 대화봇이다. 텍스트로 말을 걸면 캐릭터가 자기 말투로 대답하고, 그 대답을 캐릭터 목소리로 읽어 준다.\n항목 사양 CPU / GPU Intel Core Ultra 5 125H / Arc 내장 GPU (공유 메모리) 대화 모델 LM Studio의 gemma-3-4b-it (Q4, 약 2.5GB) 요약 모델 exaone-3.5-2.4b-instruct (기억 압축용, 가끔만 호출) 음성 Qwen3-TTS 1.7B (qwentts.cpp, Vulkan 빌드) 언어 Python 표준 라이브러리 + numpy (추가 설치 거의 없음) 테스트 캐릭터는 동네 카페 바리스타 **“하루”**다.\n구조와 결정 [입력: 텍스트] │ ▼ [프롬프트 조립] 캐릭터 카드 + 로어북(키워드로 뽑은 것만) + 기억 요약 + 최근 대화 │ ▼ [대화 모델] LM Studio /v1/chat/completions (stream) │ 토큰 스트림 ▼ [문장 분리기] ── 화면 출력 │ └──▶ [발음 사전] → [TTS 서버 :8091] → [재생] (다음 문장 생성과 현재 문장 재생이 겹쳐서 진행) (응답 뒤 백그라운드) 대화가 길어지면 요약 모델이 오래된 턴을 기억으로 압축 핵심은 모델을 역할별로 나누고, 설정 파일에서 갈아끼우게 한 것이다. 대화 모델, 요약 모델, TTS 엔진이 전부 config.json 한 줄로 바뀐다.\n구현 1: 캐릭터 카드, 로어북, 기억 캐릭터 카드는 SillyTavern Character Card V2와 필드 이름을 맞췄다. 다른 도구와 카드를 주고받기 쉽다.\n작은 모델(4B)로 해 보니 카드는 길수록 손해였다. 정리한 기준은 이렇다.\n항목 분량 효과 말투 규칙 2~4줄 가장 큼. 어미(~요체), 호칭, 말버릇 하나 예시 대화 35개, 각 12문장 큼. 상황을 다양하게 성격 3~5개 “밝음\"보다 “칭찬받으면 화제를 돌림\"처럼 행동으로 세계관 로어북으로 분리 키워드가 나올 때만 프롬프트에 들어감 작은 모델 특유의 버릇도 몇 가지 만났다.\n예시 대사를 그대로 따라 함 → “말투만 참고하고 같은 문장을 쓰지 말라\"는 한 줄로 크게 줄었다. 로어북 문장을 그대로 읽어 자기를 3인칭으로 부름 (“하루가 미는 원두는…”) → 로어북을 “요즘 추천 원두: 예가체프\"처럼 사실만 적는 형식으로 바꿨다. 기억 요약에서 캐릭터 이름을 사용자 이름으로 착각 → 요약 지시에 “이 이름은 캐릭터다\"를 명시했다. 구현 2: 목소리 만들기 (설계 → 수치 튜닝 → 고정) 처음에는 윈도우 기본 음성(Heami)으로 시작했지만, 원하는 건 독창적인 내 캐릭터 목소리였다.\n1. 글로 목소리 설계 (VoiceDesign) Qwen3-TTS의 VoiceDesign 모델은 “20대 여성, 밝고 장난스러운, 약간 높은 톤\"처럼 설명문으로 목소리를 만든다. 한국어(korean)도 정식 지원한다. 후보 3개를 만들어 들어 보고 하나를 골랐다.\n2. 숫자로 다듬기 “2번 음색에 1번 속도\"처럼 귀로만 고르면 끝이 안 나서, 녹음을 숫자로 재는 도구를 만들었다.\n측정값 의미 평균 F0 (Hz) 목소리 높이 억양폭 (반음) 오르내림의 크기 음절/초 말 속도 (무음 제외) 2~5kHz 비율 또렷함 재 보니 “느리다\"고 느낀 후보는 말 자체가 아니라 문장 사이 쉼이 4.4초로 길었다. 쉼을 0.3초로 줄이고 속도를 6.1음절/초에 맞추고, 음높이를 -2반음 내리니 원하는 느낌에 가까워졌다.\n재미있는 버그도 하나 있었다. 마지막 문장이 “한 템포 늘어진다\"는 피드백을 받고 로그를 보니, 원래 빠르게(7.7음절/초) 생성된 문장을 내 속도 맞춤 기능이 목표값에 맞추려고 오히려 13% 늦추고 있었다. 지금은 느린 문장만 빠르게 하고, 빠른 문장은 건드리지 않는다.\n3. 목소리 고정 VoiceDesign은 문장마다 생성하면 매번 다른 사람이 된다. 마음에 든 두 결과를 이어 붙였더니 “톤이 두 명\"이 됐다.\n해결책은 고른 음성을 참고 음성으로 Base 모델에 넣어 복제하는 것. 새 대사를 넣어도 음높이·밝기가 참고 음성과 거의 같게 나왔다(308Hz → 308Hz). 이제 어떤 대답이든 같은 하루 목소리다.\n검증과 결과: 속도와 품질 대화 모델과 TTS가 같은 내장 GPU를 나눠 쓰는 것이 가장 큰 병목이었다. TTS만 돌리면 실시간에 가깝지만, 대화 모델과 동시에 돌면 1.3~1.6배 느려진다.\n단계 입력 → 첫 음성 처음 약 10초 참고 음성을 짧게 (1.6초 분량) 6~7초 스트리밍 재생 (윈도우 waveOut 직접 사용) 4.4~6.8초 최종: 품질 우선 약 6~8초 속도를 끝까지 줄일 수도 있었지만, 최종적으로는 품질 우선으로 돌아왔다. 채팅만으로도 대화는 충분하고(텍스트 답은 2~4초), 목소리가 어색하면 오히려 몰입이 깨지기 때문이다.\n참고 음성: 짧은 1.6초 대신 전체 7초 (재현도 우선) 재생: 스트리밍 대신 문장 완성 후 쉼·속도 보정 첫 쉼표에서 끊어 읽기: 끔 (억양이 쪼개지지 않게) 속도 우선 설정은 지우지 않고 설정값으로 남겨 두었다.\n확인한 한계: 해보고 안 된 것들 LM Studio로 TTS 돌리기: TTS 모델이 목록에는 보이지만, 음성 생성 API(/v1/audio/speech)가 없다. TTS는 별도 서버가 필요하다. TTS를 CPU로: 대화 모델과 GPU 경쟁을 피하려 했지만 GPU보다 2.4배 느렸다(RTF 4.0). Q8 → Q4 재양자화: 원본(BF16)이 아니라 Q8에서 다시 줄이니 크기도 속도도 그대로였다. 참고 텍스트 없이 목소리 특징만 쓰기: 첫 소리는 0.36초로 가장 빨랐지만 목소리가 다른 사람처럼 변했다(358Hz → 240Hz). 통합 음성 대화 모델(Nemotron VoiceChat 11B): 목소리가 하나로 고정되고 복제가 안 되며, 한국어용이 아니라 이번 목적에는 맞지 않았다. 다음 단계 Claude API 백엔드: 대화 중 /backend claude로 바꿔 복잡한 지시를 처리하는 비서 모드. 연결 코드는 넣어 두었다. 대화 모델 교체: 4B 모델이 가끔 영어 단어를 섞거나 사실을 헷갈린다. 더 나은 로컬 모델을 비교할 예정. 웹 UI + 캐릭터 이미지: 카드에 이미지 경로와 외형 태그 자리를 만들어 두었다. ComfyUI로 캐릭터 이미지를 만들어 채팅 화면에 붙일 계획. 음성 입력: faster-whisper로 말로 대화하기. ",
+  "wordCount" : "758",
+  "inLanguage": "en",
+  "datePublished": "2026-11-24T00:00:00Z",
+  "dateModified": "2026-11-24T00:00:00Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://Han-think.github.io/projects/livechatbot-local-korean-voice-chatbot-20261124/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Han-think Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://Han-think.github.io/favicon.svg"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
+                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
+                    height="26">Han-think Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://Han-think.github.io/learning/" title="학습 로그">
+                    <span>학습 로그</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/projects/" title="프로젝트">
+                    <span>프로젝트</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/dev/" title="개인 개발">
+                    <span>개인 개발</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/personal/" title="개인 기록">
+                    <span>개인 기록</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
+                    <span>AI 칼럼</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://Han-think.github.io/search/" title="검색">
+                    <span>검색</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      LiveChatBot — 노트북 iGPU로 한국어 캐릭터 음성 챗봇 만들기
+    </h1>
+    <div class="post-description">
+      Core Ultra 5 125H 노트북 한 대에서 LM Studio 소형 모델과 Qwen3-TTS로 한국어 캐릭터와 음성 대화하는 챗봇을 만들었다. 목소리를 글로 설계하고, 숫자로 다듬고, 하나로 고정하기까지의 기록.
+    </div>
+    <div class="post-meta">
+
+<span title='2026-11-24 00:00:00 +0000 UTC'>2026년 11월 24일</span>&nbsp;·&nbsp;<span>4 min</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
+<ul>
+<li>문제와 목표: 무엇을 만들었나</li>
+<li>구조와 결정</li>
+<li>구현 1: 캐릭터 카드, 로어북, 기억</li>
+<li>구현 2: 목소리 만들기</li>
+<li>검증과 결과: 속도와 품질</li>
+<li>확인한 한계: 해보고 안 된 것들</li>
+<li>다음 단계</li>
+</ul>
+<h2 id="문제와-목표-무엇을-만들었나">문제와 목표: 무엇을 만들었나<a hidden class="anchor" aria-hidden="true" href="#문제와-목표-무엇을-만들었나">#</a></h2>
+<p>외부 API 없이 <strong>노트북 한 대</strong>에서 돌아가는 한국어 캐릭터 대화봇이다. 텍스트로 말을 걸면 캐릭터가 자기 말투로 대답하고, 그 대답을 캐릭터 목소리로 읽어 준다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>항목</th>
+					<th>사양</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>CPU / GPU</td>
+					<td>Intel Core Ultra 5 125H / Arc 내장 GPU (공유 메모리)</td>
+			</tr>
+			<tr>
+					<td>대화 모델</td>
+					<td>LM Studio의 <code>gemma-3-4b-it</code> (Q4, 약 2.5GB)</td>
+			</tr>
+			<tr>
+					<td>요약 모델</td>
+					<td><code>exaone-3.5-2.4b-instruct</code> (기억 압축용, 가끔만 호출)</td>
+			</tr>
+			<tr>
+					<td>음성</td>
+					<td>Qwen3-TTS 1.7B (qwentts.cpp, Vulkan 빌드)</td>
+			</tr>
+			<tr>
+					<td>언어</td>
+					<td>Python 표준 라이브러리 + numpy (추가 설치 거의 없음)</td>
+			</tr>
+	</tbody>
+</table>
+<p>테스트 캐릭터는 동네 카페 바리스타 **&ldquo;하루&rdquo;**다.</p>
+<h2 id="구조와-결정">구조와 결정<a hidden class="anchor" aria-hidden="true" href="#구조와-결정">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[입력: 텍스트]
+</span></span><span style="display:flex;"><span>      │
+</span></span><span style="display:flex;"><span>      ▼
+</span></span><span style="display:flex;"><span>[프롬프트 조립]  캐릭터 카드 + 로어북(키워드로 뽑은 것만) + 기억 요약 + 최근 대화
+</span></span><span style="display:flex;"><span>      │
+</span></span><span style="display:flex;"><span>      ▼
+</span></span><span style="display:flex;"><span>[대화 모델]  LM Studio /v1/chat/completions (stream)
+</span></span><span style="display:flex;"><span>      │  토큰 스트림
+</span></span><span style="display:flex;"><span>      ▼
+</span></span><span style="display:flex;"><span>[문장 분리기] ── 화면 출력
+</span></span><span style="display:flex;"><span>      │
+</span></span><span style="display:flex;"><span>      └──▶ [발음 사전] → [TTS 서버 :8091] → [재생]
+</span></span><span style="display:flex;"><span>             (다음 문장 생성과 현재 문장 재생이 겹쳐서 진행)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>(응답 뒤 백그라운드) 대화가 길어지면 요약 모델이 오래된 턴을 기억으로 압축
+</span></span></code></pre></div><p>핵심은 <strong>모델을 역할별로 나누고, 설정 파일에서 갈아끼우게 한 것</strong>이다. 대화 모델, 요약 모델, TTS 엔진이 전부 <code>config.json</code> 한 줄로 바뀐다.</p>
+<h2 id="구현-1-캐릭터-카드-로어북-기억">구현 1: 캐릭터 카드, 로어북, 기억<a hidden class="anchor" aria-hidden="true" href="#구현-1-캐릭터-카드-로어북-기억">#</a></h2>
+<p><strong>캐릭터 카드</strong>는 SillyTavern Character Card V2와 필드 이름을 맞췄다. 다른 도구와 카드를 주고받기 쉽다.</p>
+<p>작은 모델(4B)로 해 보니 카드는 <strong>길수록 손해</strong>였다. 정리한 기준은 이렇다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>항목</th>
+					<th>분량</th>
+					<th>효과</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>말투 규칙</td>
+					<td>2~4줄</td>
+					<td>가장 큼. 어미(~요체), 호칭, 말버릇 하나</td>
+			</tr>
+			<tr>
+					<td>예시 대화</td>
+					<td>3<del>5개, 각 1</del>2문장</td>
+					<td>큼. 상황을 다양하게</td>
+			</tr>
+			<tr>
+					<td>성격</td>
+					<td>3~5개</td>
+					<td>&ldquo;밝음&quot;보다 &ldquo;칭찬받으면 화제를 돌림&quot;처럼 행동으로</td>
+			</tr>
+			<tr>
+					<td>세계관</td>
+					<td>로어북으로 분리</td>
+					<td>키워드가 나올 때만 프롬프트에 들어감</td>
+			</tr>
+	</tbody>
+</table>
+<p>작은 모델 특유의 버릇도 몇 가지 만났다.</p>
+<ul>
+<li><strong>예시 대사를 그대로 따라 함</strong> → &ldquo;말투만 참고하고 같은 문장을 쓰지 말라&quot;는 한 줄로 크게 줄었다.</li>
+<li><strong>로어북 문장을 그대로 읽어 자기를 3인칭으로 부름</strong> (&ldquo;하루가 미는 원두는…&rdquo;) → 로어북을 &ldquo;요즘 추천 원두: 예가체프&quot;처럼 사실만 적는 형식으로 바꿨다.</li>
+<li><strong>기억 요약에서 캐릭터 이름을 사용자 이름으로 착각</strong> → 요약 지시에 &ldquo;이 이름은 캐릭터다&quot;를 명시했다.</li>
+</ul>
+<h2 id="구현-2-목소리-만들기-설계--수치-튜닝--고정">구현 2: 목소리 만들기 (설계 → 수치 튜닝 → 고정)<a hidden class="anchor" aria-hidden="true" href="#구현-2-목소리-만들기-설계--수치-튜닝--고정">#</a></h2>
+<p>처음에는 윈도우 기본 음성(Heami)으로 시작했지만, 원하는 건 <strong>독창적인 내 캐릭터 목소리</strong>였다.</p>
+<h3 id="1-글로-목소리-설계-voicedesign">1. 글로 목소리 설계 (VoiceDesign)<a hidden class="anchor" aria-hidden="true" href="#1-글로-목소리-설계-voicedesign">#</a></h3>
+<p>Qwen3-TTS의 VoiceDesign 모델은 &ldquo;20대 여성, 밝고 장난스러운, 약간 높은 톤&quot;처럼 <strong>설명문으로 목소리를 만든다</strong>. 한국어(<code>korean</code>)도 정식 지원한다. 후보 3개를 만들어 들어 보고 하나를 골랐다.</p>
+<h3 id="2-숫자로-다듬기">2. 숫자로 다듬기<a hidden class="anchor" aria-hidden="true" href="#2-숫자로-다듬기">#</a></h3>
+<p>&ldquo;2번 음색에 1번 속도&quot;처럼 귀로만 고르면 끝이 안 나서, 녹음을 <strong>숫자로 재는 도구</strong>를 만들었다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>측정값</th>
+					<th>의미</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>평균 F0 (Hz)</td>
+					<td>목소리 높이</td>
+			</tr>
+			<tr>
+					<td>억양폭 (반음)</td>
+					<td>오르내림의 크기</td>
+			</tr>
+			<tr>
+					<td>음절/초</td>
+					<td>말 속도 (무음 제외)</td>
+			</tr>
+			<tr>
+					<td>2~5kHz 비율</td>
+					<td>또렷함</td>
+			</tr>
+	</tbody>
+</table>
+<p>재 보니 &ldquo;느리다&quot;고 느낀 후보는 말 자체가 아니라 <strong>문장 사이 쉼이 4.4초</strong>로 길었다. 쉼을 0.3초로 줄이고 속도를 6.1음절/초에 맞추고, 음높이를 -2반음 내리니 원하는 느낌에 가까워졌다.</p>
+<p>재미있는 버그도 하나 있었다. 마지막 문장이 &ldquo;한 템포 늘어진다&quot;는 피드백을 받고 로그를 보니, 원래 빠르게(7.7음절/초) 생성된 문장을 <strong>내 속도 맞춤 기능이 목표값에 맞추려고 오히려 13% 늦추고</strong> 있었다. 지금은 느린 문장만 빠르게 하고, 빠른 문장은 건드리지 않는다.</p>
+<h3 id="3-목소리-고정">3. 목소리 고정<a hidden class="anchor" aria-hidden="true" href="#3-목소리-고정">#</a></h3>
+<p>VoiceDesign은 문장마다 생성하면 <strong>매번 다른 사람</strong>이 된다. 마음에 든 두 결과를 이어 붙였더니 &ldquo;톤이 두 명&quot;이 됐다.</p>
+<p>해결책은 고른 음성을 <strong>참고 음성</strong>으로 Base 모델에 넣어 복제하는 것. 새 대사를 넣어도 음높이·밝기가 참고 음성과 거의 같게 나왔다(308Hz → 308Hz). 이제 어떤 대답이든 같은 하루 목소리다.</p>
+<h2 id="검증과-결과-속도와-품질">검증과 결과: 속도와 품질<a hidden class="anchor" aria-hidden="true" href="#검증과-결과-속도와-품질">#</a></h2>
+<p>대화 모델과 TTS가 <strong>같은 내장 GPU를 나눠 쓰는 것</strong>이 가장 큰 병목이었다. TTS만 돌리면 실시간에 가깝지만, 대화 모델과 동시에 돌면 1.3~1.6배 느려진다.</p>
+<table>
+	<thead>
+			<tr>
+					<th>단계</th>
+					<th>입력 → 첫 음성</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>처음</td>
+					<td>약 10초</td>
+			</tr>
+			<tr>
+					<td>참고 음성을 짧게 (1.6초 분량)</td>
+					<td>6~7초</td>
+			</tr>
+			<tr>
+					<td>스트리밍 재생 (윈도우 waveOut 직접 사용)</td>
+					<td>4.4~6.8초</td>
+			</tr>
+			<tr>
+					<td><strong>최종: 품질 우선</strong></td>
+					<td><strong>약 6~8초</strong></td>
+			</tr>
+	</tbody>
+</table>
+<p>속도를 끝까지 줄일 수도 있었지만, 최종적으로는 <strong>품질 우선</strong>으로 돌아왔다. 채팅만으로도 대화는 충분하고(텍스트 답은 2~4초), 목소리가 어색하면 오히려 몰입이 깨지기 때문이다.</p>
+<ul>
+<li>참고 음성: 짧은 1.6초 대신 <strong>전체 7초</strong> (재현도 우선)</li>
+<li>재생: 스트리밍 대신 <strong>문장 완성 후 쉼·속도 보정</strong></li>
+<li>첫 쉼표에서 끊어 읽기: <strong>끔</strong> (억양이 쪼개지지 않게)</li>
+</ul>
+<p>속도 우선 설정은 지우지 않고 설정값으로 남겨 두었다.</p>
+<h2 id="확인한-한계-해보고-안-된-것들">확인한 한계: 해보고 안 된 것들<a hidden class="anchor" aria-hidden="true" href="#확인한-한계-해보고-안-된-것들">#</a></h2>
+<ul>
+<li><strong>LM Studio로 TTS 돌리기</strong>: TTS 모델이 목록에는 보이지만, 음성 생성 API(<code>/v1/audio/speech</code>)가 없다. TTS는 별도 서버가 필요하다.</li>
+<li><strong>TTS를 CPU로</strong>: 대화 모델과 GPU 경쟁을 피하려 했지만 GPU보다 2.4배 느렸다(RTF 4.0).</li>
+<li><strong>Q8 → Q4 재양자화</strong>: 원본(BF16)이 아니라 Q8에서 다시 줄이니 크기도 속도도 그대로였다.</li>
+<li><strong>참고 텍스트 없이 목소리 특징만 쓰기</strong>: 첫 소리는 0.36초로 가장 빨랐지만 목소리가 다른 사람처럼 변했다(358Hz → 240Hz).</li>
+<li><strong>통합 음성 대화 모델(Nemotron VoiceChat 11B)</strong>: 목소리가 하나로 고정되고 복제가 안 되며, 한국어용이 아니라 이번 목적에는 맞지 않았다.</li>
+</ul>
+<h2 id="다음-단계">다음 단계<a hidden class="anchor" aria-hidden="true" href="#다음-단계">#</a></h2>
+<ul>
+<li><strong>Claude API 백엔드</strong>: 대화 중 <code>/backend claude</code>로 바꿔 복잡한 지시를 처리하는 비서 모드. 연결 코드는 넣어 두었다.</li>
+<li><strong>대화 모델 교체</strong>: 4B 모델이 가끔 영어 단어를 섞거나 사실을 헷갈린다. 더 나은 로컬 모델을 비교할 예정.</li>
+<li><strong>웹 UI + 캐릭터 이미지</strong>: 카드에 이미지 경로와 외형 태그 자리를 만들어 두었다. ComfyUI로 캐릭터 이미지를 만들어 채팅 화면에 붙일 계획.</li>
+<li><strong>음성 입력</strong>: faster-whisper로 말로 대화하기.</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://Han-think.github.io/tags/livechatbot/">LiveChatBot</a></li>
+      <li><a href="https://Han-think.github.io/tags/lm-studio/">LM-Studio</a></li>
+      <li><a href="https://Han-think.github.io/tags/llama.cpp/">Llama.cpp</a></li>
+      <li><a href="https://Han-think.github.io/tags/vulkan/">Vulkan</a></li>
+      <li><a href="https://Han-think.github.io/tags/qwen3-tts/">Qwen3-Tts</a></li>
+      <li><a href="https://Han-think.github.io/tags/tts/">TTS</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EB%A1%9C%EC%BB%ACllm/">로컬LLM</a></li>
+      <li><a href="https://Han-think.github.io/tags/%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%97%EB%B4%87/">캐릭터챗봇</a></li>
+    </ul>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
