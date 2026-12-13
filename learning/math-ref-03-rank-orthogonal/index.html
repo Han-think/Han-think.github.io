@@ -1,489 +1,66 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다 | Han-think Blog</title>
-<meta name="keywords" content="레퍼런스북, 수학, rank, 직교, 영공간">
-<meta name="description" content="겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.">
-<meta name="author" content="">
-<link rel="canonical" href="https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://Han-think.github.io/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#1f3345">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-
-<script>
-  (function () {
-    var saved = window.localStorage.getItem('hanthink-scene');
-    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
-  }());
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
-    if (!button) return;
-    button.classList.add('scene-toggle-header');
-    button.removeAttribute('accesskey');
-    button.removeAttribute('title');
-    button.setAttribute('aria-label', '장면 전환');
-    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
-    var label = button.querySelector('[data-scene-label]');
-    var icon = button.querySelector('.scene-icon');
-
-    function sync() {
-      var cyber = document.documentElement.dataset.scene === 'cyber';
-      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
-      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
-      if (icon) icon.textContent = cyber ? '⌁' : '☼';
-    }
-
-    button.addEventListener('click', function (event) {
-      if (button.id === 'theme-toggle') {
-        event.stopImmediatePropagation();
-      }
-      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
-      document.documentElement.dataset.scene = next;
-      window.localStorage.setItem('hanthink-scene', next);
-      sync();
-    });
-    sync();
-  });
-</script>
-
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
-      <script>
-        var doNotTrack = false;
-        if ( true ) {
-          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
-          var doNotTrack = (dnt == "1" || dnt == "yes");
-        }
-        if (!doNotTrack) {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9YN1SZZ1G8');
-        }
-      </script><meta property="og:url" content="https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/">
-  <meta property="og:site_name" content="Han-think Blog">
-  <meta property="og:title" content="rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다">
-  <meta property="og:description" content="겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="learning">
-    <meta property="article:published_time" content="2026-11-03T00:00:00+00:00">
-    <meta property="article:modified_time" content="2026-11-03T00:00:00+00:00">
-    <meta property="article:tag" content="레퍼런스북">
-    <meta property="article:tag" content="수학">
-    <meta property="article:tag" content="Rank, 직교, 영공간">
-
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다">
-  <meta name="twitter:description" content="겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "학습 기록",
-      "item": "https://Han-think.github.io/learning/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다",
-      "item": "https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다",
-  "name": "rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다",
-  "description": "겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.",
-  "keywords": [
-    "레퍼런스북", "수학", "rank, 직교, 영공간"
-  ],
-  "articleBody": "목차 rank: 실제 독립 정보의 개수 rank가 데이터 분석과 만나는 곳: 다중공선성 직교와 직교여공간 영공간(null space) 총평 rank: 실제 독립 정보의 개수 rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.\n행·열의 개수 = 겉보기 정보량 rank = 실제 독립 정보량 3×3 행렬이어도 rank가 1일 수 있다. 행들이 서로 배수이거나 조합으로 만들어지면 새로운 정보가 아니기 때문이다.\na = [1, 2, 3] # 1×3 b = [2, 4, -2] # 1×3 M = [[x * y for y in b] for x in a] # aᵀ @ b (외적) → 3×3 assert M == [[2, 4, -2], [4, 8, -4], [6, 12, -6]] # 2행 = 2 × 1행, 3행 = 3 × 1행 → 독립 정보는 1개 가우스 소거법으로 rank를 센다(0이 아닌 행이 몇 개 남는가).\nfrom fractions import Fraction def rank(M): M = [[Fraction(x) for x in row] for row in M] r = 0 rows, cols = len(M), len(M[0]) for c in range(cols): piv = next((i for i in range(r, rows) if M[i][c] != 0), None) if piv is None: continue M[r], M[piv] = M[piv], M[r] M[r] = [x / M[r][c] for x in M[r]] for i in range(rows): if i != r and M[i][c] != 0: f = M[i][c] M[i] = [x - f * y for x, y in zip(M[i], M[r])] r += 1 return r assert rank([[2, 4, -2], [4, 8, -4], [6, 12, -6]]) == 1 # 3×3인데 rank 1 assert rank([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) == 3 # 단위행렬은 모두 독립 assert rank([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == 2 # 3행 = 2·2행 − 1행 함정 “독립적인 정보는 1개, 나머지는 중복\"이라는 말이 추상적이었다. 이렇게 읽으니 풀렸다: “1행만 알면 2행, 3행을 규칙으로 만들어 낼 수 있다면, 그 둘은 새 정보가 아니라 종속 정보다.”\nrank가 데이터 분석과 만나는 곳: 다중공선성 변수가 많다 → 변수들이 서로 비슷하다 (일차종속) → rank가 낮아진다 → 역행렬 계산·회귀 계수 추정이 불안정해진다 → 중복 변수 제거 또는 차원 축소 (PCA·SVD) 컬럼 3개 중 하나가 나머지 둘의 조합으로 설명되면 독립 정보는 2개다. 회귀(6장)에서는 이것을 다중공선성이라 부르고, 계수가 크게 흔들린다.\n# 세 번째 변수가 앞의 둘의 합이면 rank는 2 — 변수는 3개지만 정보는 2개 X = [[1, 2, 3], [2, 0, 2], [0, 5, 5], [4, 1, 5]] # 3열 = 1열 + 2열 assert rank(X) == 2 assert all(r[2] == r[0] + r[1] for r in X) 이어서: rank가 낮은 행렬은 행렬식이 0이고 역행렬이 없다(3.2). 정방행렬의 rank가 크기와 같을 때(full rank)만 역행렬이 있다.\n직교와 직교여공간 내적이 0이면 두 벡터는 직교(직각)다. 부분공간 W가 있을 때, W의 모든 벡터와 내적이 0인 벡터들의 모임이 직교여공간 W⊥ 다.\nW = 책상면 W⊥ = 책상에서 수직으로 솟은 막대기 방향 W = Span{(1,0,0), (1,1,0)} (사실상 xy 평면)에 직각인 방향을 찾아 본다.\ndef dot(a, b): return sum(x * y for x, y in zip(a, b)) w1, w2 = (1, 0, 0), (1, 1, 0) candidates = {\"(2,1,0)\": (2, 1, 0), \"(0,1,0)\": (0, 1, 0), \"(0,0,1)\": (0, 0, 1), \"(-2,1,3)\": (-2, 1, 3)} in_perp = {k: dot(v, w1) == 0 and dot(v, w2) == 0 for k, v in candidates.items()} assert in_perp == {\"(2,1,0)\": False, \"(0,1,0)\": False, \"(0,0,1)\": True, \"(-2,1,3)\": False} 함정 “W 안의 모든 벡터와 직각\"이라는 말에서 후보가 W에 속하는지를 보는 문제인지 W와 직각인지를 보는 문제인지 헷갈렸다. 구분하면 된다. W에 속하는가 = w1, w2의 조합으로 만들 수 있는가, W⊥에 속하는가 = w1, w2와 내적이 모두 0인가. 그리고 모든 벡터를 검사할 필요 없이 기저 벡터들과의 내적만 보면 충분하다.\n영공간(null space) A x = 0을 만족하는 x들의 모임이 영공간이다. 행렬 변환을 거치면 사라지는(0이 되는) 방향이다.\nA = [[1, 2], [3, 6]] # 2행 = 3 × 1행 → rank 1 x = (2, -1) # 1·2 + 2·(-1) = 0, 3·2 + 6·(-1) = 0 assert all(dot(row, x) == 0 for row in A) # 해에 영공간의 벡터를 더해도 결과가 변하지 않는다 → 해가 하나가 아니다 b = [dot(row, (1, 1)) for row in A] # 어떤 해 (1,1)이 만드는 b other = (1 + 2 * 3, 1 + (-1) * 3) # (1,1) + 3 · (2,-1) assert [dot(row, other) for row in A] == b 함정 영공간의 벡터를 해에 더하는 것이 “해를 다양하게 만드는 것” 정도로만 보였다. 정확히는 변환해도 아무 영향이 없는 방향이라서, 그 방향으로 얼마를 더하든 같은 결과가 나온다는 뜻이다. rank가 부족하면 해가 무수히 많아지는 이유가 이것이다.\n출처: 내 노트 — Rank·역행렬·행렬식을 정보 관점으로(2026-07-01), 선형변환과 rank·다중공선성(2026-07-01), 내적·직교·직교여공간(2026-07-01), 벡터공간·독립·rank(2026-07-01). 내 글 — 선형대수 실습: 내적과 Null Space(2026-06-30 오후). 보강: 가우스 소거 기반 rank 구현, 다중공선성 예(코드 실행 검증).\n총평 이 글의 한 줄: 겉보기 정보와 실제 독립 정보는 다르다\n내가 틀린 곳: “독립적인 정보는 1개, 나머지는 중복\"이라는 말이 추상적이었다. / “W 안의 모든 벡터와 직각\"이라는 말에서 후보가 W에 속하는지를 보는 문제인지 W와 직각인지를 보는 문제인지 헷…\n이어서: 고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축\n이전 글: 행렬 곱, 연립방정식, 행렬식, 역행렬 — 행렬은 벡터를 바꾸는 함수다\n다음 글: 고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축\n연재 안내: 선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
-  "wordCount" : "812",
-  "inLanguage": "en",
-  "datePublished": "2026-11-03T00:00:00Z",
-  "dateModified": "2026-11-03T00:00:00Z",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Han-think Blog",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://Han-think.github.io/favicon.svg"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
-                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
-                    height="26">Han-think Blog</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="https://Han-think.github.io/learning/" title="학습 로그">
-                    <span>학습 로그</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/projects/" title="프로젝트">
-                    <span>프로젝트</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/dev/" title="개인 개발">
-                    <span>개인 개발</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/personal/" title="개인 기록">
-                    <span>개인 기록</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
-                    <span>AI 칼럼</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/search/" title="검색">
-                    <span>검색</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다
-    </h1>
-    <div class="post-description">
-      겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.
-    </div>
-    <div class="post-meta">
-
-<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span>
-
-</div>
-  </header> 
-  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
-<ul>
-<li><a href="#rank-%EC%8B%A4%EC%A0%9C-%EB%8F%85%EB%A6%BD-%EC%A0%95%EB%B3%B4%EC%9D%98-%EA%B0%9C%EC%88%98">rank: 실제 독립 정보의 개수</a></li>
-<li><a href="#rank%EA%B0%80-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%B6%84%EC%84%9D%EA%B3%BC-%EB%A7%8C%EB%82%98%EB%8A%94-%EA%B3%B3-%EB%8B%A4%EC%A4%91%EA%B3%B5%EC%84%A0%EC%84%B1">rank가 데이터 분석과 만나는 곳: 다중공선성</a></li>
-<li><a href="#%EC%A7%81%EA%B5%90%EC%99%80-%EC%A7%81%EA%B5%90%EC%97%AC%EA%B3%B5%EA%B0%84">직교와 직교여공간</a></li>
-<li><a href="#%EC%98%81%EA%B3%B5%EA%B0%84null-space">영공간(null space)</a></li>
-<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
-</ul>
-<h2 id="rank-실제-독립-정보의-개수">rank: 실제 독립 정보의 개수<a hidden class="anchor" aria-hidden="true" href="#rank-실제-독립-정보의-개수">#</a></h2>
-<blockquote>
-<p>rank는 행렬의 <strong>크기</strong>가 아니라 <strong>독립적인 정보의 개수</strong>다.</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>행·열의 개수 = 겉보기 정보량
-</span></span><span style="display:flex;"><span>rank          = 실제 독립 정보량
-</span></span></code></pre></div><p>3×3 행렬이어도 rank가 1일 수 있다. 행들이 서로 <strong>배수이거나 조합으로 만들어지면</strong> 새로운 정보가 아니기 때문이다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>a <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>]                    <span style="color:#75715e"># 1×3</span>
-</span></span><span style="display:flex;"><span>b <span style="color:#f92672">=</span> [<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">4</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">2</span>]                   <span style="color:#75715e"># 1×3</span>
-</span></span><span style="display:flex;"><span>M <span style="color:#f92672">=</span> [[x <span style="color:#f92672">*</span> y <span style="color:#66d9ef">for</span> y <span style="color:#f92672">in</span> b] <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> a]        <span style="color:#75715e"># aᵀ @ b  (외적) → 3×3</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> M <span style="color:#f92672">==</span> [[<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">4</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">8</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">4</span>], [<span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">12</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">6</span>]]
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># 2행 = 2 × 1행, 3행 = 3 × 1행 → 독립 정보는 1개</span>
-</span></span></code></pre></div><p>가우스 소거법으로 rank를 센다(0이 아닌 행이 몇 개 남는가).</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> fractions <span style="color:#f92672">import</span> Fraction
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">rank</span>(M):
-</span></span><span style="display:flex;"><span>    M <span style="color:#f92672">=</span> [[Fraction(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> row] <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> M]
-</span></span><span style="display:flex;"><span>    r <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>    rows, cols <span style="color:#f92672">=</span> len(M), len(M[<span style="color:#ae81ff">0</span>])
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> c <span style="color:#f92672">in</span> range(cols):
-</span></span><span style="display:flex;"><span>        piv <span style="color:#f92672">=</span> next((i <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(r, rows) <span style="color:#66d9ef">if</span> M[i][c] <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0</span>), <span style="color:#66d9ef">None</span>)
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> piv <span style="color:#f92672">is</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">continue</span>
-</span></span><span style="display:flex;"><span>        M[r], M[piv] <span style="color:#f92672">=</span> M[piv], M[r]
-</span></span><span style="display:flex;"><span>        M[r] <span style="color:#f92672">=</span> [x <span style="color:#f92672">/</span> M[r][c] <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> M[r]]
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(rows):
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> i <span style="color:#f92672">!=</span> r <span style="color:#f92672">and</span> M[i][c] <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>                f <span style="color:#f92672">=</span> M[i][c]
-</span></span><span style="display:flex;"><span>                M[i] <span style="color:#f92672">=</span> [x <span style="color:#f92672">-</span> f <span style="color:#f92672">*</span> y <span style="color:#66d9ef">for</span> x, y <span style="color:#f92672">in</span> zip(M[i], M[r])]
-</span></span><span style="display:flex;"><span>        r <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> r
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> rank([[<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">4</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">8</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">4</span>], [<span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">12</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">6</span>]]) <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>      <span style="color:#75715e"># 3×3인데 rank 1</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> rank([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>]]) <span style="color:#f92672">==</span> <span style="color:#ae81ff">3</span>          <span style="color:#75715e"># 단위행렬은 모두 독립</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> rank([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">6</span>], [<span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">8</span>, <span style="color:#ae81ff">9</span>]]) <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span>          <span style="color:#75715e"># 3행 = 2·2행 − 1행</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> &ldquo;독립적인 정보는 1개, 나머지는 중복&quot;이라는 말이 추상적이었다. 이렇게 읽으니 풀렸다: <strong>&ldquo;1행만 알면 2행, 3행을 규칙으로 만들어 낼 수 있다면, 그 둘은 새 정보가 아니라 종속 정보다.&rdquo;</strong></p>
-</blockquote>
-<h2 id="rank가-데이터-분석과-만나는-곳-다중공선성">rank가 데이터 분석과 만나는 곳: 다중공선성<a hidden class="anchor" aria-hidden="true" href="#rank가-데이터-분석과-만나는-곳-다중공선성">#</a></h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>변수가 많다
-</span></span><span style="display:flex;"><span>→ 변수들이 서로 비슷하다 (일차종속)
-</span></span><span style="display:flex;"><span>→ rank가 낮아진다
-</span></span><span style="display:flex;"><span>→ 역행렬 계산·회귀 계수 추정이 불안정해진다
-</span></span><span style="display:flex;"><span>→ 중복 변수 제거 또는 차원 축소 (PCA·SVD)
-</span></span></code></pre></div><p>컬럼 3개 중 하나가 나머지 둘의 조합으로 설명되면 독립 정보는 2개다. 회귀(6장)에서는 이것을 <strong>다중공선성</strong>이라 부르고, 계수가 크게 흔들린다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># 세 번째 변수가 앞의 둘의 합이면 rank는 2 — 변수는 3개지만 정보는 2개</span>
-</span></span><span style="display:flex;"><span>X <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>], [<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">5</span>], [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">5</span>]]       <span style="color:#75715e"># 3열 = 1열 + 2열</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> rank(X) <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> all(r[<span style="color:#ae81ff">2</span>] <span style="color:#f92672">==</span> r[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">+</span> r[<span style="color:#ae81ff">1</span>] <span style="color:#66d9ef">for</span> r <span style="color:#f92672">in</span> X)
-</span></span></code></pre></div><blockquote>
-<p>이어서: rank가 낮은 행렬은 <strong>행렬식이 0이고 역행렬이 없다</strong>(<a href="/learning/math-ref-02-matrices/">3.2</a>). 정방행렬의 rank가 크기와 같을 때(full rank)만 역행렬이 있다.</p>
-</blockquote>
-<h2 id="직교와-직교여공간">직교와 직교여공간<a hidden class="anchor" aria-hidden="true" href="#직교와-직교여공간">#</a></h2>
-<p>내적이 0이면 두 벡터는 <strong>직교</strong>(직각)다. 부분공간 <code>W</code>가 있을 때, <code>W</code>의 <strong>모든 벡터와 내적이 0인 벡터들의 모임</strong>이 <strong>직교여공간 <code>W⊥</code></strong> 다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>W  = 책상면
-</span></span><span style="display:flex;"><span>W⊥ = 책상에서 수직으로 솟은 막대기 방향
-</span></span></code></pre></div><p><code>W = Span{(1,0,0), (1,1,0)}</code> (사실상 xy 평면)에 직각인 방향을 찾아 본다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">dot</span>(a, b):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> sum(x <span style="color:#f92672">*</span> y <span style="color:#66d9ef">for</span> x, y <span style="color:#f92672">in</span> zip(a, b))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>w1, w2 <span style="color:#f92672">=</span> (<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>), (<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>)
-</span></span><span style="display:flex;"><span>candidates <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;(2,1,0)&#34;</span>: (<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>), <span style="color:#e6db74">&#34;(0,1,0)&#34;</span>: (<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>), <span style="color:#e6db74">&#34;(0,0,1)&#34;</span>: (<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>), <span style="color:#e6db74">&#34;(-2,1,3)&#34;</span>: (<span style="color:#f92672">-</span><span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">3</span>)}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>in_perp <span style="color:#f92672">=</span> {k: dot(v, w1) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> dot(v, w2) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#66d9ef">for</span> k, v <span style="color:#f92672">in</span> candidates<span style="color:#f92672">.</span>items()}
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> in_perp <span style="color:#f92672">==</span> {<span style="color:#e6db74">&#34;(2,1,0)&#34;</span>: <span style="color:#66d9ef">False</span>, <span style="color:#e6db74">&#34;(0,1,0)&#34;</span>: <span style="color:#66d9ef">False</span>, <span style="color:#e6db74">&#34;(0,0,1)&#34;</span>: <span style="color:#66d9ef">True</span>, <span style="color:#e6db74">&#34;(-2,1,3)&#34;</span>: <span style="color:#66d9ef">False</span>}
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> &ldquo;W 안의 모든 벡터와 직각&quot;이라는 말에서 <strong>후보가 W에 속하는지</strong>를 보는 문제인지 <strong>W와 직각인지</strong>를 보는 문제인지 헷갈렸다. 구분하면 된다. <strong>W에 속하는가</strong> = <code>w1</code>, <code>w2</code>의 조합으로 만들 수 있는가, <strong>W⊥에 속하는가</strong> = <code>w1</code>, <code>w2</code>와 <strong>내적이 모두 0</strong>인가. 그리고 모든 벡터를 검사할 필요 없이 <strong>기저 벡터들과의 내적만</strong> 보면 충분하다.</p>
-</blockquote>
-<h2 id="영공간null-space">영공간(null space)<a hidden class="anchor" aria-hidden="true" href="#영공간null-space">#</a></h2>
-<p><code>A x = 0</code>을 만족하는 <code>x</code>들의 모임이 <strong>영공간</strong>이다. 행렬 변환을 거치면 <strong>사라지는(0이 되는) 방향</strong>이다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>A <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">6</span>]]                 <span style="color:#75715e"># 2행 = 3 × 1행 → rank 1</span>
-</span></span><span style="display:flex;"><span>x <span style="color:#f92672">=</span> (<span style="color:#ae81ff">2</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>)                           <span style="color:#75715e"># 1·2 + 2·(-1) = 0, 3·2 + 6·(-1) = 0</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> all(dot(row, x) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> A)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># 해에 영공간의 벡터를 더해도 결과가 변하지 않는다 → 해가 하나가 아니다</span>
-</span></span><span style="display:flex;"><span>b <span style="color:#f92672">=</span> [dot(row, (<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>)) <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> A]               <span style="color:#75715e"># 어떤 해 (1,1)이 만드는 b</span>
-</span></span><span style="display:flex;"><span>other <span style="color:#f92672">=</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> (<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">*</span> <span style="color:#ae81ff">3</span>)                 <span style="color:#75715e"># (1,1) + 3 · (2,-1)</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> [dot(row, other) <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> A] <span style="color:#f92672">==</span> b
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 영공간의 벡터를 해에 더하는 것이 &ldquo;해를 다양하게 만드는 것&rdquo; 정도로만 보였다. 정확히는 <strong>변환해도 아무 영향이 없는 방향</strong>이라서, 그 방향으로 얼마를 더하든 <strong>같은 결과</strong>가 나온다는 뜻이다. rank가 부족하면 해가 <strong>무수히</strong> 많아지는 이유가 이것이다.</p>
-</blockquote>
-<blockquote>
-<p>출처: 내 노트 — Rank·역행렬·행렬식을 정보 관점으로(2026-07-01), 선형변환과 rank·다중공선성(2026-07-01), 내적·직교·직교여공간(2026-07-01), 벡터공간·독립·rank(2026-07-01). 내 글 — 선형대수 실습: 내적과 Null Space(2026-06-30 오후). 보강: 가우스 소거 기반 rank 구현, 다중공선성 예(코드 실행 검증).</p>
-</blockquote>
-<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
-<ul>
-<li>
-<p><strong>이 글의 한 줄:</strong> 겉보기 정보와 실제 독립 정보는 다르다</p>
-</li>
-<li>
-<p><strong>내가 틀린 곳:</strong> &ldquo;독립적인 정보는 1개, 나머지는 중복&quot;이라는 말이 추상적이었다. / &ldquo;W 안의 모든 벡터와 직각&quot;이라는 말에서 후보가 W에 속하는지를 보는 문제인지 W와 직각인지를 보는 문제인지 헷…</p>
-</li>
-<li>
-<p><strong>이어서:</strong> <a href="/learning/math-ref-04-eigen/">고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축</a></p>
-</li>
-<li>
-<p>이전 글: <a href="/learning/math-ref-02-matrices/">행렬 곱, 연립방정식, 행렬식, 역행렬 — 행렬은 벡터를 바꾸는 함수다</a></p>
-</li>
-<li>
-<p>다음 글: <a href="/learning/math-ref-04-eigen/">고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축</a></p>
-</li>
-<li>
-<p>연재 안내: <a href="/learning/math-ref-00-hub/">선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
-</li>
-</ul>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EC%88%98%ED%95%99/">수학</a></li>
-      <li><a href="https://Han-think.github.io/tags/rank-%EC%A7%81%EA%B5%90-%EC%98%81%EA%B3%B5%EA%B0%84/">Rank, 직교, 영공간</a></li>
-    </ul>
-<nav class="paginav">
-  <a class="prev" href="https://Han-think.github.io/learning/ml-ref-02-regression/">
-    <span class="title">« Prev</span>
-    <span>회귀와 과적합 — 오차를 재고, 복잡도를 조절한다</span>
-  </a>
-  <a class="next" href="https://Han-think.github.io/learning/stats-ref-04-hypothesis-tests/">
-    <span class="title">Next »</span>
-    <span>가설검정 — 차이가 우연인지 묻는다</span>
-  </a>
-</nav>
-
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    window.onscroll = function () {
-        const scrollThreshold = window.innerHeight;
-        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
-            toplink.classList.remove("hidden");
-        } else {
-            toplink.classList.add("hidden");
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다 | Han-think Blog</title><meta name=keywords content="레퍼런스북,수학,rank,직교,영공간"><meta name=description content="겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다."><meta name=author content><link rel=canonical href=https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/><link crossorigin=anonymous href=/assets/css/stylesheet.css rel="preload stylesheet" as=style><link rel=icon href=https://Han-think.github.io/favicon.svg><link rel=icon type=image/png sizes=16x16 href=https://Han-think.github.io/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://Han-think.github.io/favicon-32x32.png><link rel=apple-touch-icon href=https://Han-think.github.io/apple-touch-icon.png><link rel=mask-icon href=https://Han-think.github.io/safari-pinned-tab.svg><meta name=theme-color content="#1f3345"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel=stylesheet><script>(function(){var e=window.localStorage.getItem("hanthink-scene");document.documentElement.dataset.scene=e==="cyber"?"cyber":"maru"})(),document.addEventListener("DOMContentLoaded",function(){var t,n,e=document.querySelector("#theme-toggle")||document.querySelector("[data-scene-toggle]");if(!e)return;e.classList.add("scene-toggle-header"),e.removeAttribute("accesskey"),e.removeAttribute("title"),e.setAttribute("aria-label","장면 전환"),e.innerHTML='<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>',t=e.querySelector("[data-scene-label]"),n=e.querySelector(".scene-icon");function s(){var s=document.documentElement.dataset.scene==="cyber";e.setAttribute("aria-pressed",s?"true":"false"),t&&(t.textContent=s?"사이버 골목":"대청마루"),n&&(n.textContent=s?"⌁":"☼")}e.addEventListener("click",function(t){e.id==="theme-toggle"&&t.stopImmediatePropagation();var n=document.documentElement.dataset.scene==="cyber"?"maru":"cyber";document.documentElement.dataset.scene=n,window.localStorage.setItem("hanthink-scene",n),s()}),s()})</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script><script>var doNotTrack=!1,dnt=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack,doNotTrack=dnt=="1"||dnt=="yes";if(!doNotTrack){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","G-9YN1SZZ1G8")}</script><meta property="og:url" content="https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/"><meta property="og:site_name" content="Han-think Blog"><meta property="og:title" content="rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다"><meta property="og:description" content="겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다."><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="article:section" content="learning"><meta property="article:published_time" content="2026-11-03T00:00:00+00:00"><meta property="article:modified_time" content="2026-11-03T00:00:00+00:00"><meta property="article:tag" content="레퍼런스북"><meta property="article:tag" content="수학"><meta property="article:tag" content="Rank, 직교, 영공간"><meta name=twitter:card content="summary"><meta name=twitter:title content="rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다"><meta name=twitter:description content="겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다."><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"학습 기록","item":"https://Han-think.github.io/learning/"},{"@type":"ListItem","position":2,"name":"rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다","item":"https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다","name":"rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다","description":"겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.","keywords":["레퍼런스북","수학","rank, 직교, 영공간"],"articleBody":"목차 rank: 실제 독립 정보의 개수 rank가 데이터 분석과 만나는 곳: 다중공선성 직교와 직교여공간 영공간(null space) 총평 rank: 실제 독립 정보의 개수 rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.\n행·열의 개수 = 겉보기 정보량 rank = 실제 독립 정보량 3×3 행렬이어도 rank가 1일 수 있다. 행들이 서로 배수이거나 조합으로 만들어지면 새로운 정보가 아니기 때문이다.\na = [1, 2, 3] # 1×3 b = [2, 4, -2] # 1×3 M = [[x * y for y in b] for x in a] # aᵀ @ b (외적) → 3×3 assert M == [[2, 4, -2], [4, 8, -4], [6, 12, -6]] # 2행 = 2 × 1행, 3행 = 3 × 1행 → 독립 정보는 1개 가우스 소거법으로 rank를 센다(0이 아닌 행이 몇 개 남는가).\nfrom fractions import Fraction def rank(M): M = [[Fraction(x) for x in row] for row in M] r = 0 rows, cols = len(M), len(M[0]) for c in range(cols): piv = next((i for i in range(r, rows) if M[i][c] != 0), None) if piv is None: continue M[r], M[piv] = M[piv], M[r] M[r] = [x / M[r][c] for x in M[r]] for i in range(rows): if i != r and M[i][c] != 0: f = M[i][c] M[i] = [x - f * y for x, y in zip(M[i], M[r])] r += 1 return r assert rank([[2, 4, -2], [4, 8, -4], [6, 12, -6]]) == 1 # 3×3인데 rank 1 assert rank([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) == 3 # 단위행렬은 모두 독립 assert rank([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == 2 # 3행 = 2·2행 − 1행 함정 “독립적인 정보는 1개, 나머지는 중복\"이라는 말이 추상적이었다. 이렇게 읽으니 풀렸다: “1행만 알면 2행, 3행을 규칙으로 만들어 낼 수 있다면, 그 둘은 새 정보가 아니라 종속 정보다.”\nrank가 데이터 분석과 만나는 곳: 다중공선성 변수가 많다 → 변수들이 서로 비슷하다 (일차종속) → rank가 낮아진다 → 역행렬 계산·회귀 계수 추정이 불안정해진다 → 중복 변수 제거 또는 차원 축소 (PCA·SVD) 컬럼 3개 중 하나가 나머지 둘의 조합으로 설명되면 독립 정보는 2개다. 회귀(6장)에서는 이것을 다중공선성이라 부르고, 계수가 크게 흔들린다.\n# 세 번째 변수가 앞의 둘의 합이면 rank는 2 — 변수는 3개지만 정보는 2개 X = [[1, 2, 3], [2, 0, 2], [0, 5, 5], [4, 1, 5]] # 3열 = 1열 + 2열 assert rank(X) == 2 assert all(r[2] == r[0] + r[1] for r in X) 이어서: rank가 낮은 행렬은 행렬식이 0이고 역행렬이 없다(3.2). 정방행렬의 rank가 크기와 같을 때(full rank)만 역행렬이 있다.\n직교와 직교여공간 내적이 0이면 두 벡터는 직교(직각)다. 부분공간 W가 있을 때, W의 모든 벡터와 내적이 0인 벡터들의 모임이 직교여공간 W⊥ 다.\nW = 책상면 W⊥ = 책상에서 수직으로 솟은 막대기 방향 W = Span{(1,0,0), (1,1,0)} (사실상 xy 평면)에 직각인 방향을 찾아 본다.\ndef dot(a, b): return sum(x * y for x, y in zip(a, b)) w1, w2 = (1, 0, 0), (1, 1, 0) candidates = {\"(2,1,0)\": (2, 1, 0), \"(0,1,0)\": (0, 1, 0), \"(0,0,1)\": (0, 0, 1), \"(-2,1,3)\": (-2, 1, 3)} in_perp = {k: dot(v, w1) == 0 and dot(v, w2) == 0 for k, v in candidates.items()} assert in_perp == {\"(2,1,0)\": False, \"(0,1,0)\": False, \"(0,0,1)\": True, \"(-2,1,3)\": False} 함정 “W 안의 모든 벡터와 직각\"이라는 말에서 후보가 W에 속하는지를 보는 문제인지 W와 직각인지를 보는 문제인지 헷갈렸다. 구분하면 된다. W에 속하는가 = w1, w2의 조합으로 만들 수 있는가, W⊥에 속하는가 = w1, w2와 내적이 모두 0인가. 그리고 모든 벡터를 검사할 필요 없이 기저 벡터들과의 내적만 보면 충분하다.\n영공간(null space) A x = 0을 만족하는 x들의 모임이 영공간이다. 행렬 변환을 거치면 사라지는(0이 되는) 방향이다.\nA = [[1, 2], [3, 6]] # 2행 = 3 × 1행 → rank 1 x = (2, -1) # 1·2 + 2·(-1) = 0, 3·2 + 6·(-1) = 0 assert all(dot(row, x) == 0 for row in A) # 해에 영공간의 벡터를 더해도 결과가 변하지 않는다 → 해가 하나가 아니다 b = [dot(row, (1, 1)) for row in A] # 어떤 해 (1,1)이 만드는 b other = (1 + 2 * 3, 1 + (-1) * 3) # (1,1) + 3 · (2,-1) assert [dot(row, other) for row in A] == b 함정 영공간의 벡터를 해에 더하는 것이 “해를 다양하게 만드는 것” 정도로만 보였다. 정확히는 변환해도 아무 영향이 없는 방향이라서, 그 방향으로 얼마를 더하든 같은 결과가 나온다는 뜻이다. rank가 부족하면 해가 무수히 많아지는 이유가 이것이다.\n출처: 내 노트 — Rank·역행렬·행렬식을 정보 관점으로(2026-07-01), 선형변환과 rank·다중공선성(2026-07-01), 내적·직교·직교여공간(2026-07-01), 벡터공간·독립·rank(2026-07-01). 내 글 — 선형대수 실습: 내적과 Null Space(2026-06-30 오후). 보강: 가우스 소거 기반 rank 구현, 다중공선성 예(코드 실행 검증).\n총평 이 글의 한 줄: 겉보기 정보와 실제 독립 정보는 다르다\n내가 틀린 곳: “독립적인 정보는 1개, 나머지는 중복\"이라는 말이 추상적이었다. / “W 안의 모든 벡터와 직각\"이라는 말에서 후보가 W에 속하는지를 보는 문제인지 W와 직각인지를 보는 문제인지 헷…\n이어서: 고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축\n이전 글: 행렬 곱, 연립방정식, 행렬식, 역행렬 — 행렬은 벡터를 바꾸는 함수다\n다음 글: 고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축\n연재 안내: 선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n","wordCount":"812","inLanguage":"en","datePublished":"2026-11-03T00:00:00Z","dateModified":"2026-11-03T00:00:00Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://Han-think.github.io/learning/math-ref-03-rank-orthogonal/"},"publisher":{"@type":"Organization","name":"Han-think Blog","logo":{"@type":"ImageObject","url":"https://Han-think.github.io/favicon.svg"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://Han-think.github.io/ accesskey=h title="Han-think Blog (Alt + H)"><img src=https://Han-think.github.io/favicon.svg alt aria-label=logo height=26>Han-think Blog</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://Han-think.github.io/learning/ title="학습 로그"><span>학습 로그</span></a></li><li><a href=https://Han-think.github.io/projects/ title=프로젝트><span>프로젝트</span></a></li><li><a href=https://Han-think.github.io/dev/ title="개인 개발"><span>개인 개발</span></a></li><li><a href=https://Han-think.github.io/personal/ title="개인 기록"><span>개인 기록</span></a></li><li><a href=https://Han-think.github.io/research/ title="AI 칼럼"><span>AI 칼럼</span></a></li><li><a href=https://Han-think.github.io/search/ title=검색><span>검색</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><h1 class="post-title entry-hint-parent">rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다</h1><div class=post-description>겉보기 정보와 실제 독립 정보는 다르다. rank는 행렬의 크기가 아니라 독립적인 정보의 개수다.</div><div class=post-meta><span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></div></header><div class="post-content md-content"><h2 id=목차>목차<a hidden class=anchor aria-hidden=true href=#목차>#</a></h2><ul><li><a href=#rank-%EC%8B%A4%EC%A0%9C-%EB%8F%85%EB%A6%BD-%EC%A0%95%EB%B3%B4%EC%9D%98-%EA%B0%9C%EC%88%98>rank: 실제 독립 정보의 개수</a></li><li><a href=#rank%EA%B0%80-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%B6%84%EC%84%9D%EA%B3%BC-%EB%A7%8C%EB%82%98%EB%8A%94-%EA%B3%B3-%EB%8B%A4%EC%A4%91%EA%B3%B5%EC%84%A0%EC%84%B1>rank가 데이터 분석과 만나는 곳: 다중공선성</a></li><li><a href=#%EC%A7%81%EA%B5%90%EC%99%80-%EC%A7%81%EA%B5%90%EC%97%AC%EA%B3%B5%EA%B0%84>직교와 직교여공간</a></li><li><a href=#%EC%98%81%EA%B3%B5%EA%B0%84null-space>영공간(null space)</a></li><li><a href=#%EC%B4%9D%ED%8F%89>총평</a></li></ul><h2 id=rank-실제-독립-정보의-개수>rank: 실제 독립 정보의 개수<a hidden class=anchor aria-hidden=true href=#rank-실제-독립-정보의-개수>#</a></h2><blockquote><p>rank는 행렬의 <strong>크기</strong>가 아니라 <strong>독립적인 정보의 개수</strong>다.</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>행·열의 개수 = 겉보기 정보량
+</span></span><span style=display:flex><span>rank          = 실제 독립 정보량
+</span></span></code></pre></div><p>3×3 행렬이어도 rank가 1일 수 있다. 행들이 서로 <strong>배수이거나 조합으로 만들어지면</strong> 새로운 정보가 아니기 때문이다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span>a <span style=color:#f92672>=</span> [<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>3</span>]                    <span style=color:#75715e># 1×3</span>
+</span></span><span style=display:flex><span>b <span style=color:#f92672>=</span> [<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>4</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>2</span>]                   <span style=color:#75715e># 1×3</span>
+</span></span><span style=display:flex><span>M <span style=color:#f92672>=</span> [[x <span style=color:#f92672>*</span> y <span style=color:#66d9ef>for</span> y <span style=color:#f92672>in</span> b] <span style=color:#66d9ef>for</span> x <span style=color:#f92672>in</span> a]        <span style=color:#75715e># aᵀ @ b  (외적) → 3×3</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> M <span style=color:#f92672>==</span> [[<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>4</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>2</span>], [<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>8</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>4</span>], [<span style=color:#ae81ff>6</span>, <span style=color:#ae81ff>12</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>6</span>]]
+</span></span><span style=display:flex><span><span style=color:#75715e># 2행 = 2 × 1행, 3행 = 3 × 1행 → 독립 정보는 1개</span>
+</span></span></code></pre></div><p>가우스 소거법으로 rank를 센다(0이 아닌 행이 몇 개 남는가).</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> fractions <span style=color:#f92672>import</span> Fraction
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>rank</span>(M):
+</span></span><span style=display:flex><span>    M <span style=color:#f92672>=</span> [[Fraction(x) <span style=color:#66d9ef>for</span> x <span style=color:#f92672>in</span> row] <span style=color:#66d9ef>for</span> row <span style=color:#f92672>in</span> M]
+</span></span><span style=display:flex><span>    r <span style=color:#f92672>=</span> <span style=color:#ae81ff>0</span>
+</span></span><span style=display:flex><span>    rows, cols <span style=color:#f92672>=</span> len(M), len(M[<span style=color:#ae81ff>0</span>])
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>for</span> c <span style=color:#f92672>in</span> range(cols):
+</span></span><span style=display:flex><span>        piv <span style=color:#f92672>=</span> next((i <span style=color:#66d9ef>for</span> i <span style=color:#f92672>in</span> range(r, rows) <span style=color:#66d9ef>if</span> M[i][c] <span style=color:#f92672>!=</span> <span style=color:#ae81ff>0</span>), <span style=color:#66d9ef>None</span>)
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>if</span> piv <span style=color:#f92672>is</span> <span style=color:#66d9ef>None</span>:
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>continue</span>
+</span></span><span style=display:flex><span>        M[r], M[piv] <span style=color:#f92672>=</span> M[piv], M[r]
+</span></span><span style=display:flex><span>        M[r] <span style=color:#f92672>=</span> [x <span style=color:#f92672>/</span> M[r][c] <span style=color:#66d9ef>for</span> x <span style=color:#f92672>in</span> M[r]]
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>for</span> i <span style=color:#f92672>in</span> range(rows):
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>if</span> i <span style=color:#f92672>!=</span> r <span style=color:#f92672>and</span> M[i][c] <span style=color:#f92672>!=</span> <span style=color:#ae81ff>0</span>:
+</span></span><span style=display:flex><span>                f <span style=color:#f92672>=</span> M[i][c]
+</span></span><span style=display:flex><span>                M[i] <span style=color:#f92672>=</span> [x <span style=color:#f92672>-</span> f <span style=color:#f92672>*</span> y <span style=color:#66d9ef>for</span> x, y <span style=color:#f92672>in</span> zip(M[i], M[r])]
+</span></span><span style=display:flex><span>        r <span style=color:#f92672>+=</span> <span style=color:#ae81ff>1</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> r
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> rank([[<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>4</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>2</span>], [<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>8</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>4</span>], [<span style=color:#ae81ff>6</span>, <span style=color:#ae81ff>12</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>6</span>]]) <span style=color:#f92672>==</span> <span style=color:#ae81ff>1</span>      <span style=color:#75715e># 3×3인데 rank 1</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> rank([[<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>1</span>]]) <span style=color:#f92672>==</span> <span style=color:#ae81ff>3</span>          <span style=color:#75715e># 단위행렬은 모두 독립</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> rank([[<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>3</span>], [<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>5</span>, <span style=color:#ae81ff>6</span>], [<span style=color:#ae81ff>7</span>, <span style=color:#ae81ff>8</span>, <span style=color:#ae81ff>9</span>]]) <span style=color:#f92672>==</span> <span style=color:#ae81ff>2</span>          <span style=color:#75715e># 3행 = 2·2행 − 1행</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> &ldquo;독립적인 정보는 1개, 나머지는 중복"이라는 말이 추상적이었다. 이렇게 읽으니 풀렸다: <strong>&ldquo;1행만 알면 2행, 3행을 규칙으로 만들어 낼 수 있다면, 그 둘은 새 정보가 아니라 종속 정보다.&rdquo;</strong></p></blockquote><h2 id=rank가-데이터-분석과-만나는-곳-다중공선성>rank가 데이터 분석과 만나는 곳: 다중공선성<a hidden class=anchor aria-hidden=true href=#rank가-데이터-분석과-만나는-곳-다중공선성>#</a></h2><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>변수가 많다
+</span></span><span style=display:flex><span>→ 변수들이 서로 비슷하다 (일차종속)
+</span></span><span style=display:flex><span>→ rank가 낮아진다
+</span></span><span style=display:flex><span>→ 역행렬 계산·회귀 계수 추정이 불안정해진다
+</span></span><span style=display:flex><span>→ 중복 변수 제거 또는 차원 축소 (PCA·SVD)
+</span></span></code></pre></div><p>컬럼 3개 중 하나가 나머지 둘의 조합으로 설명되면 독립 정보는 2개다. 회귀(6장)에서는 이것을 <strong>다중공선성</strong>이라 부르고, 계수가 크게 흔들린다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#75715e># 세 번째 변수가 앞의 둘의 합이면 rank는 2 — 변수는 3개지만 정보는 2개</span>
+</span></span><span style=display:flex><span>X <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>3</span>], [<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>2</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>5</span>, <span style=color:#ae81ff>5</span>], [<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>5</span>]]       <span style=color:#75715e># 3열 = 1열 + 2열</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> rank(X) <span style=color:#f92672>==</span> <span style=color:#ae81ff>2</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> all(r[<span style=color:#ae81ff>2</span>] <span style=color:#f92672>==</span> r[<span style=color:#ae81ff>0</span>] <span style=color:#f92672>+</span> r[<span style=color:#ae81ff>1</span>] <span style=color:#66d9ef>for</span> r <span style=color:#f92672>in</span> X)
+</span></span></code></pre></div><blockquote><p>이어서: rank가 낮은 행렬은 <strong>행렬식이 0이고 역행렬이 없다</strong>(<a href=/learning/math-ref-02-matrices/>3.2</a>). 정방행렬의 rank가 크기와 같을 때(full rank)만 역행렬이 있다.</p></blockquote><h2 id=직교와-직교여공간>직교와 직교여공간<a hidden class=anchor aria-hidden=true href=#직교와-직교여공간>#</a></h2><p>내적이 0이면 두 벡터는 <strong>직교</strong>(직각)다. 부분공간 <code>W</code>가 있을 때, <code>W</code>의 <strong>모든 벡터와 내적이 0인 벡터들의 모임</strong>이 <strong>직교여공간 <code>W⊥</code></strong> 다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>W  = 책상면
+</span></span><span style=display:flex><span>W⊥ = 책상에서 수직으로 솟은 막대기 방향
+</span></span></code></pre></div><p><code>W = Span{(1,0,0), (1,1,0)}</code> (사실상 xy 평면)에 직각인 방향을 찾아 본다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>dot</span>(a, b):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> sum(x <span style=color:#f92672>*</span> y <span style=color:#66d9ef>for</span> x, y <span style=color:#f92672>in</span> zip(a, b))
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>w1, w2 <span style=color:#f92672>=</span> (<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>), (<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>)
+</span></span><span style=display:flex><span>candidates <span style=color:#f92672>=</span> {<span style=color:#e6db74>&#34;(2,1,0)&#34;</span>: (<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>), <span style=color:#e6db74>&#34;(0,1,0)&#34;</span>: (<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>), <span style=color:#e6db74>&#34;(0,0,1)&#34;</span>: (<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>1</span>), <span style=color:#e6db74>&#34;(-2,1,3)&#34;</span>: (<span style=color:#f92672>-</span><span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>3</span>)}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>in_perp <span style=color:#f92672>=</span> {k: dot(v, w1) <span style=color:#f92672>==</span> <span style=color:#ae81ff>0</span> <span style=color:#f92672>and</span> dot(v, w2) <span style=color:#f92672>==</span> <span style=color:#ae81ff>0</span> <span style=color:#66d9ef>for</span> k, v <span style=color:#f92672>in</span> candidates<span style=color:#f92672>.</span>items()}
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> in_perp <span style=color:#f92672>==</span> {<span style=color:#e6db74>&#34;(2,1,0)&#34;</span>: <span style=color:#66d9ef>False</span>, <span style=color:#e6db74>&#34;(0,1,0)&#34;</span>: <span style=color:#66d9ef>False</span>, <span style=color:#e6db74>&#34;(0,0,1)&#34;</span>: <span style=color:#66d9ef>True</span>, <span style=color:#e6db74>&#34;(-2,1,3)&#34;</span>: <span style=color:#66d9ef>False</span>}
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> &ldquo;W 안의 모든 벡터와 직각"이라는 말에서 <strong>후보가 W에 속하는지</strong>를 보는 문제인지 <strong>W와 직각인지</strong>를 보는 문제인지 헷갈렸다. 구분하면 된다. <strong>W에 속하는가</strong> = <code>w1</code>, <code>w2</code>의 조합으로 만들 수 있는가, <strong>W⊥에 속하는가</strong> = <code>w1</code>, <code>w2</code>와 <strong>내적이 모두 0</strong>인가. 그리고 모든 벡터를 검사할 필요 없이 <strong>기저 벡터들과의 내적만</strong> 보면 충분하다.</p></blockquote><h2 id=영공간null-space>영공간(null space)<a hidden class=anchor aria-hidden=true href=#영공간null-space>#</a></h2><p><code>A x = 0</code>을 만족하는 <code>x</code>들의 모임이 <strong>영공간</strong>이다. 행렬 변환을 거치면 <strong>사라지는(0이 되는) 방향</strong>이다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span>A <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>2</span>], [<span style=color:#ae81ff>3</span>, <span style=color:#ae81ff>6</span>]]                 <span style=color:#75715e># 2행 = 3 × 1행 → rank 1</span>
+</span></span><span style=display:flex><span>x <span style=color:#f92672>=</span> (<span style=color:#ae81ff>2</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>1</span>)                           <span style=color:#75715e># 1·2 + 2·(-1) = 0, 3·2 + 6·(-1) = 0</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> all(dot(row, x) <span style=color:#f92672>==</span> <span style=color:#ae81ff>0</span> <span style=color:#66d9ef>for</span> row <span style=color:#f92672>in</span> A)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># 해에 영공간의 벡터를 더해도 결과가 변하지 않는다 → 해가 하나가 아니다</span>
+</span></span><span style=display:flex><span>b <span style=color:#f92672>=</span> [dot(row, (<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>1</span>)) <span style=color:#66d9ef>for</span> row <span style=color:#f92672>in</span> A]               <span style=color:#75715e># 어떤 해 (1,1)이 만드는 b</span>
+</span></span><span style=display:flex><span>other <span style=color:#f92672>=</span> (<span style=color:#ae81ff>1</span> <span style=color:#f92672>+</span> <span style=color:#ae81ff>2</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>3</span>, <span style=color:#ae81ff>1</span> <span style=color:#f92672>+</span> (<span style=color:#f92672>-</span><span style=color:#ae81ff>1</span>) <span style=color:#f92672>*</span> <span style=color:#ae81ff>3</span>)                 <span style=color:#75715e># (1,1) + 3 · (2,-1)</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> [dot(row, other) <span style=color:#66d9ef>for</span> row <span style=color:#f92672>in</span> A] <span style=color:#f92672>==</span> b
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 영공간의 벡터를 해에 더하는 것이 &ldquo;해를 다양하게 만드는 것&rdquo; 정도로만 보였다. 정확히는 <strong>변환해도 아무 영향이 없는 방향</strong>이라서, 그 방향으로 얼마를 더하든 <strong>같은 결과</strong>가 나온다는 뜻이다. rank가 부족하면 해가 <strong>무수히</strong> 많아지는 이유가 이것이다.</p></blockquote><blockquote><p>출처: 내 노트 — Rank·역행렬·행렬식을 정보 관점으로(2026-07-01), 선형변환과 rank·다중공선성(2026-07-01), 내적·직교·직교여공간(2026-07-01), 벡터공간·독립·rank(2026-07-01). 내 글 — 선형대수 실습: 내적과 Null Space(2026-06-30 오후). 보강: 가우스 소거 기반 rank 구현, 다중공선성 예(코드 실행 검증).</p></blockquote><h2 id=총평>총평<a hidden class=anchor aria-hidden=true href=#총평>#</a></h2><ul><li><p><strong>이 글의 한 줄:</strong> 겉보기 정보와 실제 독립 정보는 다르다</p></li><li><p><strong>내가 틀린 곳:</strong> &ldquo;독립적인 정보는 1개, 나머지는 중복"이라는 말이 추상적이었다. / &ldquo;W 안의 모든 벡터와 직각"이라는 말에서 후보가 W에 속하는지를 보는 문제인지 W와 직각인지를 보는 문제인지 헷…</p></li><li><p><strong>이어서:</strong> <a href=/learning/math-ref-04-eigen/>고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축</a></p></li><li><p>이전 글: <a href=/learning/math-ref-02-matrices/>행렬 곱, 연립방정식, 행렬식, 역행렬 — 행렬은 벡터를 바꾸는 함수다</a></p></li><li><p>다음 글: <a href=/learning/math-ref-04-eigen/>고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축</a></p></li><li><p>연재 안내: <a href=/learning/math-ref-00-hub/>선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p></li></ul></div><footer class=post-footer><ul class=post-tags><li><a href=https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/>레퍼런스북</a></li><li><a href=https://Han-think.github.io/tags/%EC%88%98%ED%95%99/>수학</a></li><li><a href=https://Han-think.github.io/tags/rank-%EC%A7%81%EA%B5%90-%EC%98%81%EA%B3%B5%EA%B0%84/>Rank, 직교, 영공간</a></li></ul><nav class=paginav><a class=prev href=https://Han-think.github.io/learning/ml-ref-02-regression/><span class=title>« Prev</span>
+<span>회귀와 과적합 — 오차를 재고, 복잡도를 조절한다</span>
+</a><a class=next href=https://Han-think.github.io/learning/stats-ref-04-hypothesis-tests/><span class=title>Next »</span>
+<span>가설검정 — 차이가 우연인지 묻는다</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://Han-think.github.io/>Han-think Blog</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10)),menu.onscroll=function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)}}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var t=this.getAttribute("href").substr(1);window.matchMedia("(prefers-reduced-motion: reduce)").matches?document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView():document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView({behavior:"smooth"}),t==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${t}`)})})</script><script>var toplink=document.getElementById("top-link");window.onscroll=function(){const e=window.innerHeight;document.body.scrollTop>e||document.documentElement.scrollTop>e?toplink.classList.remove("hidden"):toplink.classList.add("hidden")}</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script></body></html>

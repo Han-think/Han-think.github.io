@@ -1,487 +1,66 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다 | Han-think Blog</title>
-<meta name="keywords" content="레퍼런스북, 딥러닝, 이미지와 CNN">
-<meta name="description" content="작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다.">
-<meta name="author" content="">
-<link rel="canonical" href="https://Han-think.github.io/learning/dl-ref-04-cnn/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://Han-think.github.io/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#1f3345">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/dl-ref-04-cnn/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-
-<script>
-  (function () {
-    var saved = window.localStorage.getItem('hanthink-scene');
-    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
-  }());
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
-    if (!button) return;
-    button.classList.add('scene-toggle-header');
-    button.removeAttribute('accesskey');
-    button.removeAttribute('title');
-    button.setAttribute('aria-label', '장면 전환');
-    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
-    var label = button.querySelector('[data-scene-label]');
-    var icon = button.querySelector('.scene-icon');
-
-    function sync() {
-      var cyber = document.documentElement.dataset.scene === 'cyber';
-      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
-      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
-      if (icon) icon.textContent = cyber ? '⌁' : '☼';
-    }
-
-    button.addEventListener('click', function (event) {
-      if (button.id === 'theme-toggle') {
-        event.stopImmediatePropagation();
-      }
-      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
-      document.documentElement.dataset.scene = next;
-      window.localStorage.setItem('hanthink-scene', next);
-      sync();
-    });
-    sync();
-  });
-</script>
-
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
-      <script>
-        var doNotTrack = false;
-        if ( true ) {
-          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
-          var doNotTrack = (dnt == "1" || dnt == "yes");
-        }
-        if (!doNotTrack) {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9YN1SZZ1G8');
-        }
-      </script><meta property="og:url" content="https://Han-think.github.io/learning/dl-ref-04-cnn/">
-  <meta property="og:site_name" content="Han-think Blog">
-  <meta property="og:title" content="이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다">
-  <meta property="og:description" content="작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다.">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="learning">
-    <meta property="article:published_time" content="2026-11-04T00:00:00+00:00">
-    <meta property="article:modified_time" content="2026-11-04T00:00:00+00:00">
-    <meta property="article:tag" content="레퍼런스북">
-    <meta property="article:tag" content="딥러닝">
-    <meta property="article:tag" content="이미지와 CNN">
-
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다">
-  <meta name="twitter:description" content="작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "학습 기록",
-      "item": "https://Han-think.github.io/learning/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다",
-      "item": "https://Han-think.github.io/learning/dl-ref-04-cnn/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다",
-  "name": "이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다",
-  "description": "작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다.",
-  "keywords": [
-    "레퍼런스북", "딥러닝", "이미지와 CNN"
-  ],
-  "articleBody": "목차 MLP로 이미지를 다루는 한계 합성곱(Convolution): 작은 필터를 밀며 본다 풀링: 크기를 줄이고 요약한다 파라미터 비교: MLP와 CNN 전형적인 구조 소프트맥스: 점수를 확률로 총평 MLP로 이미지를 다루는 한계 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다. 28×28 이미지만 해도 784개 입력이고, 224×224×3이면 150,528개다.\n합성곱(Convolution): 작은 필터를 밀며 본다 작은 필터(커널) 를 이미지 위에서 한 칸씩 밀면서 겹친 부분을 곱해 더한다. 같은 필터를 모든 위치에 재사용하므로 파라미터가 적고, 어디에 있든 같은 패턴을 찾는다.\ndef conv2d(image, kernel, stride=1): kh, kw = len(kernel), len(kernel[0]) out_h = (len(image) - kh) // stride + 1 out_w = (len(image[0]) - kw) // stride + 1 return [[sum(image[i * stride + a][j * stride + b] * kernel[a][b] for a in range(kh) for b in range(kw)) for j in range(out_w)] for i in range(out_h)] # 세로 경계(왼쪽이 어둡고 오른쪽이 밝다)를 찾는 필터 img = [[0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9]] edge = [[-1, 1], [-1, 1]] out = conv2d(img, edge) assert out == [[0, 18, 0], [0, 18, 0], [0, 18, 0]] # 경계가 있는 열에서만 큰 값 출력 크기 출력 크기 = (입력 − 커널 + 2×패딩) / 스트라이드 + 1 def out_size(n, k, stride=1, pad=0): return (n - k + 2 * pad) // stride + 1 assert out_size(28, 3) == 26 # 28×28, 3×3 필터 → 26×26 assert out_size(28, 3, pad=1) == 28 # 패딩 1이면 크기 유지(\"same\") assert out_size(28, 2, stride=2) == 14 # 2×2, 스트라이드 2 → 절반으로 함정 층을 쌓을 때 출력 크기를 계산하지 않고 Linear의 입력 수를 임의로 써서 크기가 안 맞는다는 오류를 만났다. 합성곱·풀링을 지나면 크기가 어떻게 변하는지 공식으로 따라가야 다음 층의 입력 수를 정할 수 있다.\n풀링: 크기를 줄이고 요약한다 최대 풀링(max pooling) 은 구역(예: 2×2)에서 가장 큰 값만 남겨 크기를 줄이고, 약간의 위치 이동에 덜 민감하게 만든다. 풀링에는 학습할 파라미터가 없다.\ndef max_pool(image, size=2): return [[max(image[i + a][j + b] for a in range(size) for b in range(size)) for j in range(0, len(image[0]) - size + 1, size)] for i in range(0, len(image) - size + 1, size)] assert max_pool([[1, 3, 2, 0], [5, 4, 1, 1], [0, 0, 7, 8], [1, 2, 9, 6]]) == [[5, 2], [2, 9]] 파라미터 비교: MLP와 CNN mlp_first = 784 * 128 + 128 # 784 입력 → 128 은닉 (완전 연결) conv_first = 32 * (3 * 3 * 1) + 32 # 3×3 필터 32개, 입력 채널 1 assert mlp_first == 100480 and conv_first == 320 assert conv_first \u003c mlp_first / 300 # 필터를 재사용하므로 파라미터가 훨씬 적다 전형적인 구조 입력 이미지 → [합성곱 → ReLU → 풀링] × N → 펼치기(Flatten) → 완전 연결 → 소프트맥스 → 클래스 확률 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nclass SmallCNN(nn.Module): def __init__(self): super().__init__() self.features = nn.Sequential( nn.Conv2d(1, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2), # 28 → 14 nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2), # 14 → 7 ) self.head = nn.Sequential(nn.Flatten(), nn.Linear(64 * 7 * 7, 10)) def forward(self, x): return self.head(self.features(x)) 앞부분은 특징을 뽑고(features), 뒷부분(head)은 분류한다. 사전학습된 모델을 쓸 때 앞부분(backbone)은 가져오고 뒷부분(head)만 내 문제에 맞게 바꾸는 것이 흔한 방식이다(8장).\n소프트맥스: 점수를 확률로 다중 클래스의 마지막 점수(로짓)를 합이 1인 확률로 바꾼다.\nfrom math import exp def softmax(zs): m = max(zs) # 큰 값에서 빼서 overflow를 막는다 es = [exp(z - m) for z in zs] s = sum(es) return [e / s for e in es] p = softmax([2.0, 1.0, 0.1]) assert abs(sum(p) - 1.0) \u003c 1e-12 and p[0] \u003e p[1] \u003e p[2] assert softmax([1000.0, 1000.0]) == [0.5, 0.5] # 큰 값에서도 안정적이다 함정 딥러닝 오류가 개념 문제인지 문법 오류인지 구분하지 못해 오래 헤맸다. 오류 메시지가 직관적이지 않고, 라이브러리 누락이나 오타가 원인인 경우가 많았다. 먼저 입력의 shape와 dtype을 찍어 보고, 작은 데이터 한 배치로 과적합시켜 보는(손실이 0에 가까워지는지) 점검이 문제를 가른다 [보강].\n출처: 내 글 — MNIST 실습으로 배우는 MLP·Softmax·CNN(2026-07-21 오전), 멀티스텝에서 CNN 실습(2026-07-21), 데이터 시각화와 신경망 구조 이해(2026-07-21). 보강: 합성곱·풀링·출력 크기 공식 구현, 파라미터 비교, 소프트맥스 안정화(코드 실행 검증).\n총평 이 글의 한 줄: 작은 필터를 밀며 패턴을 찾는다\n내가 틀린 곳: 층을 쌓을 때 출력 크기를 계산하지 않고 Linear의 입력 수를 임의로 써서 크기가 안 맞는다는 오류를 만났다. / 딥러닝 오류가 개념 문제인지 문법 오류인지 구분하지 못해 오래 헤맸다.\n이어서: 객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다\n이전 글: PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다\n다음 글: 객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다\n연재 안내: 딥러닝·컴퓨터 비전 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
-  "wordCount" : "744",
-  "inLanguage": "en",
-  "datePublished": "2026-11-04T00:00:00Z",
-  "dateModified": "2026-11-04T00:00:00Z",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://Han-think.github.io/learning/dl-ref-04-cnn/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Han-think Blog",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://Han-think.github.io/favicon.svg"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
-                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
-                    height="26">Han-think Blog</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="https://Han-think.github.io/learning/" title="학습 로그">
-                    <span>학습 로그</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/projects/" title="프로젝트">
-                    <span>프로젝트</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/dev/" title="개인 개발">
-                    <span>개인 개발</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/personal/" title="개인 기록">
-                    <span>개인 기록</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
-                    <span>AI 칼럼</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/search/" title="검색">
-                    <span>검색</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다
-    </h1>
-    <div class="post-description">
-      작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다.
-    </div>
-    <div class="post-meta">
-
-<span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>4 min</span>
-
-</div>
-  </header> 
-  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
-<ul>
-<li><a href="#mlp%EB%A1%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A5%BC-%EB%8B%A4%EB%A3%A8%EB%8A%94-%ED%95%9C%EA%B3%84">MLP로 이미지를 다루는 한계</a></li>
-<li><a href="#%ED%95%A9%EC%84%B1%EA%B3%B1convolution-%EC%9E%91%EC%9D%80-%ED%95%84%ED%84%B0%EB%A5%BC-%EB%B0%80%EB%A9%B0-%EB%B3%B8%EB%8B%A4">합성곱(Convolution): 작은 필터를 밀며 본다</a></li>
-<li><a href="#%ED%92%80%EB%A7%81-%ED%81%AC%EA%B8%B0%EB%A5%BC-%EC%A4%84%EC%9D%B4%EA%B3%A0-%EC%9A%94%EC%95%BD%ED%95%9C%EB%8B%A4">풀링: 크기를 줄이고 요약한다</a></li>
-<li><a href="#%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%EB%B9%84%EA%B5%90-mlp%EC%99%80-cnn">파라미터 비교: MLP와 CNN</a></li>
-<li><a href="#%EC%A0%84%ED%98%95%EC%A0%81%EC%9D%B8-%EA%B5%AC%EC%A1%B0">전형적인 구조</a></li>
-<li><a href="#%EC%86%8C%ED%94%84%ED%8A%B8%EB%A7%A5%EC%8A%A4-%EC%A0%90%EC%88%98%EB%A5%BC-%ED%99%95%EB%A5%A0%EB%A1%9C">소프트맥스: 점수를 확률로</a></li>
-<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
-</ul>
-<h2 id="mlp로-이미지를-다루는-한계">MLP로 이미지를 다루는 한계<a hidden class="anchor" aria-hidden="true" href="#mlp로-이미지를-다루는-한계">#</a></h2>
-<p>이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 <strong>픽셀의 이웃 관계(위치)</strong> 가 사라지고 <strong>파라미터가 폭증</strong>한다. <code>28×28</code> 이미지만 해도 784개 입력이고, <code>224×224×3</code>이면 150,528개다.</p>
-<h2 id="합성곱convolution-작은-필터를-밀며-본다">합성곱(Convolution): 작은 필터를 밀며 본다<a hidden class="anchor" aria-hidden="true" href="#합성곱convolution-작은-필터를-밀며-본다">#</a></h2>
-<p>작은 <strong>필터(커널)</strong> 를 이미지 위에서 <strong>한 칸씩 밀면서</strong> 겹친 부분을 곱해 더한다. 같은 필터를 <strong>모든 위치에 재사용</strong>하므로 파라미터가 적고, <strong>어디에 있든 같은 패턴</strong>을 찾는다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">conv2d</span>(image, kernel, stride<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
-</span></span><span style="display:flex;"><span>    kh, kw <span style="color:#f92672">=</span> len(kernel), len(kernel[<span style="color:#ae81ff">0</span>])
-</span></span><span style="display:flex;"><span>    out_h <span style="color:#f92672">=</span> (len(image) <span style="color:#f92672">-</span> kh) <span style="color:#f92672">//</span> stride <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>    out_w <span style="color:#f92672">=</span> (len(image[<span style="color:#ae81ff">0</span>]) <span style="color:#f92672">-</span> kw) <span style="color:#f92672">//</span> stride <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [[sum(image[i <span style="color:#f92672">*</span> stride <span style="color:#f92672">+</span> a][j <span style="color:#f92672">*</span> stride <span style="color:#f92672">+</span> b] <span style="color:#f92672">*</span> kernel[a][b]
-</span></span><span style="display:flex;"><span>                 <span style="color:#66d9ef">for</span> a <span style="color:#f92672">in</span> range(kh) <span style="color:#66d9ef">for</span> b <span style="color:#f92672">in</span> range(kw))
-</span></span><span style="display:flex;"><span>             <span style="color:#66d9ef">for</span> j <span style="color:#f92672">in</span> range(out_w)] <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(out_h)]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># 세로 경계(왼쪽이 어둡고 오른쪽이 밝다)를 찾는 필터</span>
-</span></span><span style="display:flex;"><span>img <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">9</span>, <span style="color:#ae81ff">9</span>],
-</span></span><span style="display:flex;"><span>       [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">9</span>, <span style="color:#ae81ff">9</span>],
-</span></span><span style="display:flex;"><span>       [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">9</span>, <span style="color:#ae81ff">9</span>],
-</span></span><span style="display:flex;"><span>       [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">9</span>, <span style="color:#ae81ff">9</span>]]
-</span></span><span style="display:flex;"><span>edge <span style="color:#f92672">=</span> [[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>],
-</span></span><span style="display:flex;"><span>        [<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>]]
-</span></span><span style="display:flex;"><span>out <span style="color:#f92672">=</span> conv2d(img, edge)
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> out <span style="color:#f92672">==</span> [[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">18</span>, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">18</span>, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">18</span>, <span style="color:#ae81ff">0</span>]]      <span style="color:#75715e"># 경계가 있는 열에서만 큰 값</span>
-</span></span></code></pre></div><h3 id="출력-크기">출력 크기<a hidden class="anchor" aria-hidden="true" href="#출력-크기">#</a></h3>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>출력 크기 = (입력 − 커널 + 2×패딩) / 스트라이드 + 1
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">out_size</span>(n, k, stride<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, pad<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> (n <span style="color:#f92672">-</span> k <span style="color:#f92672">+</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> pad) <span style="color:#f92672">//</span> stride <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> out_size(<span style="color:#ae81ff">28</span>, <span style="color:#ae81ff">3</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">26</span>                      <span style="color:#75715e"># 28×28, 3×3 필터 → 26×26</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> out_size(<span style="color:#ae81ff">28</span>, <span style="color:#ae81ff">3</span>, pad<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">28</span>                <span style="color:#75715e"># 패딩 1이면 크기 유지(&#34;same&#34;)</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> out_size(<span style="color:#ae81ff">28</span>, <span style="color:#ae81ff">2</span>, stride<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">14</span>             <span style="color:#75715e"># 2×2, 스트라이드 2 → 절반으로</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 층을 쌓을 때 출력 크기를 계산하지 않고 <code>Linear</code>의 입력 수를 임의로 써서 <strong>크기가 안 맞는다</strong>는 오류를 만났다. 합성곱·풀링을 지나면 <strong>크기가 어떻게 변하는지</strong> 공식으로 따라가야 다음 층의 입력 수를 정할 수 있다.</p>
-</blockquote>
-<h2 id="풀링-크기를-줄이고-요약한다">풀링: 크기를 줄이고 요약한다<a hidden class="anchor" aria-hidden="true" href="#풀링-크기를-줄이고-요약한다">#</a></h2>
-<p><strong>최대 풀링(max pooling)</strong> 은 구역(예: 2×2)에서 <strong>가장 큰 값만</strong> 남겨 크기를 줄이고, 약간의 위치 이동에 덜 민감하게 만든다. 풀링에는 <strong>학습할 파라미터가 없다.</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">max_pool</span>(image, size<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [[max(image[i <span style="color:#f92672">+</span> a][j <span style="color:#f92672">+</span> b] <span style="color:#66d9ef">for</span> a <span style="color:#f92672">in</span> range(size) <span style="color:#66d9ef">for</span> b <span style="color:#f92672">in</span> range(size))
-</span></span><span style="display:flex;"><span>             <span style="color:#66d9ef">for</span> j <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">0</span>, len(image[<span style="color:#ae81ff">0</span>]) <span style="color:#f92672">-</span> size <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>, size)]
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">0</span>, len(image) <span style="color:#f92672">-</span> size <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>, size)]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> max_pool([[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">8</span>], [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">9</span>, <span style="color:#ae81ff">6</span>]]) <span style="color:#f92672">==</span> [[<span style="color:#ae81ff">5</span>, <span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">9</span>]]
-</span></span></code></pre></div><h2 id="파라미터-비교-mlp와-cnn">파라미터 비교: MLP와 CNN<a hidden class="anchor" aria-hidden="true" href="#파라미터-비교-mlp와-cnn">#</a></h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>mlp_first <span style="color:#f92672">=</span> <span style="color:#ae81ff">784</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">128</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">128</span>                         <span style="color:#75715e"># 784 입력 → 128 은닉 (완전 연결)</span>
-</span></span><span style="display:flex;"><span>conv_first <span style="color:#f92672">=</span> <span style="color:#ae81ff">32</span> <span style="color:#f92672">*</span> (<span style="color:#ae81ff">3</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">3</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">+</span> <span style="color:#ae81ff">32</span>                   <span style="color:#75715e"># 3×3 필터 32개, 입력 채널 1</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> mlp_first <span style="color:#f92672">==</span> <span style="color:#ae81ff">100480</span> <span style="color:#f92672">and</span> conv_first <span style="color:#f92672">==</span> <span style="color:#ae81ff">320</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> conv_first <span style="color:#f92672">&lt;</span> mlp_first <span style="color:#f92672">/</span> <span style="color:#ae81ff">300</span>                  <span style="color:#75715e"># 필터를 재사용하므로 파라미터가 훨씬 적다</span>
-</span></span></code></pre></div><h2 id="전형적인-구조">전형적인 구조<a hidden class="anchor" aria-hidden="true" href="#전형적인-구조">#</a></h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>입력 이미지 → [합성곱 → ReLU → 풀링] × N → 펼치기(Flatten) → 완전 연결 → 소프트맥스 → 클래스 확률
-</span></span></code></pre></div><blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">SmallCNN</span>(nn<span style="color:#f92672">.</span>Module):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self):
-</span></span><span style="display:flex;"><span>        super()<span style="color:#f92672">.</span><span style="color:#a6e22e">__init__</span>()
-</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>features <span style="color:#f92672">=</span> nn<span style="color:#f92672">.</span>Sequential(
-</span></span><span style="display:flex;"><span>            nn<span style="color:#f92672">.</span>Conv2d(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">32</span>, <span style="color:#ae81ff">3</span>, padding<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>), nn<span style="color:#f92672">.</span>ReLU(), nn<span style="color:#f92672">.</span>MaxPool2d(<span style="color:#ae81ff">2</span>),     <span style="color:#75715e"># 28 → 14</span>
-</span></span><span style="display:flex;"><span>            nn<span style="color:#f92672">.</span>Conv2d(<span style="color:#ae81ff">32</span>, <span style="color:#ae81ff">64</span>, <span style="color:#ae81ff">3</span>, padding<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>), nn<span style="color:#f92672">.</span>ReLU(), nn<span style="color:#f92672">.</span>MaxPool2d(<span style="color:#ae81ff">2</span>),    <span style="color:#75715e"># 14 → 7</span>
-</span></span><span style="display:flex;"><span>        )
-</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>head <span style="color:#f92672">=</span> nn<span style="color:#f92672">.</span>Sequential(nn<span style="color:#f92672">.</span>Flatten(), nn<span style="color:#f92672">.</span>Linear(<span style="color:#ae81ff">64</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">7</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">7</span>, <span style="color:#ae81ff">10</span>))
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">forward</span>(self, x):
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> self<span style="color:#f92672">.</span>head(self<span style="color:#f92672">.</span>features(x))
-</span></span></code></pre></div><p>앞부분은 <strong>특징을 뽑고</strong>(<code>features</code>), 뒷부분(<code>head</code>)은 <strong>분류</strong>한다. 사전학습된 모델을 쓸 때 <strong>앞부분(backbone)은 가져오고 뒷부분(head)만 내 문제에 맞게 바꾸는</strong> 것이 흔한 방식이다(8장).</p>
-<h2 id="소프트맥스-점수를-확률로">소프트맥스: 점수를 확률로<a hidden class="anchor" aria-hidden="true" href="#소프트맥스-점수를-확률로">#</a></h2>
-<p>다중 클래스의 마지막 점수(로짓)를 <strong>합이 1인 확률</strong>로 바꾼다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> math <span style="color:#f92672">import</span> exp
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">softmax</span>(zs):
-</span></span><span style="display:flex;"><span>    m <span style="color:#f92672">=</span> max(zs)                                     <span style="color:#75715e"># 큰 값에서 빼서 overflow를 막는다</span>
-</span></span><span style="display:flex;"><span>    es <span style="color:#f92672">=</span> [exp(z <span style="color:#f92672">-</span> m) <span style="color:#66d9ef">for</span> z <span style="color:#f92672">in</span> zs]
-</span></span><span style="display:flex;"><span>    s <span style="color:#f92672">=</span> sum(es)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [e <span style="color:#f92672">/</span> s <span style="color:#66d9ef">for</span> e <span style="color:#f92672">in</span> es]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>p <span style="color:#f92672">=</span> softmax([<span style="color:#ae81ff">2.0</span>, <span style="color:#ae81ff">1.0</span>, <span style="color:#ae81ff">0.1</span>])
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> abs(sum(p) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1.0</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-12</span> <span style="color:#f92672">and</span> p[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">&gt;</span> p[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">&gt;</span> p[<span style="color:#ae81ff">2</span>]
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> softmax([<span style="color:#ae81ff">1000.0</span>, <span style="color:#ae81ff">1000.0</span>]) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">0.5</span>, <span style="color:#ae81ff">0.5</span>]         <span style="color:#75715e"># 큰 값에서도 안정적이다</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 딥러닝 오류가 <strong>개념 문제인지 문법 오류인지</strong> 구분하지 못해 오래 헤맸다. 오류 메시지가 직관적이지 않고, 라이브러리 누락이나 <strong>오타</strong>가 원인인 경우가 많았다. <strong>먼저 입력의 shape와 dtype</strong>을 찍어 보고, 작은 데이터 한 배치로 <strong>과적합시켜 보는</strong>(손실이 0에 가까워지는지) 점검이 문제를 가른다 [보강].</p>
-</blockquote>
-<blockquote>
-<p>출처: 내 글 — MNIST 실습으로 배우는 MLP·Softmax·CNN(2026-07-21 오전), 멀티스텝에서 CNN 실습(2026-07-21), 데이터 시각화와 신경망 구조 이해(2026-07-21). 보강: 합성곱·풀링·출력 크기 공식 구현, 파라미터 비교, 소프트맥스 안정화(코드 실행 검증).</p>
-</blockquote>
-<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
-<ul>
-<li>
-<p><strong>이 글의 한 줄:</strong> 작은 필터를 밀며 패턴을 찾는다</p>
-</li>
-<li>
-<p><strong>내가 틀린 곳:</strong> 층을 쌓을 때 출력 크기를 계산하지 않고 Linear의 입력 수를 임의로 써서 크기가 안 맞는다는 오류를 만났다. / 딥러닝 오류가 개념 문제인지 문법 오류인지 구분하지 못해 오래 헤맸다.</p>
-</li>
-<li>
-<p><strong>이어서:</strong> <a href="/learning/dl-ref-05-object-detection/">객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다</a></p>
-</li>
-<li>
-<p>이전 글: <a href="/learning/dl-ref-03-frameworks/">PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다</a></p>
-</li>
-<li>
-<p>다음 글: <a href="/learning/dl-ref-05-object-detection/">객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다</a></p>
-</li>
-<li>
-<p>연재 안내: <a href="/learning/dl-ref-00-hub/">딥러닝·컴퓨터 비전 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
-</li>
-</ul>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EB%94%A5%EB%9F%AC%EB%8B%9D/">딥러닝</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EC%9D%B4%EB%AF%B8%EC%A7%80%EC%99%80-cnn/">이미지와 CNN</a></li>
-    </ul>
-<nav class="paginav">
-  <a class="prev" href="https://Han-think.github.io/learning/dl-ref-01-neural-basics/">
-    <span class="title">« Prev</span>
-    <span>신경망의 기본 단위 — 뉴런 = 가중합 &#43; 활성화, 한 층으로는 XOR을 못 푼다</span>
-  </a>
-  <a class="next" href="https://Han-think.github.io/learning/ml-ref-04-trees-ensembles/">
-    <span class="title">Next »</span>
-    <span>트리와 앙상블 — 틀리는 방식이 다른 모델을 섞는다</span>
-  </a>
-</nav>
-
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    window.onscroll = function () {
-        const scrollThreshold = window.innerHeight;
-        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
-            toplink.classList.remove("hidden");
-        } else {
-            toplink.classList.add("hidden");
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다 | Han-think Blog</title><meta name=keywords content="레퍼런스북,딥러닝,이미지와 CNN"><meta name=description content="작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다."><meta name=author content><link rel=canonical href=https://Han-think.github.io/learning/dl-ref-04-cnn/><link crossorigin=anonymous href=/assets/css/stylesheet.css rel="preload stylesheet" as=style><link rel=icon href=https://Han-think.github.io/favicon.svg><link rel=icon type=image/png sizes=16x16 href=https://Han-think.github.io/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://Han-think.github.io/favicon-32x32.png><link rel=apple-touch-icon href=https://Han-think.github.io/apple-touch-icon.png><link rel=mask-icon href=https://Han-think.github.io/safari-pinned-tab.svg><meta name=theme-color content="#1f3345"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://Han-think.github.io/learning/dl-ref-04-cnn/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel=stylesheet><script>(function(){var e=window.localStorage.getItem("hanthink-scene");document.documentElement.dataset.scene=e==="cyber"?"cyber":"maru"})(),document.addEventListener("DOMContentLoaded",function(){var t,n,e=document.querySelector("#theme-toggle")||document.querySelector("[data-scene-toggle]");if(!e)return;e.classList.add("scene-toggle-header"),e.removeAttribute("accesskey"),e.removeAttribute("title"),e.setAttribute("aria-label","장면 전환"),e.innerHTML='<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>',t=e.querySelector("[data-scene-label]"),n=e.querySelector(".scene-icon");function s(){var s=document.documentElement.dataset.scene==="cyber";e.setAttribute("aria-pressed",s?"true":"false"),t&&(t.textContent=s?"사이버 골목":"대청마루"),n&&(n.textContent=s?"⌁":"☼")}e.addEventListener("click",function(t){e.id==="theme-toggle"&&t.stopImmediatePropagation();var n=document.documentElement.dataset.scene==="cyber"?"maru":"cyber";document.documentElement.dataset.scene=n,window.localStorage.setItem("hanthink-scene",n),s()}),s()})</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script><script>var doNotTrack=!1,dnt=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack,doNotTrack=dnt=="1"||dnt=="yes";if(!doNotTrack){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","G-9YN1SZZ1G8")}</script><meta property="og:url" content="https://Han-think.github.io/learning/dl-ref-04-cnn/"><meta property="og:site_name" content="Han-think Blog"><meta property="og:title" content="이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다"><meta property="og:description" content="작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다."><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="article:section" content="learning"><meta property="article:published_time" content="2026-11-04T00:00:00+00:00"><meta property="article:modified_time" content="2026-11-04T00:00:00+00:00"><meta property="article:tag" content="레퍼런스북"><meta property="article:tag" content="딥러닝"><meta property="article:tag" content="이미지와 CNN"><meta name=twitter:card content="summary"><meta name=twitter:title content="이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다"><meta name=twitter:description content="작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다."><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"학습 기록","item":"https://Han-think.github.io/learning/"},{"@type":"ListItem","position":2,"name":"이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다","item":"https://Han-think.github.io/learning/dl-ref-04-cnn/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다","name":"이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다","description":"작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다.","keywords":["레퍼런스북","딥러닝","이미지와 CNN"],"articleBody":"목차 MLP로 이미지를 다루는 한계 합성곱(Convolution): 작은 필터를 밀며 본다 풀링: 크기를 줄이고 요약한다 파라미터 비교: MLP와 CNN 전형적인 구조 소프트맥스: 점수를 확률로 총평 MLP로 이미지를 다루는 한계 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다. 28×28 이미지만 해도 784개 입력이고, 224×224×3이면 150,528개다.\n합성곱(Convolution): 작은 필터를 밀며 본다 작은 필터(커널) 를 이미지 위에서 한 칸씩 밀면서 겹친 부분을 곱해 더한다. 같은 필터를 모든 위치에 재사용하므로 파라미터가 적고, 어디에 있든 같은 패턴을 찾는다.\ndef conv2d(image, kernel, stride=1): kh, kw = len(kernel), len(kernel[0]) out_h = (len(image) - kh) // stride + 1 out_w = (len(image[0]) - kw) // stride + 1 return [[sum(image[i * stride + a][j * stride + b] * kernel[a][b] for a in range(kh) for b in range(kw)) for j in range(out_w)] for i in range(out_h)] # 세로 경계(왼쪽이 어둡고 오른쪽이 밝다)를 찾는 필터 img = [[0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9]] edge = [[-1, 1], [-1, 1]] out = conv2d(img, edge) assert out == [[0, 18, 0], [0, 18, 0], [0, 18, 0]] # 경계가 있는 열에서만 큰 값 출력 크기 출력 크기 = (입력 − 커널 + 2×패딩) / 스트라이드 + 1 def out_size(n, k, stride=1, pad=0): return (n - k + 2 * pad) // stride + 1 assert out_size(28, 3) == 26 # 28×28, 3×3 필터 → 26×26 assert out_size(28, 3, pad=1) == 28 # 패딩 1이면 크기 유지(\"same\") assert out_size(28, 2, stride=2) == 14 # 2×2, 스트라이드 2 → 절반으로 함정 층을 쌓을 때 출력 크기를 계산하지 않고 Linear의 입력 수를 임의로 써서 크기가 안 맞는다는 오류를 만났다. 합성곱·풀링을 지나면 크기가 어떻게 변하는지 공식으로 따라가야 다음 층의 입력 수를 정할 수 있다.\n풀링: 크기를 줄이고 요약한다 최대 풀링(max pooling) 은 구역(예: 2×2)에서 가장 큰 값만 남겨 크기를 줄이고, 약간의 위치 이동에 덜 민감하게 만든다. 풀링에는 학습할 파라미터가 없다.\ndef max_pool(image, size=2): return [[max(image[i + a][j + b] for a in range(size) for b in range(size)) for j in range(0, len(image[0]) - size + 1, size)] for i in range(0, len(image) - size + 1, size)] assert max_pool([[1, 3, 2, 0], [5, 4, 1, 1], [0, 0, 7, 8], [1, 2, 9, 6]]) == [[5, 2], [2, 9]] 파라미터 비교: MLP와 CNN mlp_first = 784 * 128 + 128 # 784 입력 → 128 은닉 (완전 연결) conv_first = 32 * (3 * 3 * 1) + 32 # 3×3 필터 32개, 입력 채널 1 assert mlp_first == 100480 and conv_first == 320 assert conv_first \u003c mlp_first / 300 # 필터를 재사용하므로 파라미터가 훨씬 적다 전형적인 구조 입력 이미지 → [합성곱 → ReLU → 풀링] × N → 펼치기(Flatten) → 완전 연결 → 소프트맥스 → 클래스 확률 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nclass SmallCNN(nn.Module): def __init__(self): super().__init__() self.features = nn.Sequential( nn.Conv2d(1, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2), # 28 → 14 nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2), # 14 → 7 ) self.head = nn.Sequential(nn.Flatten(), nn.Linear(64 * 7 * 7, 10)) def forward(self, x): return self.head(self.features(x)) 앞부분은 특징을 뽑고(features), 뒷부분(head)은 분류한다. 사전학습된 모델을 쓸 때 앞부분(backbone)은 가져오고 뒷부분(head)만 내 문제에 맞게 바꾸는 것이 흔한 방식이다(8장).\n소프트맥스: 점수를 확률로 다중 클래스의 마지막 점수(로짓)를 합이 1인 확률로 바꾼다.\nfrom math import exp def softmax(zs): m = max(zs) # 큰 값에서 빼서 overflow를 막는다 es = [exp(z - m) for z in zs] s = sum(es) return [e / s for e in es] p = softmax([2.0, 1.0, 0.1]) assert abs(sum(p) - 1.0) \u003c 1e-12 and p[0] \u003e p[1] \u003e p[2] assert softmax([1000.0, 1000.0]) == [0.5, 0.5] # 큰 값에서도 안정적이다 함정 딥러닝 오류가 개념 문제인지 문법 오류인지 구분하지 못해 오래 헤맸다. 오류 메시지가 직관적이지 않고, 라이브러리 누락이나 오타가 원인인 경우가 많았다. 먼저 입력의 shape와 dtype을 찍어 보고, 작은 데이터 한 배치로 과적합시켜 보는(손실이 0에 가까워지는지) 점검이 문제를 가른다 [보강].\n출처: 내 글 — MNIST 실습으로 배우는 MLP·Softmax·CNN(2026-07-21 오전), 멀티스텝에서 CNN 실습(2026-07-21), 데이터 시각화와 신경망 구조 이해(2026-07-21). 보강: 합성곱·풀링·출력 크기 공식 구현, 파라미터 비교, 소프트맥스 안정화(코드 실행 검증).\n총평 이 글의 한 줄: 작은 필터를 밀며 패턴을 찾는다\n내가 틀린 곳: 층을 쌓을 때 출력 크기를 계산하지 않고 Linear의 입력 수를 임의로 써서 크기가 안 맞는다는 오류를 만났다. / 딥러닝 오류가 개념 문제인지 문법 오류인지 구분하지 못해 오래 헤맸다.\n이어서: 객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다\n이전 글: PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다\n다음 글: 객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다\n연재 안내: 딥러닝·컴퓨터 비전 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n","wordCount":"744","inLanguage":"en","datePublished":"2026-11-04T00:00:00Z","dateModified":"2026-11-04T00:00:00Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://Han-think.github.io/learning/dl-ref-04-cnn/"},"publisher":{"@type":"Organization","name":"Han-think Blog","logo":{"@type":"ImageObject","url":"https://Han-think.github.io/favicon.svg"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://Han-think.github.io/ accesskey=h title="Han-think Blog (Alt + H)"><img src=https://Han-think.github.io/favicon.svg alt aria-label=logo height=26>Han-think Blog</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://Han-think.github.io/learning/ title="학습 로그"><span>학습 로그</span></a></li><li><a href=https://Han-think.github.io/projects/ title=프로젝트><span>프로젝트</span></a></li><li><a href=https://Han-think.github.io/dev/ title="개인 개발"><span>개인 개발</span></a></li><li><a href=https://Han-think.github.io/personal/ title="개인 기록"><span>개인 기록</span></a></li><li><a href=https://Han-think.github.io/research/ title="AI 칼럼"><span>AI 칼럼</span></a></li><li><a href=https://Han-think.github.io/search/ title=검색><span>검색</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><h1 class="post-title entry-hint-parent">이미지와 CNN — 작은 필터를 밀며 패턴을 찾는다</h1><div class=post-description>작은 필터를 밀며 패턴을 찾는다. 이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 픽셀의 이웃 관계(위치) 가 사라지고 파라미터가 폭증한다.</div><div class=post-meta><span title='2026-11-04 00:00:00 +0000 UTC'>2026년 11월 4일</span>&nbsp;·&nbsp;<span>4 min</span></div></header><div class="post-content md-content"><h2 id=목차>목차<a hidden class=anchor aria-hidden=true href=#목차>#</a></h2><ul><li><a href=#mlp%EB%A1%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A5%BC-%EB%8B%A4%EB%A3%A8%EB%8A%94-%ED%95%9C%EA%B3%84>MLP로 이미지를 다루는 한계</a></li><li><a href=#%ED%95%A9%EC%84%B1%EA%B3%B1convolution-%EC%9E%91%EC%9D%80-%ED%95%84%ED%84%B0%EB%A5%BC-%EB%B0%80%EB%A9%B0-%EB%B3%B8%EB%8B%A4>합성곱(Convolution): 작은 필터를 밀며 본다</a></li><li><a href=#%ED%92%80%EB%A7%81-%ED%81%AC%EA%B8%B0%EB%A5%BC-%EC%A4%84%EC%9D%B4%EA%B3%A0-%EC%9A%94%EC%95%BD%ED%95%9C%EB%8B%A4>풀링: 크기를 줄이고 요약한다</a></li><li><a href=#%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%EB%B9%84%EA%B5%90-mlp%EC%99%80-cnn>파라미터 비교: MLP와 CNN</a></li><li><a href=#%EC%A0%84%ED%98%95%EC%A0%81%EC%9D%B8-%EA%B5%AC%EC%A1%B0>전형적인 구조</a></li><li><a href=#%EC%86%8C%ED%94%84%ED%8A%B8%EB%A7%A5%EC%8A%A4-%EC%A0%90%EC%88%98%EB%A5%BC-%ED%99%95%EB%A5%A0%EB%A1%9C>소프트맥스: 점수를 확률로</a></li><li><a href=#%EC%B4%9D%ED%8F%89>총평</a></li></ul><h2 id=mlp로-이미지를-다루는-한계>MLP로 이미지를 다루는 한계<a hidden class=anchor aria-hidden=true href=#mlp로-이미지를-다루는-한계>#</a></h2><p>이미지를 한 줄(벡터)로 펴서 MLP에 넣으면 <strong>픽셀의 이웃 관계(위치)</strong> 가 사라지고 <strong>파라미터가 폭증</strong>한다. <code>28×28</code> 이미지만 해도 784개 입력이고, <code>224×224×3</code>이면 150,528개다.</p><h2 id=합성곱convolution-작은-필터를-밀며-본다>합성곱(Convolution): 작은 필터를 밀며 본다<a hidden class=anchor aria-hidden=true href=#합성곱convolution-작은-필터를-밀며-본다>#</a></h2><p>작은 <strong>필터(커널)</strong> 를 이미지 위에서 <strong>한 칸씩 밀면서</strong> 겹친 부분을 곱해 더한다. 같은 필터를 <strong>모든 위치에 재사용</strong>하므로 파라미터가 적고, <strong>어디에 있든 같은 패턴</strong>을 찾는다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>conv2d</span>(image, kernel, stride<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span>):
+</span></span><span style=display:flex><span>    kh, kw <span style=color:#f92672>=</span> len(kernel), len(kernel[<span style=color:#ae81ff>0</span>])
+</span></span><span style=display:flex><span>    out_h <span style=color:#f92672>=</span> (len(image) <span style=color:#f92672>-</span> kh) <span style=color:#f92672>//</span> stride <span style=color:#f92672>+</span> <span style=color:#ae81ff>1</span>
+</span></span><span style=display:flex><span>    out_w <span style=color:#f92672>=</span> (len(image[<span style=color:#ae81ff>0</span>]) <span style=color:#f92672>-</span> kw) <span style=color:#f92672>//</span> stride <span style=color:#f92672>+</span> <span style=color:#ae81ff>1</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> [[sum(image[i <span style=color:#f92672>*</span> stride <span style=color:#f92672>+</span> a][j <span style=color:#f92672>*</span> stride <span style=color:#f92672>+</span> b] <span style=color:#f92672>*</span> kernel[a][b]
+</span></span><span style=display:flex><span>                 <span style=color:#66d9ef>for</span> a <span style=color:#f92672>in</span> range(kh) <span style=color:#66d9ef>for</span> b <span style=color:#f92672>in</span> range(kw))
+</span></span><span style=display:flex><span>             <span style=color:#66d9ef>for</span> j <span style=color:#f92672>in</span> range(out_w)] <span style=color:#66d9ef>for</span> i <span style=color:#f92672>in</span> range(out_h)]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># 세로 경계(왼쪽이 어둡고 오른쪽이 밝다)를 찾는 필터</span>
+</span></span><span style=display:flex><span>img <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>9</span>, <span style=color:#ae81ff>9</span>],
+</span></span><span style=display:flex><span>       [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>9</span>, <span style=color:#ae81ff>9</span>],
+</span></span><span style=display:flex><span>       [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>9</span>, <span style=color:#ae81ff>9</span>],
+</span></span><span style=display:flex><span>       [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>9</span>, <span style=color:#ae81ff>9</span>]]
+</span></span><span style=display:flex><span>edge <span style=color:#f92672>=</span> [[<span style=color:#f92672>-</span><span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>1</span>],
+</span></span><span style=display:flex><span>        [<span style=color:#f92672>-</span><span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>1</span>]]
+</span></span><span style=display:flex><span>out <span style=color:#f92672>=</span> conv2d(img, edge)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> out <span style=color:#f92672>==</span> [[<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>18</span>, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>18</span>, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>18</span>, <span style=color:#ae81ff>0</span>]]      <span style=color:#75715e># 경계가 있는 열에서만 큰 값</span>
+</span></span></code></pre></div><h3 id=출력-크기>출력 크기<a hidden class=anchor aria-hidden=true href=#출력-크기>#</a></h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>출력 크기 = (입력 − 커널 + 2×패딩) / 스트라이드 + 1
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>out_size</span>(n, k, stride<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span>, pad<span style=color:#f92672>=</span><span style=color:#ae81ff>0</span>):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> (n <span style=color:#f92672>-</span> k <span style=color:#f92672>+</span> <span style=color:#ae81ff>2</span> <span style=color:#f92672>*</span> pad) <span style=color:#f92672>//</span> stride <span style=color:#f92672>+</span> <span style=color:#ae81ff>1</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> out_size(<span style=color:#ae81ff>28</span>, <span style=color:#ae81ff>3</span>) <span style=color:#f92672>==</span> <span style=color:#ae81ff>26</span>                      <span style=color:#75715e># 28×28, 3×3 필터 → 26×26</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> out_size(<span style=color:#ae81ff>28</span>, <span style=color:#ae81ff>3</span>, pad<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span>) <span style=color:#f92672>==</span> <span style=color:#ae81ff>28</span>                <span style=color:#75715e># 패딩 1이면 크기 유지(&#34;same&#34;)</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> out_size(<span style=color:#ae81ff>28</span>, <span style=color:#ae81ff>2</span>, stride<span style=color:#f92672>=</span><span style=color:#ae81ff>2</span>) <span style=color:#f92672>==</span> <span style=color:#ae81ff>14</span>             <span style=color:#75715e># 2×2, 스트라이드 2 → 절반으로</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 층을 쌓을 때 출력 크기를 계산하지 않고 <code>Linear</code>의 입력 수를 임의로 써서 <strong>크기가 안 맞는다</strong>는 오류를 만났다. 합성곱·풀링을 지나면 <strong>크기가 어떻게 변하는지</strong> 공식으로 따라가야 다음 층의 입력 수를 정할 수 있다.</p></blockquote><h2 id=풀링-크기를-줄이고-요약한다>풀링: 크기를 줄이고 요약한다<a hidden class=anchor aria-hidden=true href=#풀링-크기를-줄이고-요약한다>#</a></h2><p><strong>최대 풀링(max pooling)</strong> 은 구역(예: 2×2)에서 <strong>가장 큰 값만</strong> 남겨 크기를 줄이고, 약간의 위치 이동에 덜 민감하게 만든다. 풀링에는 <strong>학습할 파라미터가 없다.</strong></p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>max_pool</span>(image, size<span style=color:#f92672>=</span><span style=color:#ae81ff>2</span>):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> [[max(image[i <span style=color:#f92672>+</span> a][j <span style=color:#f92672>+</span> b] <span style=color:#66d9ef>for</span> a <span style=color:#f92672>in</span> range(size) <span style=color:#66d9ef>for</span> b <span style=color:#f92672>in</span> range(size))
+</span></span><span style=display:flex><span>             <span style=color:#66d9ef>for</span> j <span style=color:#f92672>in</span> range(<span style=color:#ae81ff>0</span>, len(image[<span style=color:#ae81ff>0</span>]) <span style=color:#f92672>-</span> size <span style=color:#f92672>+</span> <span style=color:#ae81ff>1</span>, size)]
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>for</span> i <span style=color:#f92672>in</span> range(<span style=color:#ae81ff>0</span>, len(image) <span style=color:#f92672>-</span> size <span style=color:#f92672>+</span> <span style=color:#ae81ff>1</span>, size)]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> max_pool([[<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>3</span>, <span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>5</span>, <span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>1</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>7</span>, <span style=color:#ae81ff>8</span>], [<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>9</span>, <span style=color:#ae81ff>6</span>]]) <span style=color:#f92672>==</span> [[<span style=color:#ae81ff>5</span>, <span style=color:#ae81ff>2</span>], [<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>9</span>]]
+</span></span></code></pre></div><h2 id=파라미터-비교-mlp와-cnn>파라미터 비교: MLP와 CNN<a hidden class=anchor aria-hidden=true href=#파라미터-비교-mlp와-cnn>#</a></h2><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span>mlp_first <span style=color:#f92672>=</span> <span style=color:#ae81ff>784</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>128</span> <span style=color:#f92672>+</span> <span style=color:#ae81ff>128</span>                         <span style=color:#75715e># 784 입력 → 128 은닉 (완전 연결)</span>
+</span></span><span style=display:flex><span>conv_first <span style=color:#f92672>=</span> <span style=color:#ae81ff>32</span> <span style=color:#f92672>*</span> (<span style=color:#ae81ff>3</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>3</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>1</span>) <span style=color:#f92672>+</span> <span style=color:#ae81ff>32</span>                   <span style=color:#75715e># 3×3 필터 32개, 입력 채널 1</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> mlp_first <span style=color:#f92672>==</span> <span style=color:#ae81ff>100480</span> <span style=color:#f92672>and</span> conv_first <span style=color:#f92672>==</span> <span style=color:#ae81ff>320</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> conv_first <span style=color:#f92672>&lt;</span> mlp_first <span style=color:#f92672>/</span> <span style=color:#ae81ff>300</span>                  <span style=color:#75715e># 필터를 재사용하므로 파라미터가 훨씬 적다</span>
+</span></span></code></pre></div><h2 id=전형적인-구조>전형적인 구조<a hidden class=anchor aria-hidden=true href=#전형적인-구조>#</a></h2><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>입력 이미지 → [합성곱 → ReLU → 풀링] × N → 펼치기(Flatten) → 완전 연결 → 소프트맥스 → 클래스 확률
+</span></span></code></pre></div><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>class</span> <span style=color:#a6e22e>SmallCNN</span>(nn<span style=color:#f92672>.</span>Module):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>def</span> <span style=color:#a6e22e>__init__</span>(self):
+</span></span><span style=display:flex><span>        super()<span style=color:#f92672>.</span><span style=color:#a6e22e>__init__</span>()
+</span></span><span style=display:flex><span>        self<span style=color:#f92672>.</span>features <span style=color:#f92672>=</span> nn<span style=color:#f92672>.</span>Sequential(
+</span></span><span style=display:flex><span>            nn<span style=color:#f92672>.</span>Conv2d(<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>32</span>, <span style=color:#ae81ff>3</span>, padding<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span>), nn<span style=color:#f92672>.</span>ReLU(), nn<span style=color:#f92672>.</span>MaxPool2d(<span style=color:#ae81ff>2</span>),     <span style=color:#75715e># 28 → 14</span>
+</span></span><span style=display:flex><span>            nn<span style=color:#f92672>.</span>Conv2d(<span style=color:#ae81ff>32</span>, <span style=color:#ae81ff>64</span>, <span style=color:#ae81ff>3</span>, padding<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span>), nn<span style=color:#f92672>.</span>ReLU(), nn<span style=color:#f92672>.</span>MaxPool2d(<span style=color:#ae81ff>2</span>),    <span style=color:#75715e># 14 → 7</span>
+</span></span><span style=display:flex><span>        )
+</span></span><span style=display:flex><span>        self<span style=color:#f92672>.</span>head <span style=color:#f92672>=</span> nn<span style=color:#f92672>.</span>Sequential(nn<span style=color:#f92672>.</span>Flatten(), nn<span style=color:#f92672>.</span>Linear(<span style=color:#ae81ff>64</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>7</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>7</span>, <span style=color:#ae81ff>10</span>))
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>def</span> <span style=color:#a6e22e>forward</span>(self, x):
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> self<span style=color:#f92672>.</span>head(self<span style=color:#f92672>.</span>features(x))
+</span></span></code></pre></div><p>앞부분은 <strong>특징을 뽑고</strong>(<code>features</code>), 뒷부분(<code>head</code>)은 <strong>분류</strong>한다. 사전학습된 모델을 쓸 때 <strong>앞부분(backbone)은 가져오고 뒷부분(head)만 내 문제에 맞게 바꾸는</strong> 것이 흔한 방식이다(8장).</p><h2 id=소프트맥스-점수를-확률로>소프트맥스: 점수를 확률로<a hidden class=anchor aria-hidden=true href=#소프트맥스-점수를-확률로>#</a></h2><p>다중 클래스의 마지막 점수(로짓)를 <strong>합이 1인 확률</strong>로 바꾼다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> math <span style=color:#f92672>import</span> exp
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>softmax</span>(zs):
+</span></span><span style=display:flex><span>    m <span style=color:#f92672>=</span> max(zs)                                     <span style=color:#75715e># 큰 값에서 빼서 overflow를 막는다</span>
+</span></span><span style=display:flex><span>    es <span style=color:#f92672>=</span> [exp(z <span style=color:#f92672>-</span> m) <span style=color:#66d9ef>for</span> z <span style=color:#f92672>in</span> zs]
+</span></span><span style=display:flex><span>    s <span style=color:#f92672>=</span> sum(es)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> [e <span style=color:#f92672>/</span> s <span style=color:#66d9ef>for</span> e <span style=color:#f92672>in</span> es]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>p <span style=color:#f92672>=</span> softmax([<span style=color:#ae81ff>2.0</span>, <span style=color:#ae81ff>1.0</span>, <span style=color:#ae81ff>0.1</span>])
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> abs(sum(p) <span style=color:#f92672>-</span> <span style=color:#ae81ff>1.0</span>) <span style=color:#f92672>&lt;</span> <span style=color:#ae81ff>1e-12</span> <span style=color:#f92672>and</span> p[<span style=color:#ae81ff>0</span>] <span style=color:#f92672>&gt;</span> p[<span style=color:#ae81ff>1</span>] <span style=color:#f92672>&gt;</span> p[<span style=color:#ae81ff>2</span>]
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> softmax([<span style=color:#ae81ff>1000.0</span>, <span style=color:#ae81ff>1000.0</span>]) <span style=color:#f92672>==</span> [<span style=color:#ae81ff>0.5</span>, <span style=color:#ae81ff>0.5</span>]         <span style=color:#75715e># 큰 값에서도 안정적이다</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 딥러닝 오류가 <strong>개념 문제인지 문법 오류인지</strong> 구분하지 못해 오래 헤맸다. 오류 메시지가 직관적이지 않고, 라이브러리 누락이나 <strong>오타</strong>가 원인인 경우가 많았다. <strong>먼저 입력의 shape와 dtype</strong>을 찍어 보고, 작은 데이터 한 배치로 <strong>과적합시켜 보는</strong>(손실이 0에 가까워지는지) 점검이 문제를 가른다 [보강].</p></blockquote><blockquote><p>출처: 내 글 — MNIST 실습으로 배우는 MLP·Softmax·CNN(2026-07-21 오전), 멀티스텝에서 CNN 실습(2026-07-21), 데이터 시각화와 신경망 구조 이해(2026-07-21). 보강: 합성곱·풀링·출력 크기 공식 구현, 파라미터 비교, 소프트맥스 안정화(코드 실행 검증).</p></blockquote><h2 id=총평>총평<a hidden class=anchor aria-hidden=true href=#총평>#</a></h2><ul><li><p><strong>이 글의 한 줄:</strong> 작은 필터를 밀며 패턴을 찾는다</p></li><li><p><strong>내가 틀린 곳:</strong> 층을 쌓을 때 출력 크기를 계산하지 않고 Linear의 입력 수를 임의로 써서 크기가 안 맞는다는 오류를 만났다. / 딥러닝 오류가 개념 문제인지 문법 오류인지 구분하지 못해 오래 헤맸다.</p></li><li><p><strong>이어서:</strong> <a href=/learning/dl-ref-05-object-detection/>객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다</a></p></li><li><p>이전 글: <a href=/learning/dl-ref-03-frameworks/>PyTorch·Keras 실무 — 모델, 데이터, 장치, 학습 루프를 분리해 본다</a></p></li><li><p>다음 글: <a href=/learning/dl-ref-05-object-detection/>객체 탐지(YOLO) — 분류·탐지·분할은 다른 과제다</a></p></li><li><p>연재 안내: <a href=/learning/dl-ref-00-hub/>딥러닝·컴퓨터 비전 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p></li></ul></div><footer class=post-footer><ul class=post-tags><li><a href=https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/>레퍼런스북</a></li><li><a href=https://Han-think.github.io/tags/%EB%94%A5%EB%9F%AC%EB%8B%9D/>딥러닝</a></li><li><a href=https://Han-think.github.io/tags/%EC%9D%B4%EB%AF%B8%EC%A7%80%EC%99%80-cnn/>이미지와 CNN</a></li></ul><nav class=paginav><a class=prev href=https://Han-think.github.io/learning/dl-ref-01-neural-basics/><span class=title>« Prev</span>
+<span>신경망의 기본 단위 — 뉴런 = 가중합 + 활성화, 한 층으로는 XOR을 못 푼다</span>
+</a><a class=next href=https://Han-think.github.io/learning/ml-ref-04-trees-ensembles/><span class=title>Next »</span>
+<span>트리와 앙상블 — 틀리는 방식이 다른 모델을 섞는다</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://Han-think.github.io/>Han-think Blog</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10)),menu.onscroll=function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)}}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var t=this.getAttribute("href").substr(1);window.matchMedia("(prefers-reduced-motion: reduce)").matches?document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView():document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView({behavior:"smooth"}),t==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${t}`)})})</script><script>var toplink=document.getElementById("top-link");window.onscroll=function(){const e=window.innerHeight;document.body.scrollTop>e||document.documentElement.scrollTop>e?toplink.classList.remove("hidden"):toplink.classList.add("hidden")}</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script></body></html>

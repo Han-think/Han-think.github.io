@@ -1,690 +1,144 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드 | Han-think Blog</title>
-<meta name="keywords" content="레퍼런스북, 웹개발, FastAPI·인증·배포 기초">
-<meta name="description" content="Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.">
-<meta name="author" content="">
-<link rel="canonical" href="https://Han-think.github.io/learning/web-ref-08-fastapi-auth/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://Han-think.github.io/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#1f3345">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/web-ref-08-fastapi-auth/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-
-<script>
-  (function () {
-    var saved = window.localStorage.getItem('hanthink-scene');
-    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
-  }());
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
-    if (!button) return;
-    button.classList.add('scene-toggle-header');
-    button.removeAttribute('accesskey');
-    button.removeAttribute('title');
-    button.setAttribute('aria-label', '장면 전환');
-    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
-    var label = button.querySelector('[data-scene-label]');
-    var icon = button.querySelector('.scene-icon');
-
-    function sync() {
-      var cyber = document.documentElement.dataset.scene === 'cyber';
-      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
-      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
-      if (icon) icon.textContent = cyber ? '⌁' : '☼';
-    }
-
-    button.addEventListener('click', function (event) {
-      if (button.id === 'theme-toggle') {
-        event.stopImmediatePropagation();
-      }
-      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
-      document.documentElement.dataset.scene = next;
-      window.localStorage.setItem('hanthink-scene', next);
-      sync();
-    });
-    sync();
-  });
-</script>
-
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
-      <script>
-        var doNotTrack = false;
-        if ( true ) {
-          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
-          var doNotTrack = (dnt == "1" || dnt == "yes");
-        }
-        if (!doNotTrack) {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9YN1SZZ1G8');
-        }
-      </script><meta property="og:url" content="https://Han-think.github.io/learning/web-ref-08-fastapi-auth/">
-  <meta property="og:site_name" content="Han-think Blog">
-  <meta property="og:title" content="FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드">
-  <meta property="og:description" content="Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="learning">
-    <meta property="article:published_time" content="2026-11-06T00:00:00+00:00">
-    <meta property="article:modified_time" content="2026-11-06T00:00:00+00:00">
-    <meta property="article:tag" content="레퍼런스북">
-    <meta property="article:tag" content="웹개발">
-    <meta property="article:tag" content="FastAPI·인증·배포 기초">
-
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드">
-  <meta name="twitter:description" content="Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "학습 기록",
-      "item": "https://Han-think.github.io/learning/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드",
-      "item": "https://Han-think.github.io/learning/web-ref-08-fastapi-auth/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드",
-  "name": "FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드",
-  "description": "Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.",
-  "keywords": [
-    "레퍼런스북", "웹개발", "FastAPI·인증·배포 기초"
-  ],
-  "articleBody": "목차 FastAPI 앱 만들기: 모듈과 클래스 Uvicorn과 FastAPI는 역할이 다르다 DB에 연결해 회원가입 만들기 비밀번호는 복호화하지 않고 비교한다 JWT로 로그인 상태를 이어 가기 파일 업로드: FormData와 File/Form 컨테이너로 돌려 보기: 바인드 마운트 총평 FastAPI 앱 만들기: 모듈과 클래스 Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.\nfrom fastapi import FastAPI app = FastAPI() # FastAPI는 \"클래스\", 괄호로 호출해야 앱 객체가 생긴다 @app.get(\"/\") def read_root(): return {\"message\": \"Hello World\"} assert type(app).__name__ == \"FastAPI\" assert \"get\" in app.openapi()[\"paths\"][\"/\"] # 라우트가 등록되었다 Express FastAPI const app = express(); app = FastAPI() app.get(\"/\", (req, res) =\u003e ...) @app.get(\"/\") 아래 함수 (데코레이터) 함정 fastapi와 FastAPI를 구분하지 못해 자동 완성에 속았다. fastapi는 import하는 모듈(소문자), FastAPI는 그 안의 클래스(대문자)다. FastAPI()처럼 괄호로 호출해야 실제 앱 객체가 만들어진다. 대소문자와 괄호가 둘 다 필요하다.\n라우터와 접두사: Express와 같은 공식 from fastapi import APIRouter, FastAPI router = APIRouter(prefix=\"/member\") # Express의 app.use(\"/member\", router) @router.post(\"/join\") def join(): return {\"ok\": True} app = FastAPI() app.include_router(router) paths = app.openapi()[\"paths\"] # 등록된 최종 주소와 방식의 목록 assert \"post\" in paths[\"/member/join\"] # 접두사 + 경로 assert \"/member/\" not in paths # 11.7의 \"Cannot POST /member/\"가 나는 이유 Uvicorn과 FastAPI는 역할이 다르다 역할 비유 Uvicorn HTTP 요청을 받아서 넘기고 응답을 돌려주는 서버 통로 FastAPI 경로별로 무엇을 할지 정하는 애플리케이션 프레임워크 배우·로직 uvicorn main:app --reload # main.py 모듈의 app 객체를 실행한다 main:app은 파일(모듈) 이름 : 그 안의 객체 이름 이다. 아래는 이 문자열을 Uvicorn이 읽는 방식 그대로 확인한 것이다.\nimport sys, tempfile, pathlib from uvicorn.importer import import_from_string d = tempfile.mkdtemp() pathlib.Path(d, \"tmp_main_demo.py\").write_text( \"from fastapi import FastAPI\\napp = FastAPI()\\n\", encoding=\"utf-8\") sys.path.insert(0, d) app = import_from_string(\"tmp_main_demo:app\") # uvicorn tmp_main_demo:app 과 같은 해석 assert type(app).__name__ == \"FastAPI\" 함정 둘 다 “서버\"처럼 보여 구분이 안 됐다. FastAPI는 앱을 정의하고, Uvicorn이 그 앱을 실제로 띄운다. 그래서 파일에 app = FastAPI()를 쓰고, 터미널에서 uvicorn main:app으로 켠다. 이름이 어긋나면(main:app인데 객체 이름이 application) 못 찾는다.\n함정 명령이 안 될 때 파이썬 문법 오류로 돌리는 습관이 있었다. 실행 환경과 코드는 별개다. IDE 인터프리터와 터미널 셸의 환경이 다를 수 있고, uv 같은 도구는 기본 내장이 아니라 별도 설치다. 명령이 안 먹으면 코드보다 먼저 도구 설치와 PATH, 활성화된 가상환경을 본다.\nDB에 연결해 회원가입 만들기 요청이 DB에 닿는 표준 흐름은 반복되는 한 줄기다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfrom urllib.parse import quote_plus from sqlalchemy import create_engine, text url = f\"mysql+pymysql://user:{quote_plus(password)}@localhost:3306/mydb\" engine = create_engine(url) def get_conn(): return engine.connect() @app.get(\"/overlay\") # 중복 확인: SELECT def overlay(id: str): with get_conn() as conn: row = conn.execute(text(\"SELECT id FROM member WHERE id = :id\"), {\"id\": id}).mappings().fetchone() return {\"exists\": row is not None} @app.post(\"/join\") # 가입: INSERT def join(info: dict): with get_conn() as conn: result = conn.execute(text(\"INSERT INTO member(id, pw) VALUES (:id, :pw)\"), info) if result.rowcount \u003e 0: conn.commit() # 이 줄이 없으면 확정되지 않는다 return {\"ok\": True} text()는 SQL 문자열, execute()는 실행, mappings().fetchone()/fetchall()은 결과 받기다. SQL의 :id 같은 바인딩 자리에 값을 넘기고, 값을 문자열에 이어 붙이지 않는다(인젝션 방지). commit()이 있어야 변경이 영구 저장된다. 실패하면 롤백한다(5.10의 트랜잭션). quote_plus는 DB 접속과 무관한 것처럼 보이지만, 비밀번호에 @, :, / 같은 문자가 있으면 URL이 잘못 파싱되므로 안전하게 인코딩하는 데 쓴다.\nfrom urllib.parse import quote_plus print(quote_plus(\"p@ss:w/rd\")) # p%40ss%3Aw%2Frd assert \"@\" not in quote_plus(\"p@ss:w/rd\") 함정 get_conn(), text(), execute(), mappings()가 쏟아져 하나의 흐름인지 따로 노는 기능인지 구분이 안 됐다. 한 줄로 읽는다: 연결 얻기 → SQL 만들기 → 실행 → (변경이면) commit → 결과 받기. /overlay(SELECT)와 /join(INSERT)은 하는 일이 달라도 요청 → DB → 응답의 경로는 같다.\n비밀번호는 복호화하지 않고 비교한다 비밀번호는 해시로 저장한다. 해시는 한 방향 변환이라 원래 값으로 되돌릴 수 없다. 로그인은 입력값을 같은 방식으로 해시해서 저장된 해시와 비교한다.\nbcrypt는 이 원리에 솔트(무작위 값) 를 섞어, 같은 비밀번호라도 저장 해시가 매번 달라진다. 아래는 같은 원리를 표준 라이브러리로 보인 것이다(실제 서비스는 bcrypt 같은 검증된 라이브러리를 쓴다).\nimport hashlib, hmac, os def hash_pw(pw: str, salt: bytes = None): salt = salt or os.urandom(16) return salt, hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), salt, 100_000) def check_pw(pw: str, salt: bytes, saved: bytes) -\u003e bool: return hmac.compare_digest(hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), salt, 100_000), saved) salt1, h1 = hash_pw(\"secret\") salt2, h2 = hash_pw(\"secret\") assert h1 != h2 # 솔트가 달라 같은 비밀번호도 해시가 다르다 assert check_pw(\"secret\", salt1, h1) # 입력을 같은 방식으로 해시해 비교하면 맞는다 assert not check_pw(\"wrong\", salt1, h1) 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport bcrypt saved = bcrypt.hashpw(pw.encode(), bcrypt.gensalt()) # 가입 시 저장 ok = bcrypt.checkpw(input_pw.encode(), saved) # 로그인 시 비교 (복호화가 아니다) 함정 로그인에서 비밀번호를 “복호화해서 확인\"하는 줄 알았다. 복호화는 없다. 가입 때는 해시로 저장하고, 로그인 때는 입력값과 저장된 해시를 비교한다. 그래서 서버는 사용자의 원래 비밀번호를 알 수 없고, 비밀번호를 잊었을 때도 알려 주는 대신 재설정을 한다.\nJWT로 로그인 상태를 이어 가기 서버는 로그인을 한 번 했다고 다음 요청을 자동으로 기억하지 않는다. 그래서 다음 요청에도 “인증된 사용자임을 증명하는 값” 을 싣는다. 그것이 토큰이다.\n로그인: ID/PW 확인 → 토큰 발급(JSON 응답에 포함) 다음 요청: 브라우저가 토큰을 헤더에 실어 보냄 → 서버가 검증 → 인증 여부 판단 JWT는 헤더.페이로드.서명 세 부분이 점으로 이어진 문자열이다. 아래는 HS256 서명의 구조를 표준 라이브러리로 만들어 확인한 것이다.\nimport base64, hashlib, hmac, json, time def b64(b: bytes) -\u003e str: return base64.urlsafe_b64encode(b).rstrip(b\"=\").decode() def make_token(payload: dict, secret: str) -\u003e str: head = b64(json.dumps({\"alg\": \"HS256\", \"typ\": \"JWT\"}).encode()) body = b64(json.dumps(payload).encode()) sig = b64(hmac.new(secret.encode(), f\"{head}.{body}\".encode(), hashlib.sha256).digest()) return f\"{head}.{body}.{sig}\" def verify(token: str, secret: str): head, body, sig = token.split(\".\") expect = b64(hmac.new(secret.encode(), f\"{head}.{body}\".encode(), hashlib.sha256).digest()) if not hmac.compare_digest(sig, expect): raise ValueError(\"서명이 맞지 않는다\") payload = json.loads(base64.urlsafe_b64decode(body + \"=\" * (-len(body) % 4))) if payload[\"exp\"] \u003c time.time(): raise ValueError(\"만료\") return payload token = make_token({\"id\": \"ann\", \"exp\": time.time() + 60}, \"my-secret\") assert len(token.split(\".\")) == 3 assert verify(token, \"my-secret\")[\"id\"] == \"ann\" # 페이로드는 암호화가 아니라 인코딩이다: 비밀 없이도 읽힌다 body = token.split(\".\")[1] assert json.loads(base64.urlsafe_b64decode(body + \"=\" * (-len(body) % 4)))[\"id\"] == \"ann\" # 내용을 바꾸면 서명이 깨진다 fake = token.split(\".\") fake[1] = b64(json.dumps({\"id\": \"admin\", \"exp\": time.time() + 60}).encode()) try: verify(\".\".join(fake), \"my-secret\"); tampered_ok = True except ValueError: tampered_ok = False assert not tampered_ok 함정 로그인이 곧 인증 상태라고 생각했다. 로그인은 비밀번호 확인이고, JWT는 그 뒤 요청마다 신원을 증명하는 값이다. [보강] JWT의 페이로드는 암호화되지 않아 누구나 읽을 수 있다. 비밀번호 같은 비밀을 넣지 않고, 서명이 위조를 막는다는 점만 믿는다. SECRET_KEY는 코드나 공개 저장소에 쓰지 않고 환경 변수로 둔다.\n브라우저에 보관하고 헤더로 보내기 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\n// 로그인 성공 후 sessionStorage.setItem(\"id\", id); sessionStorage.setItem(\"token\", data.token); // 다음 요청 axios.get(`/list/1?id=${id}`, { headers: { Authorization: token } }); 서버는 요청에서 토큰을 꺼내 검증하고, 페이로드의 값(ID·IP)이 현재 요청과 맞는지 비교해 통과시킨다. 토큰에는 만료(exp)를 둔다.\n뜻 인증(authentication) 누구인지 확인 인가(authorization) 무엇을 해도 되는지 확인 [보강] sessionStorage는 탭을 닫으면 사라지고, 자바스크립트로 읽을 수 있다. 편하지만 XSS(악성 스크립트 삽입)에 노출될 수 있어, 실서비스는 토큰 보관 방식을 별도로 설계한다.\n파일 업로드: FormData와 File/Form JSON API에서는 Content-Type: application/json을 쓰지만, 파일을 보낼 때는 FormData 를 쓰고 브라우저가 multipart/form-data와 경계 문자열을 자동으로 채운다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst response = await fetch(\"/upload\", { method: \"POST\", body: new FormData(form) }); // Content-Type 헤더를 직접 쓰지 않는다 — 브라우저가 boundary를 포함해 만든다 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfrom fastapi import FastAPI, File, Form, UploadFile @app.post(\"/upload\") async def upload(files: UploadFile = File(...), query: str = Form(...)): ... HTML file input + textarea → FormData → POST /upload → UploadFile + Form → 처리 → JSON 응답 → 화면 보내는 데이터 방식 구조화된 값 JSON 파일 + 텍스트 multipart/form-data HTML 입력의 name=\"files\", name=\"query\"가 FastAPI의 매개변수 이름과 이어진다. 프론트의 FormData와 함께 보면 이 요청 전체가 하나의 계약이다. [보강] FastAPI에서 File/Form을 받으려면 python-multipart 패키지가 설치되어 있어야 한다.\n프론트는 loading / success / error 상태를 따로 관리해 사용자에게 보여 준다. 미리보기는 URL.createObjectURL(file)로 브라우저에서 바로 만든다.\n컨테이너로 돌려 보기: 바인드 마운트 Docker에서 호스트의 소스 폴더를 컨테이너의 /app에 마운트하면, 같은 파일이 컨테이너에서도 보인다.\ndocker exec -it fastapi /bin/bash cd /app pip install -r requirements.txt uvicorn main:app --host 0.0.0.0 --workers 1 함정 프로젝트를 Docker에서 쓰려면 폴더를 옮겨야 하는 줄 알았다. 바인드 마운트는 복사가 아니라 호스트 경로를 컨테이너 경로에 연결하는 것이다. 또 python:slim 이미지는 Python 실행 환경만 줄 뿐 FastAPI가 설치·실행된 상태가 아니다. 패키지 설치(pip install)와 프로세스 실행(uvicorn)은 별도 작업이다.\n--host 0.0.0.0은 컨테이너 밖에서도 접속할 수 있게 한다(기본 127.0.0.1은 컨테이너 내부만). 수동 실습은 흐름을 배우는 용도이고, 재현 가능한 배포는 Dockerfile로 환경을 고정한다(COPY 복사와 마운트의 차이, WORKDIR·RUN·CMD의 역할은 복습 과제). 출처: 내 글 — FastAPI 인스턴스 생성과 Uvicorn 역할 구분(2026-09-08), 파이썬 실행 환경과 uv, FastAPI 회원가입 DB 연결·트랜잭션·bcrypt(2026-09-28 오전). 내 노트 — JWT 생성·저장·Authorization 검증(2026-09-28), FormData와 FastAPI File/Form(2026-09-14). 보강: Uvicorn 문자열 해석·JWT 서명 구조·솔트 해시 원리(코드 실행 검증), 페이로드 비암호화·sessionStorage 주의.\n총평 이 글의 한 줄: Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드\n내가 틀린 곳: fastapi와 FastAPI를 구분하지 못해 자동 완성에 속았다. / 둘 다\n이어서: 사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다\n이전 글: Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다\n다음 글: 사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다\n연재 안내: 웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
-  "wordCount" : "1467",
-  "inLanguage": "en",
-  "datePublished": "2026-11-06T00:00:00Z",
-  "dateModified": "2026-11-06T00:00:00Z",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://Han-think.github.io/learning/web-ref-08-fastapi-auth/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Han-think Blog",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://Han-think.github.io/favicon.svg"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
-                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
-                    height="26">Han-think Blog</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="https://Han-think.github.io/learning/" title="학습 로그">
-                    <span>학습 로그</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/projects/" title="프로젝트">
-                    <span>프로젝트</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/dev/" title="개인 개발">
-                    <span>개인 개발</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/personal/" title="개인 기록">
-                    <span>개인 기록</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
-                    <span>AI 칼럼</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/search/" title="검색">
-                    <span>검색</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드
-    </h1>
-    <div class="post-description">
-      Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.
-    </div>
-    <div class="post-meta">
-
-<span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>7 min</span>
-
-</div>
-  </header> 
-  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
-<ul>
-<li><a href="#fastapi-%EC%95%B1-%EB%A7%8C%EB%93%A4%EA%B8%B0-%EB%AA%A8%EB%93%88%EA%B3%BC-%ED%81%B4%EB%9E%98%EC%8A%A4">FastAPI 앱 만들기: 모듈과 클래스</a></li>
-<li><a href="#uvicorn%EA%B3%BC-fastapi%EB%8A%94-%EC%97%AD%ED%95%A0%EC%9D%B4-%EB%8B%A4%EB%A5%B4%EB%8B%A4">Uvicorn과 FastAPI는 역할이 다르다</a></li>
-<li><a href="#db%EC%97%90-%EC%97%B0%EA%B2%B0%ED%95%B4-%ED%9A%8C%EC%9B%90%EA%B0%80%EC%9E%85-%EB%A7%8C%EB%93%A4%EA%B8%B0">DB에 연결해 회원가입 만들기</a></li>
-<li><a href="#%EB%B9%84%EB%B0%80%EB%B2%88%ED%98%B8%EB%8A%94-%EB%B3%B5%ED%98%B8%ED%99%94%ED%95%98%EC%A7%80-%EC%95%8A%EA%B3%A0-%EB%B9%84%EA%B5%90%ED%95%9C%EB%8B%A4">비밀번호는 복호화하지 않고 비교한다</a></li>
-<li><a href="#jwt%EB%A1%9C-%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EC%83%81%ED%83%9C%EB%A5%BC-%EC%9D%B4%EC%96%B4-%EA%B0%80%EA%B8%B0">JWT로 로그인 상태를 이어 가기</a></li>
-<li><a href="#%ED%8C%8C%EC%9D%BC-%EC%97%85%EB%A1%9C%EB%93%9C-formdata%EC%99%80-fileform">파일 업로드: FormData와 File/Form</a></li>
-<li><a href="#%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%EB%A1%9C-%EB%8F%8C%EB%A0%A4-%EB%B3%B4%EA%B8%B0-%EB%B0%94%EC%9D%B8%EB%93%9C-%EB%A7%88%EC%9A%B4%ED%8A%B8">컨테이너로 돌려 보기: 바인드 마운트</a></li>
-<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
-</ul>
-<h2 id="fastapi-앱-만들기-모듈과-클래스">FastAPI 앱 만들기: 모듈과 클래스<a hidden class="anchor" aria-hidden="true" href="#fastapi-앱-만들기-모듈과-클래스">#</a></h2>
-<p>Express의 <code>const app = express()</code>에 해당하는 것이 FastAPI의 <code>app = FastAPI()</code>다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> fastapi <span style="color:#f92672">import</span> FastAPI
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>app <span style="color:#f92672">=</span> FastAPI()                       <span style="color:#75715e"># FastAPI는 &#34;클래스&#34;, 괄호로 호출해야 앱 객체가 생긴다</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">@app.get</span>(<span style="color:#e6db74">&#34;/&#34;</span>)
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">read_root</span>():
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;message&#34;</span>: <span style="color:#e6db74">&#34;Hello World&#34;</span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> type(app)<span style="color:#f92672">.</span>__name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;FastAPI&#34;</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#e6db74">&#34;get&#34;</span> <span style="color:#f92672">in</span> app<span style="color:#f92672">.</span>openapi()[<span style="color:#e6db74">&#34;paths&#34;</span>][<span style="color:#e6db74">&#34;/&#34;</span>]       <span style="color:#75715e"># 라우트가 등록되었다</span>
-</span></span></code></pre></div><table>
-	<thead>
-			<tr>
-					<th>Express</th>
-					<th>FastAPI</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>const app = express();</code></td>
-					<td><code>app = FastAPI()</code></td>
-			</tr>
-			<tr>
-					<td><code>app.get(&quot;/&quot;, (req, res) =&gt; ...)</code></td>
-					<td><code>@app.get(&quot;/&quot;)</code> 아래 함수 (데코레이터)</td>
-			</tr>
-	</tbody>
-</table>
-<blockquote>
-<p><strong>함정</strong> <code>fastapi</code>와 <code>FastAPI</code>를 구분하지 못해 자동 완성에 속았다. <strong><code>fastapi</code>는 import하는 모듈</strong>(소문자), <strong><code>FastAPI</code>는 그 안의 클래스</strong>(대문자)다. <code>FastAPI()</code>처럼 <strong>괄호로 호출해야</strong> 실제 앱 객체가 만들어진다. 대소문자와 괄호가 둘 다 필요하다.</p>
-</blockquote>
-<h3 id="라우터와-접두사-express와-같은-공식">라우터와 접두사: Express와 같은 공식<a hidden class="anchor" aria-hidden="true" href="#라우터와-접두사-express와-같은-공식">#</a></h3>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> fastapi <span style="color:#f92672">import</span> APIRouter, FastAPI
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>router <span style="color:#f92672">=</span> APIRouter(prefix<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;/member&#34;</span>)          <span style="color:#75715e"># Express의 app.use(&#34;/member&#34;, router)</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">@router.post</span>(<span style="color:#e6db74">&#34;/join&#34;</span>)
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">join</span>():
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;ok&#34;</span>: <span style="color:#66d9ef">True</span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>app <span style="color:#f92672">=</span> FastAPI()
-</span></span><span style="display:flex;"><span>app<span style="color:#f92672">.</span>include_router(router)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>paths <span style="color:#f92672">=</span> app<span style="color:#f92672">.</span>openapi()[<span style="color:#e6db74">&#34;paths&#34;</span>]                    <span style="color:#75715e"># 등록된 최종 주소와 방식의 목록</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#e6db74">&#34;post&#34;</span> <span style="color:#f92672">in</span> paths[<span style="color:#e6db74">&#34;/member/join&#34;</span>]            <span style="color:#75715e"># 접두사 + 경로</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#e6db74">&#34;/member/&#34;</span> <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> paths                    <span style="color:#75715e"># 11.7의 &#34;Cannot POST /member/&#34;가 나는 이유</span>
-</span></span></code></pre></div><h2 id="uvicorn과-fastapi는-역할이-다르다">Uvicorn과 FastAPI는 역할이 다르다<a hidden class="anchor" aria-hidden="true" href="#uvicorn과-fastapi는-역할이-다르다">#</a></h2>
-<table>
-	<thead>
-			<tr>
-					<th></th>
-					<th>역할</th>
-					<th>비유</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><strong>Uvicorn</strong></td>
-					<td>HTTP 요청을 <strong>받아서 넘기고</strong> 응답을 돌려주는 <strong>서버</strong></td>
-					<td>통로</td>
-			</tr>
-			<tr>
-					<td><strong>FastAPI</strong></td>
-					<td>경로별로 <strong>무엇을 할지</strong> 정하는 <strong>애플리케이션 프레임워크</strong></td>
-					<td>배우·로직</td>
-			</tr>
-	</tbody>
-</table>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>uvicorn main:app --reload      <span style="color:#75715e"># main.py 모듈의 app 객체를 실행한다</span>
-</span></span></code></pre></div><p><code>main:app</code>은 <strong><code>파일(모듈) 이름 : 그 안의 객체 이름</code></strong> 이다. 아래는 이 문자열을 Uvicorn이 읽는 방식 그대로 확인한 것이다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> sys<span style="color:#f92672">,</span> tempfile<span style="color:#f92672">,</span> pathlib
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> uvicorn.importer <span style="color:#f92672">import</span> import_from_string
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>d <span style="color:#f92672">=</span> tempfile<span style="color:#f92672">.</span>mkdtemp()
-</span></span><span style="display:flex;"><span>pathlib<span style="color:#f92672">.</span>Path(d, <span style="color:#e6db74">&#34;tmp_main_demo.py&#34;</span>)<span style="color:#f92672">.</span>write_text(
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;from fastapi import FastAPI</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">app = FastAPI()</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, encoding<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;utf-8&#34;</span>)
-</span></span><span style="display:flex;"><span>sys<span style="color:#f92672">.</span>path<span style="color:#f92672">.</span>insert(<span style="color:#ae81ff">0</span>, d)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>app <span style="color:#f92672">=</span> import_from_string(<span style="color:#e6db74">&#34;tmp_main_demo:app&#34;</span>)      <span style="color:#75715e"># uvicorn tmp_main_demo:app 과 같은 해석</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> type(app)<span style="color:#f92672">.</span>__name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;FastAPI&#34;</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 둘 다 &ldquo;서버&quot;처럼 보여 구분이 안 됐다. FastAPI는 <strong>앱을 정의</strong>하고, Uvicorn이 그 앱을 <strong>실제로 띄운다.</strong> 그래서 파일에 <code>app = FastAPI()</code>를 쓰고, 터미널에서 <code>uvicorn main:app</code>으로 켠다. 이름이 어긋나면(<code>main:app</code>인데 객체 이름이 <code>application</code>) 못 찾는다.</p>
-</blockquote>
-<blockquote>
-<p><strong>함정</strong> 명령이 안 될 때 파이썬 문법 오류로 돌리는 습관이 있었다. <strong>실행 환경과 코드는 별개</strong>다. IDE 인터프리터와 터미널 셸의 환경이 다를 수 있고, <code>uv</code> 같은 도구는 기본 내장이 아니라 별도 설치다. 명령이 안 먹으면 코드보다 먼저 <strong>도구 설치와 PATH, 활성화된 가상환경</strong>을 본다.</p>
-</blockquote>
-<h2 id="db에-연결해-회원가입-만들기">DB에 연결해 회원가입 만들기<a hidden class="anchor" aria-hidden="true" href="#db에-연결해-회원가입-만들기">#</a></h2>
-<p>요청이 DB에 닿는 표준 흐름은 반복되는 한 줄기다.</p>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> urllib.parse <span style="color:#f92672">import</span> quote_plus
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> sqlalchemy <span style="color:#f92672">import</span> create_engine, text
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>url <span style="color:#f92672">=</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;mysql+pymysql://user:</span><span style="color:#e6db74">{</span>quote_plus(password)<span style="color:#e6db74">}</span><span style="color:#e6db74">@localhost:3306/mydb&#34;</span>
-</span></span><span style="display:flex;"><span>engine <span style="color:#f92672">=</span> create_engine(url)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_conn</span>():
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> engine<span style="color:#f92672">.</span>connect()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">@app.get</span>(<span style="color:#e6db74">&#34;/overlay&#34;</span>)                      <span style="color:#75715e"># 중복 확인: SELECT</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">overlay</span>(id: str):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> get_conn() <span style="color:#66d9ef">as</span> conn:
-</span></span><span style="display:flex;"><span>        row <span style="color:#f92672">=</span> conn<span style="color:#f92672">.</span>execute(text(<span style="color:#e6db74">&#34;SELECT id FROM member WHERE id = :id&#34;</span>), {<span style="color:#e6db74">&#34;id&#34;</span>: id})<span style="color:#f92672">.</span>mappings()<span style="color:#f92672">.</span>fetchone()
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;exists&#34;</span>: row <span style="color:#f92672">is</span> <span style="color:#f92672">not</span> <span style="color:#66d9ef">None</span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">@app.post</span>(<span style="color:#e6db74">&#34;/join&#34;</span>)                        <span style="color:#75715e"># 가입: INSERT</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">join</span>(info: dict):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> get_conn() <span style="color:#66d9ef">as</span> conn:
-</span></span><span style="display:flex;"><span>        result <span style="color:#f92672">=</span> conn<span style="color:#f92672">.</span>execute(text(<span style="color:#e6db74">&#34;INSERT INTO member(id, pw) VALUES (:id, :pw)&#34;</span>), info)
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> result<span style="color:#f92672">.</span>rowcount <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>            conn<span style="color:#f92672">.</span>commit()                 <span style="color:#75715e"># 이 줄이 없으면 확정되지 않는다</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;ok&#34;</span>: <span style="color:#66d9ef">True</span>}
-</span></span></code></pre></div><ul>
-<li><code>text()</code>는 SQL 문자열, <code>execute()</code>는 실행, <code>mappings().fetchone()/fetchall()</code>은 결과 받기다.</li>
-<li>SQL의 <code>:id</code> 같은 <strong>바인딩 자리</strong>에 값을 넘기고, 값을 문자열에 이어 붙이지 않는다(인젝션 방지).</li>
-<li><strong><code>commit()</code>이 있어야 변경이 영구 저장된다.</strong> 실패하면 롤백한다(5.10의 트랜잭션).</li>
-</ul>
-<p><code>quote_plus</code>는 DB 접속과 무관한 것처럼 보이지만, <strong>비밀번호에 <code>@</code>, <code>:</code>, <code>/</code> 같은 문자가 있으면 URL이 잘못 파싱</strong>되므로 안전하게 인코딩하는 데 쓴다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> urllib.parse <span style="color:#f92672">import</span> quote_plus
-</span></span><span style="display:flex;"><span>print(quote_plus(<span style="color:#e6db74">&#34;p@ss:w/rd&#34;</span>))     <span style="color:#75715e"># p%40ss%3Aw%2Frd</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#e6db74">&#34;@&#34;</span> <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> quote_plus(<span style="color:#e6db74">&#34;p@ss:w/rd&#34;</span>)
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> <code>get_conn()</code>, <code>text()</code>, <code>execute()</code>, <code>mappings()</code>가 쏟아져 <strong>하나의 흐름인지 따로 노는 기능인지</strong> 구분이 안 됐다. 한 줄로 읽는다: <strong>연결 얻기 → SQL 만들기 → 실행 → (변경이면) commit → 결과 받기.</strong> <code>/overlay</code>(SELECT)와 <code>/join</code>(INSERT)은 하는 일이 달라도 <strong>요청 → DB → 응답의 경로는 같다.</strong></p>
-</blockquote>
-<h2 id="비밀번호는-복호화하지-않고-비교한다">비밀번호는 복호화하지 않고 비교한다<a hidden class="anchor" aria-hidden="true" href="#비밀번호는-복호화하지-않고-비교한다">#</a></h2>
-<p>비밀번호는 <strong>해시</strong>로 저장한다. 해시는 <strong>한 방향</strong> 변환이라 원래 값으로 되돌릴 수 없다. 로그인은 입력값을 <strong>같은 방식으로 해시해서 저장된 해시와 비교</strong>한다.</p>
-<p>bcrypt는 이 원리에 <strong>솔트(무작위 값)</strong> 를 섞어, 같은 비밀번호라도 저장 해시가 매번 달라진다. 아래는 같은 원리를 표준 라이브러리로 보인 것이다(실제 서비스는 bcrypt 같은 검증된 라이브러리를 쓴다).</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> hashlib<span style="color:#f92672">,</span> hmac<span style="color:#f92672">,</span> os
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">hash_pw</span>(pw: str, salt: bytes <span style="color:#f92672">=</span> <span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>    salt <span style="color:#f92672">=</span> salt <span style="color:#f92672">or</span> os<span style="color:#f92672">.</span>urandom(<span style="color:#ae81ff">16</span>)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> salt, hashlib<span style="color:#f92672">.</span>pbkdf2_hmac(<span style="color:#e6db74">&#34;sha256&#34;</span>, pw<span style="color:#f92672">.</span>encode(), salt, <span style="color:#ae81ff">100_000</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">check_pw</span>(pw: str, salt: bytes, saved: bytes) <span style="color:#f92672">-&gt;</span> bool:
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> hmac<span style="color:#f92672">.</span>compare_digest(hashlib<span style="color:#f92672">.</span>pbkdf2_hmac(<span style="color:#e6db74">&#34;sha256&#34;</span>, pw<span style="color:#f92672">.</span>encode(), salt, <span style="color:#ae81ff">100_000</span>), saved)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>salt1, h1 <span style="color:#f92672">=</span> hash_pw(<span style="color:#e6db74">&#34;secret&#34;</span>)
-</span></span><span style="display:flex;"><span>salt2, h2 <span style="color:#f92672">=</span> hash_pw(<span style="color:#e6db74">&#34;secret&#34;</span>)
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> h1 <span style="color:#f92672">!=</span> h2                                <span style="color:#75715e"># 솔트가 달라 같은 비밀번호도 해시가 다르다</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> check_pw(<span style="color:#e6db74">&#34;secret&#34;</span>, salt1, h1)           <span style="color:#75715e"># 입력을 같은 방식으로 해시해 비교하면 맞는다</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#f92672">not</span> check_pw(<span style="color:#e6db74">&#34;wrong&#34;</span>, salt1, h1)
-</span></span></code></pre></div><blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> bcrypt
-</span></span><span style="display:flex;"><span>saved <span style="color:#f92672">=</span> bcrypt<span style="color:#f92672">.</span>hashpw(pw<span style="color:#f92672">.</span>encode(), bcrypt<span style="color:#f92672">.</span>gensalt())   <span style="color:#75715e"># 가입 시 저장</span>
-</span></span><span style="display:flex;"><span>ok <span style="color:#f92672">=</span> bcrypt<span style="color:#f92672">.</span>checkpw(input_pw<span style="color:#f92672">.</span>encode(), saved)           <span style="color:#75715e"># 로그인 시 비교 (복호화가 아니다)</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 로그인에서 비밀번호를 &ldquo;복호화해서 확인&quot;하는 줄 알았다. <strong>복호화는 없다.</strong> 가입 때는 해시로 저장하고, 로그인 때는 입력값과 저장된 해시를 <strong>비교</strong>한다. 그래서 서버는 사용자의 원래 비밀번호를 알 수 없고, 비밀번호를 잊었을 때도 알려 주는 대신 <strong>재설정</strong>을 한다.</p>
-</blockquote>
-<h2 id="jwt로-로그인-상태를-이어-가기">JWT로 로그인 상태를 이어 가기<a hidden class="anchor" aria-hidden="true" href="#jwt로-로그인-상태를-이어-가기">#</a></h2>
-<p>서버는 로그인을 한 번 했다고 <strong>다음 요청을 자동으로 기억하지 않는다.</strong> 그래서 다음 요청에도 <strong>&ldquo;인증된 사용자임을 증명하는 값&rdquo;</strong> 을 싣는다. 그것이 토큰이다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>로그인:      ID/PW 확인 → 토큰 발급(JSON 응답에 포함)
-</span></span><span style="display:flex;"><span>다음 요청:   브라우저가 토큰을 헤더에 실어 보냄 → 서버가 검증 → 인증 여부 판단
-</span></span></code></pre></div><p>JWT는 <code>헤더.페이로드.서명</code> 세 부분이 점으로 이어진 문자열이다. 아래는 HS256 서명의 구조를 표준 라이브러리로 만들어 확인한 것이다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> base64<span style="color:#f92672">,</span> hashlib<span style="color:#f92672">,</span> hmac<span style="color:#f92672">,</span> json<span style="color:#f92672">,</span> time
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">b64</span>(b: bytes) <span style="color:#f92672">-&gt;</span> str:
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> base64<span style="color:#f92672">.</span>urlsafe_b64encode(b)<span style="color:#f92672">.</span>rstrip(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;=&#34;</span>)<span style="color:#f92672">.</span>decode()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">make_token</span>(payload: dict, secret: str) <span style="color:#f92672">-&gt;</span> str:
-</span></span><span style="display:flex;"><span>    head <span style="color:#f92672">=</span> b64(json<span style="color:#f92672">.</span>dumps({<span style="color:#e6db74">&#34;alg&#34;</span>: <span style="color:#e6db74">&#34;HS256&#34;</span>, <span style="color:#e6db74">&#34;typ&#34;</span>: <span style="color:#e6db74">&#34;JWT&#34;</span>})<span style="color:#f92672">.</span>encode())
-</span></span><span style="display:flex;"><span>    body <span style="color:#f92672">=</span> b64(json<span style="color:#f92672">.</span>dumps(payload)<span style="color:#f92672">.</span>encode())
-</span></span><span style="display:flex;"><span>    sig <span style="color:#f92672">=</span> b64(hmac<span style="color:#f92672">.</span>new(secret<span style="color:#f92672">.</span>encode(), <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>head<span style="color:#e6db74">}</span><span style="color:#e6db74">.</span><span style="color:#e6db74">{</span>body<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span><span style="color:#f92672">.</span>encode(), hashlib<span style="color:#f92672">.</span>sha256)<span style="color:#f92672">.</span>digest())
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>head<span style="color:#e6db74">}</span><span style="color:#e6db74">.</span><span style="color:#e6db74">{</span>body<span style="color:#e6db74">}</span><span style="color:#e6db74">.</span><span style="color:#e6db74">{</span>sig<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">verify</span>(token: str, secret: str):
-</span></span><span style="display:flex;"><span>    head, body, sig <span style="color:#f92672">=</span> token<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#34;.&#34;</span>)
-</span></span><span style="display:flex;"><span>    expect <span style="color:#f92672">=</span> b64(hmac<span style="color:#f92672">.</span>new(secret<span style="color:#f92672">.</span>encode(), <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>head<span style="color:#e6db74">}</span><span style="color:#e6db74">.</span><span style="color:#e6db74">{</span>body<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span><span style="color:#f92672">.</span>encode(), hashlib<span style="color:#f92672">.</span>sha256)<span style="color:#f92672">.</span>digest())
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> <span style="color:#f92672">not</span> hmac<span style="color:#f92672">.</span>compare_digest(sig, expect):
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">ValueError</span>(<span style="color:#e6db74">&#34;서명이 맞지 않는다&#34;</span>)
-</span></span><span style="display:flex;"><span>    payload <span style="color:#f92672">=</span> json<span style="color:#f92672">.</span>loads(base64<span style="color:#f92672">.</span>urlsafe_b64decode(body <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;=&#34;</span> <span style="color:#f92672">*</span> (<span style="color:#f92672">-</span>len(body) <span style="color:#f92672">%</span> <span style="color:#ae81ff">4</span>)))
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> payload[<span style="color:#e6db74">&#34;exp&#34;</span>] <span style="color:#f92672">&lt;</span> time<span style="color:#f92672">.</span>time():
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">ValueError</span>(<span style="color:#e6db74">&#34;만료&#34;</span>)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> payload
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>token <span style="color:#f92672">=</span> make_token({<span style="color:#e6db74">&#34;id&#34;</span>: <span style="color:#e6db74">&#34;ann&#34;</span>, <span style="color:#e6db74">&#34;exp&#34;</span>: time<span style="color:#f92672">.</span>time() <span style="color:#f92672">+</span> <span style="color:#ae81ff">60</span>}, <span style="color:#e6db74">&#34;my-secret&#34;</span>)
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> len(token<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#34;.&#34;</span>)) <span style="color:#f92672">==</span> <span style="color:#ae81ff">3</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> verify(token, <span style="color:#e6db74">&#34;my-secret&#34;</span>)[<span style="color:#e6db74">&#34;id&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;ann&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># 페이로드는 암호화가 아니라 인코딩이다: 비밀 없이도 읽힌다</span>
-</span></span><span style="display:flex;"><span>body <span style="color:#f92672">=</span> token<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#34;.&#34;</span>)[<span style="color:#ae81ff">1</span>]
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> json<span style="color:#f92672">.</span>loads(base64<span style="color:#f92672">.</span>urlsafe_b64decode(body <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;=&#34;</span> <span style="color:#f92672">*</span> (<span style="color:#f92672">-</span>len(body) <span style="color:#f92672">%</span> <span style="color:#ae81ff">4</span>)))[<span style="color:#e6db74">&#34;id&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;ann&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># 내용을 바꾸면 서명이 깨진다</span>
-</span></span><span style="display:flex;"><span>fake <span style="color:#f92672">=</span> token<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#34;.&#34;</span>)
-</span></span><span style="display:flex;"><span>fake[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">=</span> b64(json<span style="color:#f92672">.</span>dumps({<span style="color:#e6db74">&#34;id&#34;</span>: <span style="color:#e6db74">&#34;admin&#34;</span>, <span style="color:#e6db74">&#34;exp&#34;</span>: time<span style="color:#f92672">.</span>time() <span style="color:#f92672">+</span> <span style="color:#ae81ff">60</span>})<span style="color:#f92672">.</span>encode())
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">try</span>:
-</span></span><span style="display:flex;"><span>    verify(<span style="color:#e6db74">&#34;.&#34;</span><span style="color:#f92672">.</span>join(fake), <span style="color:#e6db74">&#34;my-secret&#34;</span>); tampered_ok <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">except</span> <span style="color:#a6e22e">ValueError</span>:
-</span></span><span style="display:flex;"><span>    tampered_ok <span style="color:#f92672">=</span> <span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#f92672">not</span> tampered_ok
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 로그인이 곧 인증 상태라고 생각했다. <strong>로그인은 비밀번호 확인이고, JWT는 그 뒤 요청마다 신원을 증명하는 값</strong>이다. <strong>[보강]</strong> JWT의 <strong>페이로드는 암호화되지 않아</strong> 누구나 읽을 수 있다. 비밀번호 같은 비밀을 넣지 않고, <strong>서명이 위조를 막는다</strong>는 점만 믿는다. <code>SECRET_KEY</code>는 코드나 공개 저장소에 쓰지 않고 환경 변수로 둔다.</p>
-</blockquote>
-<h3 id="브라우저에-보관하고-헤더로-보내기">브라우저에 보관하고 헤더로 보내기<a hidden class="anchor" aria-hidden="true" href="#브라우저에-보관하고-헤더로-보내기">#</a></h3>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#75715e">// 로그인 성공 후
-</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">sessionStorage</span>.<span style="color:#a6e22e">setItem</span>(<span style="color:#e6db74">&#34;id&#34;</span>, <span style="color:#a6e22e">id</span>);
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">sessionStorage</span>.<span style="color:#a6e22e">setItem</span>(<span style="color:#e6db74">&#34;token&#34;</span>, <span style="color:#a6e22e">data</span>.<span style="color:#a6e22e">token</span>);
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// 다음 요청
-</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">axios</span>.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">`/list/1?id=</span><span style="color:#e6db74">${</span><span style="color:#a6e22e">id</span><span style="color:#e6db74">}</span><span style="color:#e6db74">`</span>, { <span style="color:#a6e22e">headers</span><span style="color:#f92672">:</span> { <span style="color:#a6e22e">Authorization</span><span style="color:#f92672">:</span> <span style="color:#a6e22e">token</span> } });
-</span></span></code></pre></div><p>서버는 요청에서 <strong>토큰을 꺼내 검증하고, 페이로드의 값(ID·IP)이 현재 요청과 맞는지</strong> 비교해 통과시킨다. 토큰에는 만료(<code>exp</code>)를 둔다.</p>
-<table>
-	<thead>
-			<tr>
-					<th></th>
-					<th>뜻</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>인증(authentication)</td>
-					<td><strong>누구인지</strong> 확인</td>
-			</tr>
-			<tr>
-					<td>인가(authorization)</td>
-					<td><strong>무엇을 해도 되는지</strong> 확인</td>
-			</tr>
-	</tbody>
-</table>
-<blockquote>
-<p><strong>[보강]</strong> <code>sessionStorage</code>는 탭을 닫으면 사라지고, 자바스크립트로 읽을 수 있다. 편하지만 XSS(악성 스크립트 삽입)에 노출될 수 있어, 실서비스는 토큰 보관 방식을 별도로 설계한다.</p>
-</blockquote>
-<h2 id="파일-업로드-formdata와-fileform">파일 업로드: FormData와 File/Form<a hidden class="anchor" aria-hidden="true" href="#파일-업로드-formdata와-fileform">#</a></h2>
-<p>JSON API에서는 <code>Content-Type: application/json</code>을 쓰지만, <strong>파일을 보낼 때는 <code>FormData</code></strong> 를 쓰고 브라우저가 <code>multipart/form-data</code>와 경계 문자열을 <strong>자동으로</strong> 채운다.</p>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">response</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">await</span> <span style="color:#a6e22e">fetch</span>(<span style="color:#e6db74">&#34;/upload&#34;</span>, { <span style="color:#a6e22e">method</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;POST&#34;</span>, <span style="color:#a6e22e">body</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">new</span> <span style="color:#a6e22e">FormData</span>(<span style="color:#a6e22e">form</span>) });
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// Content-Type 헤더를 직접 쓰지 않는다 — 브라우저가 boundary를 포함해 만든다
-</span></span></span></code></pre></div><blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> fastapi <span style="color:#f92672">import</span> FastAPI, File, Form, UploadFile
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">@app.post</span>(<span style="color:#e6db74">&#34;/upload&#34;</span>)
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">async</span> <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">upload</span>(files: UploadFile <span style="color:#f92672">=</span> File(<span style="color:#f92672">...</span>), query: str <span style="color:#f92672">=</span> Form(<span style="color:#f92672">...</span>)):
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">...</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>HTML file input + textarea → FormData → POST /upload → UploadFile + Form → 처리 → JSON 응답 → 화면
-</span></span></code></pre></div><table>
-	<thead>
-			<tr>
-					<th>보내는 데이터</th>
-					<th>방식</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>구조화된 값</td>
-					<td>JSON</td>
-			</tr>
-			<tr>
-					<td>파일 + 텍스트</td>
-					<td><code>multipart/form-data</code></td>
-			</tr>
-	</tbody>
-</table>
-<p>HTML 입력의 <code>name=&quot;files&quot;</code>, <code>name=&quot;query&quot;</code>가 FastAPI의 매개변수 이름과 <strong>이어진다.</strong> 프론트의 <code>FormData</code>와 함께 보면 이 요청 전체가 <strong>하나의 계약</strong>이다. <strong>[보강]</strong> FastAPI에서 <code>File</code>/<code>Form</code>을 받으려면 <code>python-multipart</code> 패키지가 설치되어 있어야 한다.</p>
-<p>프론트는 <strong>loading / success / error</strong> 상태를 따로 관리해 사용자에게 보여 준다. 미리보기는 <code>URL.createObjectURL(file)</code>로 브라우저에서 바로 만든다.</p>
-<h2 id="컨테이너로-돌려-보기-바인드-마운트">컨테이너로 돌려 보기: 바인드 마운트<a hidden class="anchor" aria-hidden="true" href="#컨테이너로-돌려-보기-바인드-마운트">#</a></h2>
-<p>Docker에서 호스트의 소스 폴더를 컨테이너의 <code>/app</code>에 <strong>마운트</strong>하면, 같은 파일이 컨테이너에서도 보인다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>docker exec -it fastapi /bin/bash
-</span></span><span style="display:flex;"><span>cd /app
-</span></span><span style="display:flex;"><span>pip install -r requirements.txt
-</span></span><span style="display:flex;"><span>uvicorn main:app --host 0.0.0.0 --workers <span style="color:#ae81ff">1</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 프로젝트를 Docker에서 쓰려면 폴더를 <strong>옮겨야</strong> 하는 줄 알았다. 바인드 마운트는 <strong>복사가 아니라 호스트 경로를 컨테이너 경로에 연결</strong>하는 것이다. 또 <strong><code>python:slim</code> 이미지는 Python 실행 환경만</strong> 줄 뿐 FastAPI가 설치·실행된 상태가 아니다. 패키지 설치(<code>pip install</code>)와 프로세스 실행(<code>uvicorn</code>)은 <strong>별도 작업</strong>이다.</p>
-</blockquote>
-<ul>
-<li><code>--host 0.0.0.0</code>은 컨테이너 <strong>밖에서도 접속</strong>할 수 있게 한다(기본 <code>127.0.0.1</code>은 컨테이너 내부만).</li>
-<li>수동 실습은 흐름을 배우는 용도이고, 재현 가능한 배포는 <code>Dockerfile</code>로 환경을 고정한다(<code>COPY</code> 복사와 마운트의 차이, <code>WORKDIR</code>·<code>RUN</code>·<code>CMD</code>의 역할은 복습 과제).</li>
-</ul>
-<blockquote>
-<p>출처: 내 글 — FastAPI 인스턴스 생성과 Uvicorn 역할 구분(2026-09-08), 파이썬 실행 환경과 uv, FastAPI 회원가입 DB 연결·트랜잭션·bcrypt(2026-09-28 오전). 내 노트 — JWT 생성·저장·Authorization 검증(2026-09-28), FormData와 FastAPI File/Form(2026-09-14). 보강: Uvicorn 문자열 해석·JWT 서명 구조·솔트 해시 원리(코드 실행 검증), 페이로드 비암호화·<code>sessionStorage</code> 주의.</p>
-</blockquote>
-<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
-<ul>
-<li>
-<p><strong>이 글의 한 줄:</strong> Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드</p>
-</li>
-<li>
-<p><strong>내가 틀린 곳:</strong> fastapi와 FastAPI를 구분하지 못해 자동 완성에 속았다. / 둘 다</p>
-</li>
-<li>
-<p><strong>이어서:</strong> <a href="/learning/web-ref-09-sns-design/">사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다</a></p>
-</li>
-<li>
-<p>이전 글: <a href="/learning/web-ref-07-express-mongodb/">Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다</a></p>
-</li>
-<li>
-<p>다음 글: <a href="/learning/web-ref-09-sns-design/">사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다</a></p>
-</li>
-<li>
-<p>연재 안내: <a href="/learning/web-ref-00-hub/">웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
-</li>
-</ul>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/">웹개발</a></li>
-      <li><a href="https://Han-think.github.io/tags/fastapi%EC%9D%B8%EC%A6%9D%EB%B0%B0%ED%8F%AC-%EA%B8%B0%EC%B4%88/">FastAPI·인증·배포 기초</a></li>
-    </ul>
-<nav class="paginav">
-  <a class="prev" href="https://Han-think.github.io/learning/web-ref-07-express-mongodb/">
-    <span class="title">« Prev</span>
-    <span>Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다</span>
-  </a>
-  <a class="next" href="https://Han-think.github.io/learning/web-ref-03-javascript/">
-    <span class="title">Next »</span>
-    <span>JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사</span>
-  </a>
-</nav>
-
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    window.onscroll = function () {
-        const scrollThreshold = window.innerHeight;
-        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
-            toplink.classList.remove("hidden");
-        } else {
-            toplink.classList.add("hidden");
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드 | Han-think Blog</title><meta name=keywords content="레퍼런스북,웹개발,FastAPI·인증·배포 기초"><meta name=description content="Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다."><meta name=author content><link rel=canonical href=https://Han-think.github.io/learning/web-ref-08-fastapi-auth/><link crossorigin=anonymous href=/assets/css/stylesheet.css rel="preload stylesheet" as=style><link rel=icon href=https://Han-think.github.io/favicon.svg><link rel=icon type=image/png sizes=16x16 href=https://Han-think.github.io/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://Han-think.github.io/favicon-32x32.png><link rel=apple-touch-icon href=https://Han-think.github.io/apple-touch-icon.png><link rel=mask-icon href=https://Han-think.github.io/safari-pinned-tab.svg><meta name=theme-color content="#1f3345"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://Han-think.github.io/learning/web-ref-08-fastapi-auth/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel=stylesheet><script>(function(){var e=window.localStorage.getItem("hanthink-scene");document.documentElement.dataset.scene=e==="cyber"?"cyber":"maru"})(),document.addEventListener("DOMContentLoaded",function(){var t,n,e=document.querySelector("#theme-toggle")||document.querySelector("[data-scene-toggle]");if(!e)return;e.classList.add("scene-toggle-header"),e.removeAttribute("accesskey"),e.removeAttribute("title"),e.setAttribute("aria-label","장면 전환"),e.innerHTML='<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>',t=e.querySelector("[data-scene-label]"),n=e.querySelector(".scene-icon");function s(){var s=document.documentElement.dataset.scene==="cyber";e.setAttribute("aria-pressed",s?"true":"false"),t&&(t.textContent=s?"사이버 골목":"대청마루"),n&&(n.textContent=s?"⌁":"☼")}e.addEventListener("click",function(t){e.id==="theme-toggle"&&t.stopImmediatePropagation();var n=document.documentElement.dataset.scene==="cyber"?"maru":"cyber";document.documentElement.dataset.scene=n,window.localStorage.setItem("hanthink-scene",n),s()}),s()})</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script><script>var doNotTrack=!1,dnt=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack,doNotTrack=dnt=="1"||dnt=="yes";if(!doNotTrack){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","G-9YN1SZZ1G8")}</script><meta property="og:url" content="https://Han-think.github.io/learning/web-ref-08-fastapi-auth/"><meta property="og:site_name" content="Han-think Blog"><meta property="og:title" content="FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드"><meta property="og:description" content="Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다."><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="article:section" content="learning"><meta property="article:published_time" content="2026-11-06T00:00:00+00:00"><meta property="article:modified_time" content="2026-11-06T00:00:00+00:00"><meta property="article:tag" content="레퍼런스북"><meta property="article:tag" content="웹개발"><meta property="article:tag" content="FastAPI·인증·배포 기초"><meta name=twitter:card content="summary"><meta name=twitter:title content="FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드"><meta name=twitter:description content="Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다."><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"학습 기록","item":"https://Han-think.github.io/learning/"},{"@type":"ListItem","position":2,"name":"FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드","item":"https://Han-think.github.io/learning/web-ref-08-fastapi-auth/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드","name":"FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드","description":"Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.","keywords":["레퍼런스북","웹개발","FastAPI·인증·배포 기초"],"articleBody":"목차 FastAPI 앱 만들기: 모듈과 클래스 Uvicorn과 FastAPI는 역할이 다르다 DB에 연결해 회원가입 만들기 비밀번호는 복호화하지 않고 비교한다 JWT로 로그인 상태를 이어 가기 파일 업로드: FormData와 File/Form 컨테이너로 돌려 보기: 바인드 마운트 총평 FastAPI 앱 만들기: 모듈과 클래스 Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.\nfrom fastapi import FastAPI app = FastAPI() # FastAPI는 \"클래스\", 괄호로 호출해야 앱 객체가 생긴다 @app.get(\"/\") def read_root(): return {\"message\": \"Hello World\"} assert type(app).__name__ == \"FastAPI\" assert \"get\" in app.openapi()[\"paths\"][\"/\"] # 라우트가 등록되었다 Express FastAPI const app = express(); app = FastAPI() app.get(\"/\", (req, res) =\u003e ...) @app.get(\"/\") 아래 함수 (데코레이터) 함정 fastapi와 FastAPI를 구분하지 못해 자동 완성에 속았다. fastapi는 import하는 모듈(소문자), FastAPI는 그 안의 클래스(대문자)다. FastAPI()처럼 괄호로 호출해야 실제 앱 객체가 만들어진다. 대소문자와 괄호가 둘 다 필요하다.\n라우터와 접두사: Express와 같은 공식 from fastapi import APIRouter, FastAPI router = APIRouter(prefix=\"/member\") # Express의 app.use(\"/member\", router) @router.post(\"/join\") def join(): return {\"ok\": True} app = FastAPI() app.include_router(router) paths = app.openapi()[\"paths\"] # 등록된 최종 주소와 방식의 목록 assert \"post\" in paths[\"/member/join\"] # 접두사 + 경로 assert \"/member/\" not in paths # 11.7의 \"Cannot POST /member/\"가 나는 이유 Uvicorn과 FastAPI는 역할이 다르다 역할 비유 Uvicorn HTTP 요청을 받아서 넘기고 응답을 돌려주는 서버 통로 FastAPI 경로별로 무엇을 할지 정하는 애플리케이션 프레임워크 배우·로직 uvicorn main:app --reload # main.py 모듈의 app 객체를 실행한다 main:app은 파일(모듈) 이름 : 그 안의 객체 이름 이다. 아래는 이 문자열을 Uvicorn이 읽는 방식 그대로 확인한 것이다.\nimport sys, tempfile, pathlib from uvicorn.importer import import_from_string d = tempfile.mkdtemp() pathlib.Path(d, \"tmp_main_demo.py\").write_text( \"from fastapi import FastAPI\\napp = FastAPI()\\n\", encoding=\"utf-8\") sys.path.insert(0, d) app = import_from_string(\"tmp_main_demo:app\") # uvicorn tmp_main_demo:app 과 같은 해석 assert type(app).__name__ == \"FastAPI\" 함정 둘 다 “서버\"처럼 보여 구분이 안 됐다. FastAPI는 앱을 정의하고, Uvicorn이 그 앱을 실제로 띄운다. 그래서 파일에 app = FastAPI()를 쓰고, 터미널에서 uvicorn main:app으로 켠다. 이름이 어긋나면(main:app인데 객체 이름이 application) 못 찾는다.\n함정 명령이 안 될 때 파이썬 문법 오류로 돌리는 습관이 있었다. 실행 환경과 코드는 별개다. IDE 인터프리터와 터미널 셸의 환경이 다를 수 있고, uv 같은 도구는 기본 내장이 아니라 별도 설치다. 명령이 안 먹으면 코드보다 먼저 도구 설치와 PATH, 활성화된 가상환경을 본다.\nDB에 연결해 회원가입 만들기 요청이 DB에 닿는 표준 흐름은 반복되는 한 줄기다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfrom urllib.parse import quote_plus from sqlalchemy import create_engine, text url = f\"mysql+pymysql://user:{quote_plus(password)}@localhost:3306/mydb\" engine = create_engine(url) def get_conn(): return engine.connect() @app.get(\"/overlay\") # 중복 확인: SELECT def overlay(id: str): with get_conn() as conn: row = conn.execute(text(\"SELECT id FROM member WHERE id = :id\"), {\"id\": id}).mappings().fetchone() return {\"exists\": row is not None} @app.post(\"/join\") # 가입: INSERT def join(info: dict): with get_conn() as conn: result = conn.execute(text(\"INSERT INTO member(id, pw) VALUES (:id, :pw)\"), info) if result.rowcount \u003e 0: conn.commit() # 이 줄이 없으면 확정되지 않는다 return {\"ok\": True} text()는 SQL 문자열, execute()는 실행, mappings().fetchone()/fetchall()은 결과 받기다. SQL의 :id 같은 바인딩 자리에 값을 넘기고, 값을 문자열에 이어 붙이지 않는다(인젝션 방지). commit()이 있어야 변경이 영구 저장된다. 실패하면 롤백한다(5.10의 트랜잭션). quote_plus는 DB 접속과 무관한 것처럼 보이지만, 비밀번호에 @, :, / 같은 문자가 있으면 URL이 잘못 파싱되므로 안전하게 인코딩하는 데 쓴다.\nfrom urllib.parse import quote_plus print(quote_plus(\"p@ss:w/rd\")) # p%40ss%3Aw%2Frd assert \"@\" not in quote_plus(\"p@ss:w/rd\") 함정 get_conn(), text(), execute(), mappings()가 쏟아져 하나의 흐름인지 따로 노는 기능인지 구분이 안 됐다. 한 줄로 읽는다: 연결 얻기 → SQL 만들기 → 실행 → (변경이면) commit → 결과 받기. /overlay(SELECT)와 /join(INSERT)은 하는 일이 달라도 요청 → DB → 응답의 경로는 같다.\n비밀번호는 복호화하지 않고 비교한다 비밀번호는 해시로 저장한다. 해시는 한 방향 변환이라 원래 값으로 되돌릴 수 없다. 로그인은 입력값을 같은 방식으로 해시해서 저장된 해시와 비교한다.\nbcrypt는 이 원리에 솔트(무작위 값) 를 섞어, 같은 비밀번호라도 저장 해시가 매번 달라진다. 아래는 같은 원리를 표준 라이브러리로 보인 것이다(실제 서비스는 bcrypt 같은 검증된 라이브러리를 쓴다).\nimport hashlib, hmac, os def hash_pw(pw: str, salt: bytes = None): salt = salt or os.urandom(16) return salt, hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), salt, 100_000) def check_pw(pw: str, salt: bytes, saved: bytes) -\u003e bool: return hmac.compare_digest(hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), salt, 100_000), saved) salt1, h1 = hash_pw(\"secret\") salt2, h2 = hash_pw(\"secret\") assert h1 != h2 # 솔트가 달라 같은 비밀번호도 해시가 다르다 assert check_pw(\"secret\", salt1, h1) # 입력을 같은 방식으로 해시해 비교하면 맞는다 assert not check_pw(\"wrong\", salt1, h1) 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport bcrypt saved = bcrypt.hashpw(pw.encode(), bcrypt.gensalt()) # 가입 시 저장 ok = bcrypt.checkpw(input_pw.encode(), saved) # 로그인 시 비교 (복호화가 아니다) 함정 로그인에서 비밀번호를 “복호화해서 확인\"하는 줄 알았다. 복호화는 없다. 가입 때는 해시로 저장하고, 로그인 때는 입력값과 저장된 해시를 비교한다. 그래서 서버는 사용자의 원래 비밀번호를 알 수 없고, 비밀번호를 잊었을 때도 알려 주는 대신 재설정을 한다.\nJWT로 로그인 상태를 이어 가기 서버는 로그인을 한 번 했다고 다음 요청을 자동으로 기억하지 않는다. 그래서 다음 요청에도 “인증된 사용자임을 증명하는 값” 을 싣는다. 그것이 토큰이다.\n로그인: ID/PW 확인 → 토큰 발급(JSON 응답에 포함) 다음 요청: 브라우저가 토큰을 헤더에 실어 보냄 → 서버가 검증 → 인증 여부 판단 JWT는 헤더.페이로드.서명 세 부분이 점으로 이어진 문자열이다. 아래는 HS256 서명의 구조를 표준 라이브러리로 만들어 확인한 것이다.\nimport base64, hashlib, hmac, json, time def b64(b: bytes) -\u003e str: return base64.urlsafe_b64encode(b).rstrip(b\"=\").decode() def make_token(payload: dict, secret: str) -\u003e str: head = b64(json.dumps({\"alg\": \"HS256\", \"typ\": \"JWT\"}).encode()) body = b64(json.dumps(payload).encode()) sig = b64(hmac.new(secret.encode(), f\"{head}.{body}\".encode(), hashlib.sha256).digest()) return f\"{head}.{body}.{sig}\" def verify(token: str, secret: str): head, body, sig = token.split(\".\") expect = b64(hmac.new(secret.encode(), f\"{head}.{body}\".encode(), hashlib.sha256).digest()) if not hmac.compare_digest(sig, expect): raise ValueError(\"서명이 맞지 않는다\") payload = json.loads(base64.urlsafe_b64decode(body + \"=\" * (-len(body) % 4))) if payload[\"exp\"] \u003c time.time(): raise ValueError(\"만료\") return payload token = make_token({\"id\": \"ann\", \"exp\": time.time() + 60}, \"my-secret\") assert len(token.split(\".\")) == 3 assert verify(token, \"my-secret\")[\"id\"] == \"ann\" # 페이로드는 암호화가 아니라 인코딩이다: 비밀 없이도 읽힌다 body = token.split(\".\")[1] assert json.loads(base64.urlsafe_b64decode(body + \"=\" * (-len(body) % 4)))[\"id\"] == \"ann\" # 내용을 바꾸면 서명이 깨진다 fake = token.split(\".\") fake[1] = b64(json.dumps({\"id\": \"admin\", \"exp\": time.time() + 60}).encode()) try: verify(\".\".join(fake), \"my-secret\"); tampered_ok = True except ValueError: tampered_ok = False assert not tampered_ok 함정 로그인이 곧 인증 상태라고 생각했다. 로그인은 비밀번호 확인이고, JWT는 그 뒤 요청마다 신원을 증명하는 값이다. [보강] JWT의 페이로드는 암호화되지 않아 누구나 읽을 수 있다. 비밀번호 같은 비밀을 넣지 않고, 서명이 위조를 막는다는 점만 믿는다. SECRET_KEY는 코드나 공개 저장소에 쓰지 않고 환경 변수로 둔다.\n브라우저에 보관하고 헤더로 보내기 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\n// 로그인 성공 후 sessionStorage.setItem(\"id\", id); sessionStorage.setItem(\"token\", data.token); // 다음 요청 axios.get(`/list/1?id=${id}`, { headers: { Authorization: token } }); 서버는 요청에서 토큰을 꺼내 검증하고, 페이로드의 값(ID·IP)이 현재 요청과 맞는지 비교해 통과시킨다. 토큰에는 만료(exp)를 둔다.\n뜻 인증(authentication) 누구인지 확인 인가(authorization) 무엇을 해도 되는지 확인 [보강] sessionStorage는 탭을 닫으면 사라지고, 자바스크립트로 읽을 수 있다. 편하지만 XSS(악성 스크립트 삽입)에 노출될 수 있어, 실서비스는 토큰 보관 방식을 별도로 설계한다.\n파일 업로드: FormData와 File/Form JSON API에서는 Content-Type: application/json을 쓰지만, 파일을 보낼 때는 FormData 를 쓰고 브라우저가 multipart/form-data와 경계 문자열을 자동으로 채운다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst response = await fetch(\"/upload\", { method: \"POST\", body: new FormData(form) }); // Content-Type 헤더를 직접 쓰지 않는다 — 브라우저가 boundary를 포함해 만든다 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfrom fastapi import FastAPI, File, Form, UploadFile @app.post(\"/upload\") async def upload(files: UploadFile = File(...), query: str = Form(...)): ... HTML file input + textarea → FormData → POST /upload → UploadFile + Form → 처리 → JSON 응답 → 화면 보내는 데이터 방식 구조화된 값 JSON 파일 + 텍스트 multipart/form-data HTML 입력의 name=\"files\", name=\"query\"가 FastAPI의 매개변수 이름과 이어진다. 프론트의 FormData와 함께 보면 이 요청 전체가 하나의 계약이다. [보강] FastAPI에서 File/Form을 받으려면 python-multipart 패키지가 설치되어 있어야 한다.\n프론트는 loading / success / error 상태를 따로 관리해 사용자에게 보여 준다. 미리보기는 URL.createObjectURL(file)로 브라우저에서 바로 만든다.\n컨테이너로 돌려 보기: 바인드 마운트 Docker에서 호스트의 소스 폴더를 컨테이너의 /app에 마운트하면, 같은 파일이 컨테이너에서도 보인다.\ndocker exec -it fastapi /bin/bash cd /app pip install -r requirements.txt uvicorn main:app --host 0.0.0.0 --workers 1 함정 프로젝트를 Docker에서 쓰려면 폴더를 옮겨야 하는 줄 알았다. 바인드 마운트는 복사가 아니라 호스트 경로를 컨테이너 경로에 연결하는 것이다. 또 python:slim 이미지는 Python 실행 환경만 줄 뿐 FastAPI가 설치·실행된 상태가 아니다. 패키지 설치(pip install)와 프로세스 실행(uvicorn)은 별도 작업이다.\n--host 0.0.0.0은 컨테이너 밖에서도 접속할 수 있게 한다(기본 127.0.0.1은 컨테이너 내부만). 수동 실습은 흐름을 배우는 용도이고, 재현 가능한 배포는 Dockerfile로 환경을 고정한다(COPY 복사와 마운트의 차이, WORKDIR·RUN·CMD의 역할은 복습 과제). 출처: 내 글 — FastAPI 인스턴스 생성과 Uvicorn 역할 구분(2026-09-08), 파이썬 실행 환경과 uv, FastAPI 회원가입 DB 연결·트랜잭션·bcrypt(2026-09-28 오전). 내 노트 — JWT 생성·저장·Authorization 검증(2026-09-28), FormData와 FastAPI File/Form(2026-09-14). 보강: Uvicorn 문자열 해석·JWT 서명 구조·솔트 해시 원리(코드 실행 검증), 페이로드 비암호화·sessionStorage 주의.\n총평 이 글의 한 줄: Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드\n내가 틀린 곳: fastapi와 FastAPI를 구분하지 못해 자동 완성에 속았다. / 둘 다\n이어서: 사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다\n이전 글: Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다\n다음 글: 사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다\n연재 안내: 웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n","wordCount":"1467","inLanguage":"en","datePublished":"2026-11-06T00:00:00Z","dateModified":"2026-11-06T00:00:00Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://Han-think.github.io/learning/web-ref-08-fastapi-auth/"},"publisher":{"@type":"Organization","name":"Han-think Blog","logo":{"@type":"ImageObject","url":"https://Han-think.github.io/favicon.svg"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://Han-think.github.io/ accesskey=h title="Han-think Blog (Alt + H)"><img src=https://Han-think.github.io/favicon.svg alt aria-label=logo height=26>Han-think Blog</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://Han-think.github.io/learning/ title="학습 로그"><span>학습 로그</span></a></li><li><a href=https://Han-think.github.io/projects/ title=프로젝트><span>프로젝트</span></a></li><li><a href=https://Han-think.github.io/dev/ title="개인 개발"><span>개인 개발</span></a></li><li><a href=https://Han-think.github.io/personal/ title="개인 기록"><span>개인 기록</span></a></li><li><a href=https://Han-think.github.io/research/ title="AI 칼럼"><span>AI 칼럼</span></a></li><li><a href=https://Han-think.github.io/search/ title=검색><span>검색</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><h1 class="post-title entry-hint-parent">FastAPI·인증·배포 기초 — Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드</h1><div class=post-description>Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드. Express의 const app = express()에 해당하는 것이 FastAPI의 app = FastAPI()다.</div><div class=post-meta><span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>7 min</span></div></header><div class="post-content md-content"><h2 id=목차>목차<a hidden class=anchor aria-hidden=true href=#목차>#</a></h2><ul><li><a href=#fastapi-%EC%95%B1-%EB%A7%8C%EB%93%A4%EA%B8%B0-%EB%AA%A8%EB%93%88%EA%B3%BC-%ED%81%B4%EB%9E%98%EC%8A%A4>FastAPI 앱 만들기: 모듈과 클래스</a></li><li><a href=#uvicorn%EA%B3%BC-fastapi%EB%8A%94-%EC%97%AD%ED%95%A0%EC%9D%B4-%EB%8B%A4%EB%A5%B4%EB%8B%A4>Uvicorn과 FastAPI는 역할이 다르다</a></li><li><a href=#db%EC%97%90-%EC%97%B0%EA%B2%B0%ED%95%B4-%ED%9A%8C%EC%9B%90%EA%B0%80%EC%9E%85-%EB%A7%8C%EB%93%A4%EA%B8%B0>DB에 연결해 회원가입 만들기</a></li><li><a href=#%EB%B9%84%EB%B0%80%EB%B2%88%ED%98%B8%EB%8A%94-%EB%B3%B5%ED%98%B8%ED%99%94%ED%95%98%EC%A7%80-%EC%95%8A%EA%B3%A0-%EB%B9%84%EA%B5%90%ED%95%9C%EB%8B%A4>비밀번호는 복호화하지 않고 비교한다</a></li><li><a href=#jwt%EB%A1%9C-%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EC%83%81%ED%83%9C%EB%A5%BC-%EC%9D%B4%EC%96%B4-%EA%B0%80%EA%B8%B0>JWT로 로그인 상태를 이어 가기</a></li><li><a href=#%ED%8C%8C%EC%9D%BC-%EC%97%85%EB%A1%9C%EB%93%9C-formdata%EC%99%80-fileform>파일 업로드: FormData와 File/Form</a></li><li><a href=#%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%EB%A1%9C-%EB%8F%8C%EB%A0%A4-%EB%B3%B4%EA%B8%B0-%EB%B0%94%EC%9D%B8%EB%93%9C-%EB%A7%88%EC%9A%B4%ED%8A%B8>컨테이너로 돌려 보기: 바인드 마운트</a></li><li><a href=#%EC%B4%9D%ED%8F%89>총평</a></li></ul><h2 id=fastapi-앱-만들기-모듈과-클래스>FastAPI 앱 만들기: 모듈과 클래스<a hidden class=anchor aria-hidden=true href=#fastapi-앱-만들기-모듈과-클래스>#</a></h2><p>Express의 <code>const app = express()</code>에 해당하는 것이 FastAPI의 <code>app = FastAPI()</code>다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> fastapi <span style=color:#f92672>import</span> FastAPI
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>app <span style=color:#f92672>=</span> FastAPI()                       <span style=color:#75715e># FastAPI는 &#34;클래스&#34;, 괄호로 호출해야 앱 객체가 생긴다</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>@app.get</span>(<span style=color:#e6db74>&#34;/&#34;</span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>read_root</span>():
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> {<span style=color:#e6db74>&#34;message&#34;</span>: <span style=color:#e6db74>&#34;Hello World&#34;</span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> type(app)<span style=color:#f92672>.</span>__name__ <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;FastAPI&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#e6db74>&#34;get&#34;</span> <span style=color:#f92672>in</span> app<span style=color:#f92672>.</span>openapi()[<span style=color:#e6db74>&#34;paths&#34;</span>][<span style=color:#e6db74>&#34;/&#34;</span>]       <span style=color:#75715e># 라우트가 등록되었다</span>
+</span></span></code></pre></div><table><thead><tr><th>Express</th><th>FastAPI</th></tr></thead><tbody><tr><td><code>const app = express();</code></td><td><code>app = FastAPI()</code></td></tr><tr><td><code>app.get("/", (req, res) => ...)</code></td><td><code>@app.get("/")</code> 아래 함수 (데코레이터)</td></tr></tbody></table><blockquote><p><strong>함정</strong> <code>fastapi</code>와 <code>FastAPI</code>를 구분하지 못해 자동 완성에 속았다. <strong><code>fastapi</code>는 import하는 모듈</strong>(소문자), <strong><code>FastAPI</code>는 그 안의 클래스</strong>(대문자)다. <code>FastAPI()</code>처럼 <strong>괄호로 호출해야</strong> 실제 앱 객체가 만들어진다. 대소문자와 괄호가 둘 다 필요하다.</p></blockquote><h3 id=라우터와-접두사-express와-같은-공식>라우터와 접두사: Express와 같은 공식<a hidden class=anchor aria-hidden=true href=#라우터와-접두사-express와-같은-공식>#</a></h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> fastapi <span style=color:#f92672>import</span> APIRouter, FastAPI
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>router <span style=color:#f92672>=</span> APIRouter(prefix<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;/member&#34;</span>)          <span style=color:#75715e># Express의 app.use(&#34;/member&#34;, router)</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>@router.post</span>(<span style=color:#e6db74>&#34;/join&#34;</span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>join</span>():
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> {<span style=color:#e6db74>&#34;ok&#34;</span>: <span style=color:#66d9ef>True</span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>app <span style=color:#f92672>=</span> FastAPI()
+</span></span><span style=display:flex><span>app<span style=color:#f92672>.</span>include_router(router)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>paths <span style=color:#f92672>=</span> app<span style=color:#f92672>.</span>openapi()[<span style=color:#e6db74>&#34;paths&#34;</span>]                    <span style=color:#75715e># 등록된 최종 주소와 방식의 목록</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#e6db74>&#34;post&#34;</span> <span style=color:#f92672>in</span> paths[<span style=color:#e6db74>&#34;/member/join&#34;</span>]            <span style=color:#75715e># 접두사 + 경로</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#e6db74>&#34;/member/&#34;</span> <span style=color:#f92672>not</span> <span style=color:#f92672>in</span> paths                    <span style=color:#75715e># 11.7의 &#34;Cannot POST /member/&#34;가 나는 이유</span>
+</span></span></code></pre></div><h2 id=uvicorn과-fastapi는-역할이-다르다>Uvicorn과 FastAPI는 역할이 다르다<a hidden class=anchor aria-hidden=true href=#uvicorn과-fastapi는-역할이-다르다>#</a></h2><table><thead><tr><th></th><th>역할</th><th>비유</th></tr></thead><tbody><tr><td><strong>Uvicorn</strong></td><td>HTTP 요청을 <strong>받아서 넘기고</strong> 응답을 돌려주는 <strong>서버</strong></td><td>통로</td></tr><tr><td><strong>FastAPI</strong></td><td>경로별로 <strong>무엇을 할지</strong> 정하는 <strong>애플리케이션 프레임워크</strong></td><td>배우·로직</td></tr></tbody></table><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>uvicorn main:app --reload      <span style=color:#75715e># main.py 모듈의 app 객체를 실행한다</span>
+</span></span></code></pre></div><p><code>main:app</code>은 <strong><code>파일(모듈) 이름 : 그 안의 객체 이름</code></strong> 이다. 아래는 이 문자열을 Uvicorn이 읽는 방식 그대로 확인한 것이다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> sys<span style=color:#f92672>,</span> tempfile<span style=color:#f92672>,</span> pathlib
+</span></span><span style=display:flex><span><span style=color:#f92672>from</span> uvicorn.importer <span style=color:#f92672>import</span> import_from_string
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>d <span style=color:#f92672>=</span> tempfile<span style=color:#f92672>.</span>mkdtemp()
+</span></span><span style=display:flex><span>pathlib<span style=color:#f92672>.</span>Path(d, <span style=color:#e6db74>&#34;tmp_main_demo.py&#34;</span>)<span style=color:#f92672>.</span>write_text(
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;from fastapi import FastAPI</span><span style=color:#ae81ff>\n</span><span style=color:#e6db74>app = FastAPI()</span><span style=color:#ae81ff>\n</span><span style=color:#e6db74>&#34;</span>, encoding<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;utf-8&#34;</span>)
+</span></span><span style=display:flex><span>sys<span style=color:#f92672>.</span>path<span style=color:#f92672>.</span>insert(<span style=color:#ae81ff>0</span>, d)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>app <span style=color:#f92672>=</span> import_from_string(<span style=color:#e6db74>&#34;tmp_main_demo:app&#34;</span>)      <span style=color:#75715e># uvicorn tmp_main_demo:app 과 같은 해석</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> type(app)<span style=color:#f92672>.</span>__name__ <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;FastAPI&#34;</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 둘 다 &ldquo;서버"처럼 보여 구분이 안 됐다. FastAPI는 <strong>앱을 정의</strong>하고, Uvicorn이 그 앱을 <strong>실제로 띄운다.</strong> 그래서 파일에 <code>app = FastAPI()</code>를 쓰고, 터미널에서 <code>uvicorn main:app</code>으로 켠다. 이름이 어긋나면(<code>main:app</code>인데 객체 이름이 <code>application</code>) 못 찾는다.</p></blockquote><blockquote><p><strong>함정</strong> 명령이 안 될 때 파이썬 문법 오류로 돌리는 습관이 있었다. <strong>실행 환경과 코드는 별개</strong>다. IDE 인터프리터와 터미널 셸의 환경이 다를 수 있고, <code>uv</code> 같은 도구는 기본 내장이 아니라 별도 설치다. 명령이 안 먹으면 코드보다 먼저 <strong>도구 설치와 PATH, 활성화된 가상환경</strong>을 본다.</p></blockquote><h2 id=db에-연결해-회원가입-만들기>DB에 연결해 회원가입 만들기<a hidden class=anchor aria-hidden=true href=#db에-연결해-회원가입-만들기>#</a></h2><p>요청이 DB에 닿는 표준 흐름은 반복되는 한 줄기다.</p><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> urllib.parse <span style=color:#f92672>import</span> quote_plus
+</span></span><span style=display:flex><span><span style=color:#f92672>from</span> sqlalchemy <span style=color:#f92672>import</span> create_engine, text
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>url <span style=color:#f92672>=</span> <span style=color:#e6db74>f</span><span style=color:#e6db74>&#34;mysql+pymysql://user:</span><span style=color:#e6db74>{</span>quote_plus(password)<span style=color:#e6db74>}</span><span style=color:#e6db74>@localhost:3306/mydb&#34;</span>
+</span></span><span style=display:flex><span>engine <span style=color:#f92672>=</span> create_engine(url)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>get_conn</span>():
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> engine<span style=color:#f92672>.</span>connect()
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>@app.get</span>(<span style=color:#e6db74>&#34;/overlay&#34;</span>)                      <span style=color:#75715e># 중복 확인: SELECT</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>overlay</span>(id: str):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>with</span> get_conn() <span style=color:#66d9ef>as</span> conn:
+</span></span><span style=display:flex><span>        row <span style=color:#f92672>=</span> conn<span style=color:#f92672>.</span>execute(text(<span style=color:#e6db74>&#34;SELECT id FROM member WHERE id = :id&#34;</span>), {<span style=color:#e6db74>&#34;id&#34;</span>: id})<span style=color:#f92672>.</span>mappings()<span style=color:#f92672>.</span>fetchone()
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> {<span style=color:#e6db74>&#34;exists&#34;</span>: row <span style=color:#f92672>is</span> <span style=color:#f92672>not</span> <span style=color:#66d9ef>None</span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>@app.post</span>(<span style=color:#e6db74>&#34;/join&#34;</span>)                        <span style=color:#75715e># 가입: INSERT</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>join</span>(info: dict):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>with</span> get_conn() <span style=color:#66d9ef>as</span> conn:
+</span></span><span style=display:flex><span>        result <span style=color:#f92672>=</span> conn<span style=color:#f92672>.</span>execute(text(<span style=color:#e6db74>&#34;INSERT INTO member(id, pw) VALUES (:id, :pw)&#34;</span>), info)
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>if</span> result<span style=color:#f92672>.</span>rowcount <span style=color:#f92672>&gt;</span> <span style=color:#ae81ff>0</span>:
+</span></span><span style=display:flex><span>            conn<span style=color:#f92672>.</span>commit()                 <span style=color:#75715e># 이 줄이 없으면 확정되지 않는다</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> {<span style=color:#e6db74>&#34;ok&#34;</span>: <span style=color:#66d9ef>True</span>}
+</span></span></code></pre></div><ul><li><code>text()</code>는 SQL 문자열, <code>execute()</code>는 실행, <code>mappings().fetchone()/fetchall()</code>은 결과 받기다.</li><li>SQL의 <code>:id</code> 같은 <strong>바인딩 자리</strong>에 값을 넘기고, 값을 문자열에 이어 붙이지 않는다(인젝션 방지).</li><li><strong><code>commit()</code>이 있어야 변경이 영구 저장된다.</strong> 실패하면 롤백한다(5.10의 트랜잭션).</li></ul><p><code>quote_plus</code>는 DB 접속과 무관한 것처럼 보이지만, <strong>비밀번호에 <code>@</code>, <code>:</code>, <code>/</code> 같은 문자가 있으면 URL이 잘못 파싱</strong>되므로 안전하게 인코딩하는 데 쓴다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> urllib.parse <span style=color:#f92672>import</span> quote_plus
+</span></span><span style=display:flex><span>print(quote_plus(<span style=color:#e6db74>&#34;p@ss:w/rd&#34;</span>))     <span style=color:#75715e># p%40ss%3Aw%2Frd</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#e6db74>&#34;@&#34;</span> <span style=color:#f92672>not</span> <span style=color:#f92672>in</span> quote_plus(<span style=color:#e6db74>&#34;p@ss:w/rd&#34;</span>)
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> <code>get_conn()</code>, <code>text()</code>, <code>execute()</code>, <code>mappings()</code>가 쏟아져 <strong>하나의 흐름인지 따로 노는 기능인지</strong> 구분이 안 됐다. 한 줄로 읽는다: <strong>연결 얻기 → SQL 만들기 → 실행 → (변경이면) commit → 결과 받기.</strong> <code>/overlay</code>(SELECT)와 <code>/join</code>(INSERT)은 하는 일이 달라도 <strong>요청 → DB → 응답의 경로는 같다.</strong></p></blockquote><h2 id=비밀번호는-복호화하지-않고-비교한다>비밀번호는 복호화하지 않고 비교한다<a hidden class=anchor aria-hidden=true href=#비밀번호는-복호화하지-않고-비교한다>#</a></h2><p>비밀번호는 <strong>해시</strong>로 저장한다. 해시는 <strong>한 방향</strong> 변환이라 원래 값으로 되돌릴 수 없다. 로그인은 입력값을 <strong>같은 방식으로 해시해서 저장된 해시와 비교</strong>한다.</p><p>bcrypt는 이 원리에 <strong>솔트(무작위 값)</strong> 를 섞어, 같은 비밀번호라도 저장 해시가 매번 달라진다. 아래는 같은 원리를 표준 라이브러리로 보인 것이다(실제 서비스는 bcrypt 같은 검증된 라이브러리를 쓴다).</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> hashlib<span style=color:#f92672>,</span> hmac<span style=color:#f92672>,</span> os
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>hash_pw</span>(pw: str, salt: bytes <span style=color:#f92672>=</span> <span style=color:#66d9ef>None</span>):
+</span></span><span style=display:flex><span>    salt <span style=color:#f92672>=</span> salt <span style=color:#f92672>or</span> os<span style=color:#f92672>.</span>urandom(<span style=color:#ae81ff>16</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> salt, hashlib<span style=color:#f92672>.</span>pbkdf2_hmac(<span style=color:#e6db74>&#34;sha256&#34;</span>, pw<span style=color:#f92672>.</span>encode(), salt, <span style=color:#ae81ff>100_000</span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>check_pw</span>(pw: str, salt: bytes, saved: bytes) <span style=color:#f92672>-&gt;</span> bool:
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> hmac<span style=color:#f92672>.</span>compare_digest(hashlib<span style=color:#f92672>.</span>pbkdf2_hmac(<span style=color:#e6db74>&#34;sha256&#34;</span>, pw<span style=color:#f92672>.</span>encode(), salt, <span style=color:#ae81ff>100_000</span>), saved)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>salt1, h1 <span style=color:#f92672>=</span> hash_pw(<span style=color:#e6db74>&#34;secret&#34;</span>)
+</span></span><span style=display:flex><span>salt2, h2 <span style=color:#f92672>=</span> hash_pw(<span style=color:#e6db74>&#34;secret&#34;</span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> h1 <span style=color:#f92672>!=</span> h2                                <span style=color:#75715e># 솔트가 달라 같은 비밀번호도 해시가 다르다</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> check_pw(<span style=color:#e6db74>&#34;secret&#34;</span>, salt1, h1)           <span style=color:#75715e># 입력을 같은 방식으로 해시해 비교하면 맞는다</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#f92672>not</span> check_pw(<span style=color:#e6db74>&#34;wrong&#34;</span>, salt1, h1)
+</span></span></code></pre></div><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> bcrypt
+</span></span><span style=display:flex><span>saved <span style=color:#f92672>=</span> bcrypt<span style=color:#f92672>.</span>hashpw(pw<span style=color:#f92672>.</span>encode(), bcrypt<span style=color:#f92672>.</span>gensalt())   <span style=color:#75715e># 가입 시 저장</span>
+</span></span><span style=display:flex><span>ok <span style=color:#f92672>=</span> bcrypt<span style=color:#f92672>.</span>checkpw(input_pw<span style=color:#f92672>.</span>encode(), saved)           <span style=color:#75715e># 로그인 시 비교 (복호화가 아니다)</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 로그인에서 비밀번호를 &ldquo;복호화해서 확인"하는 줄 알았다. <strong>복호화는 없다.</strong> 가입 때는 해시로 저장하고, 로그인 때는 입력값과 저장된 해시를 <strong>비교</strong>한다. 그래서 서버는 사용자의 원래 비밀번호를 알 수 없고, 비밀번호를 잊었을 때도 알려 주는 대신 <strong>재설정</strong>을 한다.</p></blockquote><h2 id=jwt로-로그인-상태를-이어-가기>JWT로 로그인 상태를 이어 가기<a hidden class=anchor aria-hidden=true href=#jwt로-로그인-상태를-이어-가기>#</a></h2><p>서버는 로그인을 한 번 했다고 <strong>다음 요청을 자동으로 기억하지 않는다.</strong> 그래서 다음 요청에도 <strong>&ldquo;인증된 사용자임을 증명하는 값&rdquo;</strong> 을 싣는다. 그것이 토큰이다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>로그인:      ID/PW 확인 → 토큰 발급(JSON 응답에 포함)
+</span></span><span style=display:flex><span>다음 요청:   브라우저가 토큰을 헤더에 실어 보냄 → 서버가 검증 → 인증 여부 판단
+</span></span></code></pre></div><p>JWT는 <code>헤더.페이로드.서명</code> 세 부분이 점으로 이어진 문자열이다. 아래는 HS256 서명의 구조를 표준 라이브러리로 만들어 확인한 것이다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> base64<span style=color:#f92672>,</span> hashlib<span style=color:#f92672>,</span> hmac<span style=color:#f92672>,</span> json<span style=color:#f92672>,</span> time
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>b64</span>(b: bytes) <span style=color:#f92672>-&gt;</span> str:
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> base64<span style=color:#f92672>.</span>urlsafe_b64encode(b)<span style=color:#f92672>.</span>rstrip(<span style=color:#e6db74>b</span><span style=color:#e6db74>&#34;=&#34;</span>)<span style=color:#f92672>.</span>decode()
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>make_token</span>(payload: dict, secret: str) <span style=color:#f92672>-&gt;</span> str:
+</span></span><span style=display:flex><span>    head <span style=color:#f92672>=</span> b64(json<span style=color:#f92672>.</span>dumps({<span style=color:#e6db74>&#34;alg&#34;</span>: <span style=color:#e6db74>&#34;HS256&#34;</span>, <span style=color:#e6db74>&#34;typ&#34;</span>: <span style=color:#e6db74>&#34;JWT&#34;</span>})<span style=color:#f92672>.</span>encode())
+</span></span><span style=display:flex><span>    body <span style=color:#f92672>=</span> b64(json<span style=color:#f92672>.</span>dumps(payload)<span style=color:#f92672>.</span>encode())
+</span></span><span style=display:flex><span>    sig <span style=color:#f92672>=</span> b64(hmac<span style=color:#f92672>.</span>new(secret<span style=color:#f92672>.</span>encode(), <span style=color:#e6db74>f</span><span style=color:#e6db74>&#34;</span><span style=color:#e6db74>{</span>head<span style=color:#e6db74>}</span><span style=color:#e6db74>.</span><span style=color:#e6db74>{</span>body<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span><span style=color:#f92672>.</span>encode(), hashlib<span style=color:#f92672>.</span>sha256)<span style=color:#f92672>.</span>digest())
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> <span style=color:#e6db74>f</span><span style=color:#e6db74>&#34;</span><span style=color:#e6db74>{</span>head<span style=color:#e6db74>}</span><span style=color:#e6db74>.</span><span style=color:#e6db74>{</span>body<span style=color:#e6db74>}</span><span style=color:#e6db74>.</span><span style=color:#e6db74>{</span>sig<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>verify</span>(token: str, secret: str):
+</span></span><span style=display:flex><span>    head, body, sig <span style=color:#f92672>=</span> token<span style=color:#f92672>.</span>split(<span style=color:#e6db74>&#34;.&#34;</span>)
+</span></span><span style=display:flex><span>    expect <span style=color:#f92672>=</span> b64(hmac<span style=color:#f92672>.</span>new(secret<span style=color:#f92672>.</span>encode(), <span style=color:#e6db74>f</span><span style=color:#e6db74>&#34;</span><span style=color:#e6db74>{</span>head<span style=color:#e6db74>}</span><span style=color:#e6db74>.</span><span style=color:#e6db74>{</span>body<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span><span style=color:#f92672>.</span>encode(), hashlib<span style=color:#f92672>.</span>sha256)<span style=color:#f92672>.</span>digest())
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> <span style=color:#f92672>not</span> hmac<span style=color:#f92672>.</span>compare_digest(sig, expect):
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>raise</span> <span style=color:#a6e22e>ValueError</span>(<span style=color:#e6db74>&#34;서명이 맞지 않는다&#34;</span>)
+</span></span><span style=display:flex><span>    payload <span style=color:#f92672>=</span> json<span style=color:#f92672>.</span>loads(base64<span style=color:#f92672>.</span>urlsafe_b64decode(body <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;=&#34;</span> <span style=color:#f92672>*</span> (<span style=color:#f92672>-</span>len(body) <span style=color:#f92672>%</span> <span style=color:#ae81ff>4</span>)))
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> payload[<span style=color:#e6db74>&#34;exp&#34;</span>] <span style=color:#f92672>&lt;</span> time<span style=color:#f92672>.</span>time():
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>raise</span> <span style=color:#a6e22e>ValueError</span>(<span style=color:#e6db74>&#34;만료&#34;</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> payload
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>token <span style=color:#f92672>=</span> make_token({<span style=color:#e6db74>&#34;id&#34;</span>: <span style=color:#e6db74>&#34;ann&#34;</span>, <span style=color:#e6db74>&#34;exp&#34;</span>: time<span style=color:#f92672>.</span>time() <span style=color:#f92672>+</span> <span style=color:#ae81ff>60</span>}, <span style=color:#e6db74>&#34;my-secret&#34;</span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> len(token<span style=color:#f92672>.</span>split(<span style=color:#e6db74>&#34;.&#34;</span>)) <span style=color:#f92672>==</span> <span style=color:#ae81ff>3</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> verify(token, <span style=color:#e6db74>&#34;my-secret&#34;</span>)[<span style=color:#e6db74>&#34;id&#34;</span>] <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;ann&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># 페이로드는 암호화가 아니라 인코딩이다: 비밀 없이도 읽힌다</span>
+</span></span><span style=display:flex><span>body <span style=color:#f92672>=</span> token<span style=color:#f92672>.</span>split(<span style=color:#e6db74>&#34;.&#34;</span>)[<span style=color:#ae81ff>1</span>]
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> json<span style=color:#f92672>.</span>loads(base64<span style=color:#f92672>.</span>urlsafe_b64decode(body <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;=&#34;</span> <span style=color:#f92672>*</span> (<span style=color:#f92672>-</span>len(body) <span style=color:#f92672>%</span> <span style=color:#ae81ff>4</span>)))[<span style=color:#e6db74>&#34;id&#34;</span>] <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;ann&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># 내용을 바꾸면 서명이 깨진다</span>
+</span></span><span style=display:flex><span>fake <span style=color:#f92672>=</span> token<span style=color:#f92672>.</span>split(<span style=color:#e6db74>&#34;.&#34;</span>)
+</span></span><span style=display:flex><span>fake[<span style=color:#ae81ff>1</span>] <span style=color:#f92672>=</span> b64(json<span style=color:#f92672>.</span>dumps({<span style=color:#e6db74>&#34;id&#34;</span>: <span style=color:#e6db74>&#34;admin&#34;</span>, <span style=color:#e6db74>&#34;exp&#34;</span>: time<span style=color:#f92672>.</span>time() <span style=color:#f92672>+</span> <span style=color:#ae81ff>60</span>})<span style=color:#f92672>.</span>encode())
+</span></span><span style=display:flex><span><span style=color:#66d9ef>try</span>:
+</span></span><span style=display:flex><span>    verify(<span style=color:#e6db74>&#34;.&#34;</span><span style=color:#f92672>.</span>join(fake), <span style=color:#e6db74>&#34;my-secret&#34;</span>); tampered_ok <span style=color:#f92672>=</span> <span style=color:#66d9ef>True</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>except</span> <span style=color:#a6e22e>ValueError</span>:
+</span></span><span style=display:flex><span>    tampered_ok <span style=color:#f92672>=</span> <span style=color:#66d9ef>False</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#f92672>not</span> tampered_ok
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 로그인이 곧 인증 상태라고 생각했다. <strong>로그인은 비밀번호 확인이고, JWT는 그 뒤 요청마다 신원을 증명하는 값</strong>이다. <strong>[보강]</strong> JWT의 <strong>페이로드는 암호화되지 않아</strong> 누구나 읽을 수 있다. 비밀번호 같은 비밀을 넣지 않고, <strong>서명이 위조를 막는다</strong>는 점만 믿는다. <code>SECRET_KEY</code>는 코드나 공개 저장소에 쓰지 않고 환경 변수로 둔다.</p></blockquote><h3 id=브라우저에-보관하고-헤더로-보내기>브라우저에 보관하고 헤더로 보내기<a hidden class=anchor aria-hidden=true href=#브라우저에-보관하고-헤더로-보내기>#</a></h3><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-javascript data-lang=javascript><span style=display:flex><span><span style=color:#75715e>// 로그인 성공 후
+</span></span></span><span style=display:flex><span><span style=color:#a6e22e>sessionStorage</span>.<span style=color:#a6e22e>setItem</span>(<span style=color:#e6db74>&#34;id&#34;</span>, <span style=color:#a6e22e>id</span>);
+</span></span><span style=display:flex><span><span style=color:#a6e22e>sessionStorage</span>.<span style=color:#a6e22e>setItem</span>(<span style=color:#e6db74>&#34;token&#34;</span>, <span style=color:#a6e22e>data</span>.<span style=color:#a6e22e>token</span>);
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e>// 다음 요청
+</span></span></span><span style=display:flex><span><span style=color:#a6e22e>axios</span>.<span style=color:#a6e22e>get</span>(<span style=color:#e6db74>`/list/1?id=</span><span style=color:#e6db74>${</span><span style=color:#a6e22e>id</span><span style=color:#e6db74>}</span><span style=color:#e6db74>`</span>, { <span style=color:#a6e22e>headers</span><span style=color:#f92672>:</span> { <span style=color:#a6e22e>Authorization</span><span style=color:#f92672>:</span> <span style=color:#a6e22e>token</span> } });
+</span></span></code></pre></div><p>서버는 요청에서 <strong>토큰을 꺼내 검증하고, 페이로드의 값(ID·IP)이 현재 요청과 맞는지</strong> 비교해 통과시킨다. 토큰에는 만료(<code>exp</code>)를 둔다.</p><table><thead><tr><th></th><th>뜻</th></tr></thead><tbody><tr><td>인증(authentication)</td><td><strong>누구인지</strong> 확인</td></tr><tr><td>인가(authorization)</td><td><strong>무엇을 해도 되는지</strong> 확인</td></tr></tbody></table><blockquote><p><strong>[보강]</strong> <code>sessionStorage</code>는 탭을 닫으면 사라지고, 자바스크립트로 읽을 수 있다. 편하지만 XSS(악성 스크립트 삽입)에 노출될 수 있어, 실서비스는 토큰 보관 방식을 별도로 설계한다.</p></blockquote><h2 id=파일-업로드-formdata와-fileform>파일 업로드: FormData와 File/Form<a hidden class=anchor aria-hidden=true href=#파일-업로드-formdata와-fileform>#</a></h2><p>JSON API에서는 <code>Content-Type: application/json</code>을 쓰지만, <strong>파일을 보낼 때는 <code>FormData</code></strong> 를 쓰고 브라우저가 <code>multipart/form-data</code>와 경계 문자열을 <strong>자동으로</strong> 채운다.</p><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-javascript data-lang=javascript><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>response</span> <span style=color:#f92672>=</span> <span style=color:#66d9ef>await</span> <span style=color:#a6e22e>fetch</span>(<span style=color:#e6db74>&#34;/upload&#34;</span>, { <span style=color:#a6e22e>method</span><span style=color:#f92672>:</span> <span style=color:#e6db74>&#34;POST&#34;</span>, <span style=color:#a6e22e>body</span><span style=color:#f92672>:</span> <span style=color:#66d9ef>new</span> <span style=color:#a6e22e>FormData</span>(<span style=color:#a6e22e>form</span>) });
+</span></span><span style=display:flex><span><span style=color:#75715e>// Content-Type 헤더를 직접 쓰지 않는다 — 브라우저가 boundary를 포함해 만든다
+</span></span></span></code></pre></div><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> fastapi <span style=color:#f92672>import</span> FastAPI, File, Form, UploadFile
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>@app.post</span>(<span style=color:#e6db74>&#34;/upload&#34;</span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>async</span> <span style=color:#66d9ef>def</span> <span style=color:#a6e22e>upload</span>(files: UploadFile <span style=color:#f92672>=</span> File(<span style=color:#f92672>...</span>), query: str <span style=color:#f92672>=</span> Form(<span style=color:#f92672>...</span>)):
+</span></span><span style=display:flex><span>    <span style=color:#f92672>...</span>
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>HTML file input + textarea → FormData → POST /upload → UploadFile + Form → 처리 → JSON 응답 → 화면
+</span></span></code></pre></div><table><thead><tr><th>보내는 데이터</th><th>방식</th></tr></thead><tbody><tr><td>구조화된 값</td><td>JSON</td></tr><tr><td>파일 + 텍스트</td><td><code>multipart/form-data</code></td></tr></tbody></table><p>HTML 입력의 <code>name="files"</code>, <code>name="query"</code>가 FastAPI의 매개변수 이름과 <strong>이어진다.</strong> 프론트의 <code>FormData</code>와 함께 보면 이 요청 전체가 <strong>하나의 계약</strong>이다. <strong>[보강]</strong> FastAPI에서 <code>File</code>/<code>Form</code>을 받으려면 <code>python-multipart</code> 패키지가 설치되어 있어야 한다.</p><p>프론트는 <strong>loading / success / error</strong> 상태를 따로 관리해 사용자에게 보여 준다. 미리보기는 <code>URL.createObjectURL(file)</code>로 브라우저에서 바로 만든다.</p><h2 id=컨테이너로-돌려-보기-바인드-마운트>컨테이너로 돌려 보기: 바인드 마운트<a hidden class=anchor aria-hidden=true href=#컨테이너로-돌려-보기-바인드-마운트>#</a></h2><p>Docker에서 호스트의 소스 폴더를 컨테이너의 <code>/app</code>에 <strong>마운트</strong>하면, 같은 파일이 컨테이너에서도 보인다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>docker exec -it fastapi /bin/bash
+</span></span><span style=display:flex><span>cd /app
+</span></span><span style=display:flex><span>pip install -r requirements.txt
+</span></span><span style=display:flex><span>uvicorn main:app --host 0.0.0.0 --workers <span style=color:#ae81ff>1</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 프로젝트를 Docker에서 쓰려면 폴더를 <strong>옮겨야</strong> 하는 줄 알았다. 바인드 마운트는 <strong>복사가 아니라 호스트 경로를 컨테이너 경로에 연결</strong>하는 것이다. 또 <strong><code>python:slim</code> 이미지는 Python 실행 환경만</strong> 줄 뿐 FastAPI가 설치·실행된 상태가 아니다. 패키지 설치(<code>pip install</code>)와 프로세스 실행(<code>uvicorn</code>)은 <strong>별도 작업</strong>이다.</p></blockquote><ul><li><code>--host 0.0.0.0</code>은 컨테이너 <strong>밖에서도 접속</strong>할 수 있게 한다(기본 <code>127.0.0.1</code>은 컨테이너 내부만).</li><li>수동 실습은 흐름을 배우는 용도이고, 재현 가능한 배포는 <code>Dockerfile</code>로 환경을 고정한다(<code>COPY</code> 복사와 마운트의 차이, <code>WORKDIR</code>·<code>RUN</code>·<code>CMD</code>의 역할은 복습 과제).</li></ul><blockquote><p>출처: 내 글 — FastAPI 인스턴스 생성과 Uvicorn 역할 구분(2026-09-08), 파이썬 실행 환경과 uv, FastAPI 회원가입 DB 연결·트랜잭션·bcrypt(2026-09-28 오전). 내 노트 — JWT 생성·저장·Authorization 검증(2026-09-28), FormData와 FastAPI File/Form(2026-09-14). 보강: Uvicorn 문자열 해석·JWT 서명 구조·솔트 해시 원리(코드 실행 검증), 페이로드 비암호화·<code>sessionStorage</code> 주의.</p></blockquote><h2 id=총평>총평<a hidden class=anchor aria-hidden=true href=#총평>#</a></h2><ul><li><p><strong>이 글의 한 줄:</strong> Uvicorn과 FastAPI, 해시와 토큰, 파일 업로드</p></li><li><p><strong>내가 틀린 곳:</strong> fastapi와 FastAPI를 구분하지 못해 자동 완성에 속았다. / 둘 다</p></li><li><p><strong>이어서:</strong> <a href=/learning/web-ref-09-sns-design/>사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다</a></p></li><li><p>이전 글: <a href=/learning/web-ref-07-express-mongodb/>Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다</a></p></li><li><p>다음 글: <a href=/learning/web-ref-09-sns-design/>사례: SNS 요구사항에서 화면·데이터까지 — 화면에 보이는 숫자와 저장해야 할 기록은 다르다</a></p></li><li><p>연재 안내: <a href=/learning/web-ref-00-hub/>웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p></li></ul></div><footer class=post-footer><ul class=post-tags><li><a href=https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/>레퍼런스북</a></li><li><a href=https://Han-think.github.io/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/>웹개발</a></li><li><a href=https://Han-think.github.io/tags/fastapi%EC%9D%B8%EC%A6%9D%EB%B0%B0%ED%8F%AC-%EA%B8%B0%EC%B4%88/>FastAPI·인증·배포 기초</a></li></ul><nav class=paginav><a class=prev href=https://Han-think.github.io/learning/web-ref-07-express-mongodb/><span class=title>« Prev</span>
+<span>Express와 MongoDB — 요청은 라우터를 지나 모델에 닿는다</span>
+</a><a class=next href=https://Han-think.github.io/learning/web-ref-03-javascript/><span class=title>Next »</span>
+<span>JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://Han-think.github.io/>Han-think Blog</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10)),menu.onscroll=function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)}}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var t=this.getAttribute("href").substr(1);window.matchMedia("(prefers-reduced-motion: reduce)").matches?document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView():document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView({behavior:"smooth"}),t==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${t}`)})})</script><script>var toplink=document.getElementById("top-link");window.onscroll=function(){const e=window.innerHeight;document.body.scrollTop>e||document.documentElement.scrollTop>e?toplink.classList.remove("hidden"):toplink.classList.add("hidden")}</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script></body></html>

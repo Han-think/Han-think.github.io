@@ -1,492 +1,71 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축 | Han-think Blog</title>
-<meta name="keywords" content="레퍼런스북, 수학, 고윳값·고유벡터·대각화">
-<meta name="description" content="방향이 유지되는 특별한 축. A v = λ v">
-<meta name="author" content="">
-<link rel="canonical" href="https://Han-think.github.io/learning/math-ref-04-eigen/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://Han-think.github.io/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#1f3345">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/math-ref-04-eigen/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-
-<script>
-  (function () {
-    var saved = window.localStorage.getItem('hanthink-scene');
-    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
-  }());
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
-    if (!button) return;
-    button.classList.add('scene-toggle-header');
-    button.removeAttribute('accesskey');
-    button.removeAttribute('title');
-    button.setAttribute('aria-label', '장면 전환');
-    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
-    var label = button.querySelector('[data-scene-label]');
-    var icon = button.querySelector('.scene-icon');
-
-    function sync() {
-      var cyber = document.documentElement.dataset.scene === 'cyber';
-      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
-      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
-      if (icon) icon.textContent = cyber ? '⌁' : '☼';
-    }
-
-    button.addEventListener('click', function (event) {
-      if (button.id === 'theme-toggle') {
-        event.stopImmediatePropagation();
-      }
-      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
-      document.documentElement.dataset.scene = next;
-      window.localStorage.setItem('hanthink-scene', next);
-      sync();
-    });
-    sync();
-  });
-</script>
-
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
-      <script>
-        var doNotTrack = false;
-        if ( true ) {
-          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
-          var doNotTrack = (dnt == "1" || dnt == "yes");
-        }
-        if (!doNotTrack) {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9YN1SZZ1G8');
-        }
-      </script><meta property="og:url" content="https://Han-think.github.io/learning/math-ref-04-eigen/">
-  <meta property="og:site_name" content="Han-think Blog">
-  <meta property="og:title" content="고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축">
-  <meta property="og:description" content="방향이 유지되는 특별한 축. A v = λ v">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="learning">
-    <meta property="article:published_time" content="2026-11-03T00:00:00+00:00">
-    <meta property="article:modified_time" content="2026-11-03T00:00:00+00:00">
-    <meta property="article:tag" content="레퍼런스북">
-    <meta property="article:tag" content="수학">
-    <meta property="article:tag" content="고윳값·고유벡터·대각화">
-
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축">
-  <meta name="twitter:description" content="방향이 유지되는 특별한 축. A v = λ v">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "학습 기록",
-      "item": "https://Han-think.github.io/learning/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축",
-      "item": "https://Han-think.github.io/learning/math-ref-04-eigen/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축",
-  "name": "고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축",
-  "description": "방향이 유지되는 특별한 축. A v = λ v",
-  "keywords": [
-    "레퍼런스북", "수학", "고윳값·고유벡터·대각화"
-  ],
-  "articleBody": "목차 핵심 식 하나 어떻게 구하는가: (λI − A) v = 0 대각화: 방향과 크기 변화로 나누기 SVD로 가는 길 [보강] 총평 핵심 식 하나 A v = λ v 행렬 A가 벡터 v를 변환했는데 방향은 그대로이고 크기만 λ배가 되면, v는 고유벡터, λ는 고윳값이다. 대부분의 벡터는 변환되면 방향이 돌아가지만, 몇몇 특별한 축은 방향이 유지된다.\nA = [[4, 2], [3, 5]] def apply(A, v): return [sum(a * x for a, x in zip(row, v)) for row in A] v1 = [2, 3] # λ = 7 일 때 v2 = [1, -1] # λ = 2 일 때 assert apply(A, v1) == [7 * x for x in v1] # A v = 7 v assert apply(A, v2) == [2 * x for x in v2] # A v = 2 v assert apply(A, [1, 0]) == [4, 3] # 평범한 벡터 (1,0)은 (4,3)이 되어 방향이 바뀐다 assert 4 * 0 != 3 * 1 # (1,0)과 (4,3)은 평행하지 않다(외적 ≠ 0) 어떻게 구하는가: (λI − A) v = 0 Av = λv를 정리하면 (λI − A)v = 0이다. 즉 λI − A의 영공간에서 v를 찾는다(3.3). 영공간이 0이 아닌 벡터를 가지려면 λI − A의 행렬식이 0이어야 한다.\n2×2에서는 λ² − (대각합)λ + (행렬식) = 0이 된다.\nfrom math import sqrt def eig2(A): (a, b), (c, d) = A tr, det = a + d, a * d - b * c disc = sqrt(tr * tr - 4 * det) return sorted([(tr - disc) / 2, (tr + disc) / 2]) assert eig2([[4, 2], [3, 5]]) == [2.0, 7.0] # 대각합 = 고윳값의 합, 행렬식 = 고윳값의 곱 assert 4 + 5 == 2 + 7 and 4 * 5 - 2 * 3 == 2 * 7 함정 손으로 푸는 과정(λI − A의 영공간)과 NumPy가 svd로 푸는 과정이 연결되지 않았다. 둘은 같은 일이다. 영공간 방향을 찾는 것이고, 그 방향은 길이가 아니라 방향이 중요하다. [2, 3], [4, 6], [0.667, 1]은 모두 같은 방향이므로, 코드가 소수로 출력해도 비율로 읽는다.\n대각화: 방향과 크기 변화로 나누기 고유벡터를 열로 모은 P와 고윳값을 대각선에 놓은 D로 이렇게 쓴다.\nA = P D P⁻¹ P = 방향 (고유벡터) D = 각 방향의 크기 변화 (고윳값) P⁻¹ = 원래 좌표계로 복귀 이 덕분에 거듭제곱이 쉬워진다: A¹⁰⁰ = P D¹⁰⁰ P⁻¹. 대각행렬은 대각 성분만 거듭제곱하면 된다.\nfrom fractions import Fraction A = [[3, 1], [1, 3]] # 고윳값 4, 2 (고유벡터 (1,1), (1,-1)) P = [[1, 1], [1, -1]] D = [[4, 0], [0, 2]] def mm(X, Y): return [[sum(X[i][k] * Y[k][j] for k in range(2)) for j in range(2)] for i in range(2)] def inv2(M): (a, b), (c, d) = M det = Fraction(a * d - b * c) return [[d / det, -b / det], [-c / det, a / det]] assert mm(mm(P, D), inv2(P)) == A # A = P D P⁻¹ def mpow(M, n): R = [[1, 0], [0, 1]] for _ in range(n): R = mm(R, M) return R n = 20 Dn = [[4**n, 0], [0, 2**n]] # 대각 성분만 거듭제곱 assert mm(mm(P, Dn), inv2(P)) == mpow(A, n) # A^n = P D^n P⁻¹ 함정 고윳값 문제를 “행렬 계산 퍼즐\"로만 봤다. 의미는 이렇다. 고유벡터는 행렬이 데이터를 변환할 때 방향이 유지되는 특별한 축이고, 대각화는 복잡한 변환을 “방향 + 크기 변화” 로 쪼개는 기술이다. PCA에서 “가장 중요한 축\"을 찾는 것과 같은 아이디어다(6장).\nSVD로 가는 길 [보강] 고윳값 분해는 정방행렬(그것도 대각화 가능한 것) 에만 쓸 수 있다. 어떤 모양의 행렬이든 쓸 수 있는 일반화가 특이값 분해(SVD) 다: A = U Σ Vᵀ. 특이값의 크기를 보면 어느 방향에 정보가 많은지, 몇 개만 남겨도 되는지(차원 축소)를 알 수 있다. rank는 0이 아닌 특이값의 개수이기도 하다.\nrank(A) = 0이 아닌 특이값의 개수 NumPy에서는 np.linalg.eig(A)(고윳값·고유벡터), np.linalg.svd(A)(특이값 분해), np.allclose(...)(부동소수 비교)를 쓴다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport numpy as np A = np.array([[3, 1], [1, 3]], dtype=float) eigenvalues, P = np.linalg.eig(A) D = np.diag(eigenvalues) np.allclose(P @ D @ np.linalg.inv(P), A) # True — 부동소수 비교는 == 가 아니라 allclose 함정 부동소수점 결과를 ==로 비교했다. 컴퓨터의 실수는 근사값이라 allclose처럼 오차를 허용하는 비교를 써야 한다(0.1 + 0.2 ≠ 0.3).\nassert 0.1 + 0.2 != 0.3 assert abs((0.1 + 0.2) - 0.3) \u003c 1e-9 출처: 내 노트 — 고윳값·SVD·대각화(2026-07-01), 고윳값·SVD 도구 구조(2026-07-01), NumPy·SymPy 수식→코드 번역(2026-07-01). 보강: 2×2 고윳값 공식, 대각합·행렬식 관계, SVD와 rank의 관계, 부동소수 비교(코드 실행 검증).\n총평 이 글의 한 줄: 방향이 유지되는 특별한 축\n내가 틀린 곳: 손으로 푸는 과정(λI − A의 영공간)과 NumPy가 svd로 푸는 과정이 연결되지 않았다. / 고윳값 문제를 “행렬 계산 퍼즐\"로만 봤다.\n이어서: 미분과 경사하강법 — 기울기를 따라 손실을 줄인다\n이전 글: rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다\n다음 글: 미분과 경사하강법 — 기울기를 따라 손실을 줄인다\n연재 안내: 선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
-  "wordCount" : "786",
-  "inLanguage": "en",
-  "datePublished": "2026-11-03T00:00:00Z",
-  "dateModified": "2026-11-03T00:00:00Z",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://Han-think.github.io/learning/math-ref-04-eigen/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Han-think Blog",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://Han-think.github.io/favicon.svg"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
-                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
-                    height="26">Han-think Blog</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="https://Han-think.github.io/learning/" title="학습 로그">
-                    <span>학습 로그</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/projects/" title="프로젝트">
-                    <span>프로젝트</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/dev/" title="개인 개발">
-                    <span>개인 개발</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/personal/" title="개인 기록">
-                    <span>개인 기록</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
-                    <span>AI 칼럼</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/search/" title="검색">
-                    <span>검색</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축
-    </h1>
-    <div class="post-description">
-      방향이 유지되는 특별한 축. A v = λ v
-    </div>
-    <div class="post-meta">
-
-<span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span>
-
-</div>
-  </header> 
-  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
-<ul>
-<li><a href="#%ED%95%B5%EC%8B%AC-%EC%8B%9D-%ED%95%98%EB%82%98">핵심 식 하나</a></li>
-<li><a href="#%EC%96%B4%EB%96%BB%EA%B2%8C-%EA%B5%AC%ED%95%98%EB%8A%94%EA%B0%80-%CE%BBi-a-v-0">어떻게 구하는가: <code>(λI − A) v = 0</code></a></li>
-<li><a href="#%EB%8C%80%EA%B0%81%ED%99%94-%EB%B0%A9%ED%96%A5%EA%B3%BC-%ED%81%AC%EA%B8%B0-%EB%B3%80%ED%99%94%EB%A1%9C-%EB%82%98%EB%88%84%EA%B8%B0">대각화: 방향과 크기 변화로 나누기</a></li>
-<li><a href="#svd%EB%A1%9C-%EA%B0%80%EB%8A%94-%EA%B8%B8-%EB%B3%B4%EA%B0%95">SVD로 가는 길 [보강]</a></li>
-<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
-</ul>
-<h2 id="핵심-식-하나">핵심 식 하나<a hidden class="anchor" aria-hidden="true" href="#핵심-식-하나">#</a></h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>A v = λ v
-</span></span></code></pre></div><p>행렬 <code>A</code>가 벡터 <code>v</code>를 변환했는데 <strong>방향은 그대로이고 크기만 λ배</strong>가 되면, <code>v</code>는 <strong>고유벡터</strong>, <code>λ</code>는 <strong>고윳값</strong>이다. 대부분의 벡터는 변환되면 방향이 돌아가지만, 몇몇 <strong>특별한 축</strong>은 방향이 유지된다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>A <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">5</span>]]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">apply</span>(A, v):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [sum(a <span style="color:#f92672">*</span> x <span style="color:#66d9ef">for</span> a, x <span style="color:#f92672">in</span> zip(row, v)) <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> A]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>v1 <span style="color:#f92672">=</span> [<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>]          <span style="color:#75715e"># λ = 7 일 때</span>
-</span></span><span style="display:flex;"><span>v2 <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]         <span style="color:#75715e"># λ = 2 일 때</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> apply(A, v1) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">7</span> <span style="color:#f92672">*</span> x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> v1]       <span style="color:#75715e"># A v = 7 v</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> apply(A, v2) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> v2]       <span style="color:#75715e"># A v = 2 v</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> apply(A, [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>]) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">3</span>]                <span style="color:#75715e"># 평범한 벡터 (1,0)은 (4,3)이 되어 방향이 바뀐다</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#ae81ff">4</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">!=</span> <span style="color:#ae81ff">3</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">1</span>                               <span style="color:#75715e"># (1,0)과 (4,3)은 평행하지 않다(외적 ≠ 0)</span>
-</span></span></code></pre></div><h2 id="어떻게-구하는가-λi--a-v--0">어떻게 구하는가: <code>(λI − A) v = 0</code><a hidden class="anchor" aria-hidden="true" href="#어떻게-구하는가-λi--a-v--0">#</a></h2>
-<p><code>Av = λv</code>를 정리하면 <code>(λI − A)v = 0</code>이다. 즉 <strong><code>λI − A</code>의 영공간</strong>에서 <code>v</code>를 찾는다(<a href="/learning/math-ref-03-rank-orthogonal/">3.3</a>). 영공간이 0이 아닌 벡터를 가지려면 <code>λI − A</code>의 <strong>행렬식이 0</strong>이어야 한다.</p>
-<p>2×2에서는 <code>λ² − (대각합)λ + (행렬식) = 0</code>이 된다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> math <span style="color:#f92672">import</span> sqrt
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">eig2</span>(A):
-</span></span><span style="display:flex;"><span>    (a, b), (c, d) <span style="color:#f92672">=</span> A
-</span></span><span style="display:flex;"><span>    tr, det <span style="color:#f92672">=</span> a <span style="color:#f92672">+</span> d, a <span style="color:#f92672">*</span> d <span style="color:#f92672">-</span> b <span style="color:#f92672">*</span> c
-</span></span><span style="display:flex;"><span>    disc <span style="color:#f92672">=</span> sqrt(tr <span style="color:#f92672">*</span> tr <span style="color:#f92672">-</span> <span style="color:#ae81ff">4</span> <span style="color:#f92672">*</span> det)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> sorted([(tr <span style="color:#f92672">-</span> disc) <span style="color:#f92672">/</span> <span style="color:#ae81ff">2</span>, (tr <span style="color:#f92672">+</span> disc) <span style="color:#f92672">/</span> <span style="color:#ae81ff">2</span>])
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> eig2([[<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">2</span>], [<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">5</span>]]) <span style="color:#f92672">==</span> [<span style="color:#ae81ff">2.0</span>, <span style="color:#ae81ff">7.0</span>]
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># 대각합 = 고윳값의 합, 행렬식 = 고윳값의 곱</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#ae81ff">4</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">5</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">7</span> <span style="color:#f92672">and</span> <span style="color:#ae81ff">4</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">5</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">3</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">7</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 손으로 푸는 과정(<code>λI − A</code>의 영공간)과 NumPy가 <code>svd</code>로 푸는 과정이 연결되지 않았다. 둘은 <strong>같은 일</strong>이다. 영공간 방향을 찾는 것이고, 그 방향은 <strong>길이가 아니라 방향</strong>이 중요하다. <code>[2, 3]</code>, <code>[4, 6]</code>, <code>[0.667, 1]</code>은 모두 같은 방향이므로, 코드가 소수로 출력해도 <strong>비율</strong>로 읽는다.</p>
-</blockquote>
-<h2 id="대각화-방향과-크기-변화로-나누기">대각화: 방향과 크기 변화로 나누기<a hidden class="anchor" aria-hidden="true" href="#대각화-방향과-크기-변화로-나누기">#</a></h2>
-<p>고유벡터를 열로 모은 <code>P</code>와 고윳값을 대각선에 놓은 <code>D</code>로 이렇게 쓴다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>A = P D P⁻¹
-</span></span><span style="display:flex;"><span>   P   = 방향 (고유벡터)
-</span></span><span style="display:flex;"><span>   D   = 각 방향의 크기 변화 (고윳값)
-</span></span><span style="display:flex;"><span>   P⁻¹ = 원래 좌표계로 복귀
-</span></span></code></pre></div><p>이 덕분에 <strong>거듭제곱이 쉬워진다</strong>: <code>A¹⁰⁰ = P D¹⁰⁰ P⁻¹</code>. 대각행렬은 <strong>대각 성분만</strong> 거듭제곱하면 된다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> fractions <span style="color:#f92672">import</span> Fraction
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>A <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">1</span>], [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">3</span>]]                    <span style="color:#75715e"># 고윳값 4, 2 (고유벡터 (1,1), (1,-1))</span>
-</span></span><span style="display:flex;"><span>P <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>], [<span style="color:#ae81ff">1</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]]
-</span></span><span style="display:flex;"><span>D <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">2</span>]]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">mm</span>(X, Y):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [[sum(X[i][k] <span style="color:#f92672">*</span> Y[k][j] <span style="color:#66d9ef">for</span> k <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">2</span>)) <span style="color:#66d9ef">for</span> j <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">2</span>)] <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">2</span>)]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">inv2</span>(M):
-</span></span><span style="display:flex;"><span>    (a, b), (c, d) <span style="color:#f92672">=</span> M
-</span></span><span style="display:flex;"><span>    det <span style="color:#f92672">=</span> Fraction(a <span style="color:#f92672">*</span> d <span style="color:#f92672">-</span> b <span style="color:#f92672">*</span> c)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [[d <span style="color:#f92672">/</span> det, <span style="color:#f92672">-</span>b <span style="color:#f92672">/</span> det], [<span style="color:#f92672">-</span>c <span style="color:#f92672">/</span> det, a <span style="color:#f92672">/</span> det]]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> mm(mm(P, D), inv2(P)) <span style="color:#f92672">==</span> A                  <span style="color:#75715e"># A = P D P⁻¹</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">mpow</span>(M, n):
-</span></span><span style="display:flex;"><span>    R <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>]]
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(n):
-</span></span><span style="display:flex;"><span>        R <span style="color:#f92672">=</span> mm(R, M)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> R
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>n <span style="color:#f92672">=</span> <span style="color:#ae81ff">20</span>
-</span></span><span style="display:flex;"><span>Dn <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">4</span><span style="color:#f92672">**</span>n, <span style="color:#ae81ff">0</span>], [<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">2</span><span style="color:#f92672">**</span>n]]                          <span style="color:#75715e"># 대각 성분만 거듭제곱</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> mm(mm(P, Dn), inv2(P)) <span style="color:#f92672">==</span> mpow(A, n)         <span style="color:#75715e"># A^n = P D^n P⁻¹</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 고윳값 문제를 &ldquo;행렬 계산 퍼즐&quot;로만 봤다. 의미는 이렇다. <strong>고유벡터는 행렬이 데이터를 변환할 때 방향이 유지되는 특별한 축</strong>이고, 대각화는 복잡한 변환을 <strong>&ldquo;방향 + 크기 변화&rdquo;</strong> 로 쪼개는 기술이다. PCA에서 &ldquo;가장 중요한 축&quot;을 찾는 것과 같은 아이디어다(6장).</p>
-</blockquote>
-<h2 id="svd로-가는-길-보강">SVD로 가는 길 [보강]<a hidden class="anchor" aria-hidden="true" href="#svd로-가는-길-보강">#</a></h2>
-<p>고윳값 분해는 <strong>정방행렬(그것도 대각화 가능한 것)</strong> 에만 쓸 수 있다. <strong>어떤 모양의 행렬이든</strong> 쓸 수 있는 일반화가 <strong>특이값 분해(SVD)</strong> 다: <code>A = U Σ Vᵀ</code>. 특이값의 크기를 보면 <strong>어느 방향에 정보가 많은지</strong>, 몇 개만 남겨도 되는지(차원 축소)를 알 수 있다. rank는 <strong>0이 아닌 특이값의 개수</strong>이기도 하다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>rank(A) = 0이 아닌 특이값의 개수
-</span></span></code></pre></div><p>NumPy에서는 <code>np.linalg.eig(A)</code>(고윳값·고유벡터), <code>np.linalg.svd(A)</code>(특이값 분해), <code>np.allclose(...)</code>(부동소수 비교)를 쓴다.</p>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>A <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>array([[<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">1</span>], [<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">3</span>]], dtype<span style="color:#f92672">=</span>float)
-</span></span><span style="display:flex;"><span>eigenvalues, P <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>linalg<span style="color:#f92672">.</span>eig(A)
-</span></span><span style="display:flex;"><span>D <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>diag(eigenvalues)
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>allclose(P <span style="color:#f92672">@</span> D <span style="color:#f92672">@</span> np<span style="color:#f92672">.</span>linalg<span style="color:#f92672">.</span>inv(P), A)     <span style="color:#75715e"># True — 부동소수 비교는 == 가 아니라 allclose</span>
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 부동소수점 결과를 <code>==</code>로 비교했다. 컴퓨터의 실수는 근사값이라 <strong><code>allclose</code>처럼 오차를 허용하는 비교</strong>를 써야 한다(0.1 + 0.2 ≠ 0.3).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> <span style="color:#ae81ff">0.1</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">0.2</span> <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0.3</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> abs((<span style="color:#ae81ff">0.1</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">0.2</span>) <span style="color:#f92672">-</span> <span style="color:#ae81ff">0.3</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">1e-9</span>
-</span></span></code></pre></div><blockquote>
-<p>출처: 내 노트 — 고윳값·SVD·대각화(2026-07-01), 고윳값·SVD 도구 구조(2026-07-01), NumPy·SymPy 수식→코드 번역(2026-07-01). 보강: 2×2 고윳값 공식, 대각합·행렬식 관계, SVD와 rank의 관계, 부동소수 비교(코드 실행 검증).</p>
-</blockquote>
-<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
-<ul>
-<li>
-<p><strong>이 글의 한 줄:</strong> 방향이 유지되는 특별한 축</p>
-</li>
-<li>
-<p><strong>내가 틀린 곳:</strong> 손으로 푸는 과정(λI − A의 영공간)과 NumPy가 svd로 푸는 과정이 연결되지 않았다. / 고윳값 문제를 &ldquo;행렬 계산 퍼즐&quot;로만 봤다.</p>
-</li>
-<li>
-<p><strong>이어서:</strong> <a href="/learning/math-ref-05-calculus-gd/">미분과 경사하강법 — 기울기를 따라 손실을 줄인다</a></p>
-</li>
-<li>
-<p>이전 글: <a href="/learning/math-ref-03-rank-orthogonal/">rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다</a></p>
-</li>
-<li>
-<p>다음 글: <a href="/learning/math-ref-05-calculus-gd/">미분과 경사하강법 — 기울기를 따라 손실을 줄인다</a></p>
-</li>
-<li>
-<p>연재 안내: <a href="/learning/math-ref-00-hub/">선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
-</li>
-</ul>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EC%88%98%ED%95%99/">수학</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EA%B3%A0%EC%9C%B3%EA%B0%92%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EB%8C%80%EA%B0%81%ED%99%94/">고윳값·고유벡터·대각화</a></li>
-    </ul>
-<nav class="paginav">
-  <a class="prev" href="https://Han-think.github.io/learning/stats-ref-04-hypothesis-tests/">
-    <span class="title">« Prev</span>
-    <span>가설검정 — 차이가 우연인지 묻는다</span>
-  </a>
-  <a class="next" href="https://Han-think.github.io/learning/stats-ref-02-descriptive/">
-    <span class="title">Next »</span>
-    <span>기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다</span>
-  </a>
-</nav>
-
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    window.onscroll = function () {
-        const scrollThreshold = window.innerHeight;
-        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
-            toplink.classList.remove("hidden");
-        } else {
-            toplink.classList.add("hidden");
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축 | Han-think Blog</title><meta name=keywords content="레퍼런스북,수학,고윳값·고유벡터·대각화"><meta name=description content="방향이 유지되는 특별한 축. A v = λ v"><meta name=author content><link rel=canonical href=https://Han-think.github.io/learning/math-ref-04-eigen/><link crossorigin=anonymous href=/assets/css/stylesheet.css rel="preload stylesheet" as=style><link rel=icon href=https://Han-think.github.io/favicon.svg><link rel=icon type=image/png sizes=16x16 href=https://Han-think.github.io/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://Han-think.github.io/favicon-32x32.png><link rel=apple-touch-icon href=https://Han-think.github.io/apple-touch-icon.png><link rel=mask-icon href=https://Han-think.github.io/safari-pinned-tab.svg><meta name=theme-color content="#1f3345"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://Han-think.github.io/learning/math-ref-04-eigen/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel=stylesheet><script>(function(){var e=window.localStorage.getItem("hanthink-scene");document.documentElement.dataset.scene=e==="cyber"?"cyber":"maru"})(),document.addEventListener("DOMContentLoaded",function(){var t,n,e=document.querySelector("#theme-toggle")||document.querySelector("[data-scene-toggle]");if(!e)return;e.classList.add("scene-toggle-header"),e.removeAttribute("accesskey"),e.removeAttribute("title"),e.setAttribute("aria-label","장면 전환"),e.innerHTML='<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>',t=e.querySelector("[data-scene-label]"),n=e.querySelector(".scene-icon");function s(){var s=document.documentElement.dataset.scene==="cyber";e.setAttribute("aria-pressed",s?"true":"false"),t&&(t.textContent=s?"사이버 골목":"대청마루"),n&&(n.textContent=s?"⌁":"☼")}e.addEventListener("click",function(t){e.id==="theme-toggle"&&t.stopImmediatePropagation();var n=document.documentElement.dataset.scene==="cyber"?"maru":"cyber";document.documentElement.dataset.scene=n,window.localStorage.setItem("hanthink-scene",n),s()}),s()})</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script><script>var doNotTrack=!1,dnt=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack,doNotTrack=dnt=="1"||dnt=="yes";if(!doNotTrack){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","G-9YN1SZZ1G8")}</script><meta property="og:url" content="https://Han-think.github.io/learning/math-ref-04-eigen/"><meta property="og:site_name" content="Han-think Blog"><meta property="og:title" content="고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축"><meta property="og:description" content="방향이 유지되는 특별한 축. A v = λ v"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="article:section" content="learning"><meta property="article:published_time" content="2026-11-03T00:00:00+00:00"><meta property="article:modified_time" content="2026-11-03T00:00:00+00:00"><meta property="article:tag" content="레퍼런스북"><meta property="article:tag" content="수학"><meta property="article:tag" content="고윳값·고유벡터·대각화"><meta name=twitter:card content="summary"><meta name=twitter:title content="고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축"><meta name=twitter:description content="방향이 유지되는 특별한 축. A v = λ v"><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"학습 기록","item":"https://Han-think.github.io/learning/"},{"@type":"ListItem","position":2,"name":"고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축","item":"https://Han-think.github.io/learning/math-ref-04-eigen/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축","name":"고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축","description":"방향이 유지되는 특별한 축. A v = λ v","keywords":["레퍼런스북","수학","고윳값·고유벡터·대각화"],"articleBody":"목차 핵심 식 하나 어떻게 구하는가: (λI − A) v = 0 대각화: 방향과 크기 변화로 나누기 SVD로 가는 길 [보강] 총평 핵심 식 하나 A v = λ v 행렬 A가 벡터 v를 변환했는데 방향은 그대로이고 크기만 λ배가 되면, v는 고유벡터, λ는 고윳값이다. 대부분의 벡터는 변환되면 방향이 돌아가지만, 몇몇 특별한 축은 방향이 유지된다.\nA = [[4, 2], [3, 5]] def apply(A, v): return [sum(a * x for a, x in zip(row, v)) for row in A] v1 = [2, 3] # λ = 7 일 때 v2 = [1, -1] # λ = 2 일 때 assert apply(A, v1) == [7 * x for x in v1] # A v = 7 v assert apply(A, v2) == [2 * x for x in v2] # A v = 2 v assert apply(A, [1, 0]) == [4, 3] # 평범한 벡터 (1,0)은 (4,3)이 되어 방향이 바뀐다 assert 4 * 0 != 3 * 1 # (1,0)과 (4,3)은 평행하지 않다(외적 ≠ 0) 어떻게 구하는가: (λI − A) v = 0 Av = λv를 정리하면 (λI − A)v = 0이다. 즉 λI − A의 영공간에서 v를 찾는다(3.3). 영공간이 0이 아닌 벡터를 가지려면 λI − A의 행렬식이 0이어야 한다.\n2×2에서는 λ² − (대각합)λ + (행렬식) = 0이 된다.\nfrom math import sqrt def eig2(A): (a, b), (c, d) = A tr, det = a + d, a * d - b * c disc = sqrt(tr * tr - 4 * det) return sorted([(tr - disc) / 2, (tr + disc) / 2]) assert eig2([[4, 2], [3, 5]]) == [2.0, 7.0] # 대각합 = 고윳값의 합, 행렬식 = 고윳값의 곱 assert 4 + 5 == 2 + 7 and 4 * 5 - 2 * 3 == 2 * 7 함정 손으로 푸는 과정(λI − A의 영공간)과 NumPy가 svd로 푸는 과정이 연결되지 않았다. 둘은 같은 일이다. 영공간 방향을 찾는 것이고, 그 방향은 길이가 아니라 방향이 중요하다. [2, 3], [4, 6], [0.667, 1]은 모두 같은 방향이므로, 코드가 소수로 출력해도 비율로 읽는다.\n대각화: 방향과 크기 변화로 나누기 고유벡터를 열로 모은 P와 고윳값을 대각선에 놓은 D로 이렇게 쓴다.\nA = P D P⁻¹ P = 방향 (고유벡터) D = 각 방향의 크기 변화 (고윳값) P⁻¹ = 원래 좌표계로 복귀 이 덕분에 거듭제곱이 쉬워진다: A¹⁰⁰ = P D¹⁰⁰ P⁻¹. 대각행렬은 대각 성분만 거듭제곱하면 된다.\nfrom fractions import Fraction A = [[3, 1], [1, 3]] # 고윳값 4, 2 (고유벡터 (1,1), (1,-1)) P = [[1, 1], [1, -1]] D = [[4, 0], [0, 2]] def mm(X, Y): return [[sum(X[i][k] * Y[k][j] for k in range(2)) for j in range(2)] for i in range(2)] def inv2(M): (a, b), (c, d) = M det = Fraction(a * d - b * c) return [[d / det, -b / det], [-c / det, a / det]] assert mm(mm(P, D), inv2(P)) == A # A = P D P⁻¹ def mpow(M, n): R = [[1, 0], [0, 1]] for _ in range(n): R = mm(R, M) return R n = 20 Dn = [[4**n, 0], [0, 2**n]] # 대각 성분만 거듭제곱 assert mm(mm(P, Dn), inv2(P)) == mpow(A, n) # A^n = P D^n P⁻¹ 함정 고윳값 문제를 “행렬 계산 퍼즐\"로만 봤다. 의미는 이렇다. 고유벡터는 행렬이 데이터를 변환할 때 방향이 유지되는 특별한 축이고, 대각화는 복잡한 변환을 “방향 + 크기 변화” 로 쪼개는 기술이다. PCA에서 “가장 중요한 축\"을 찾는 것과 같은 아이디어다(6장).\nSVD로 가는 길 [보강] 고윳값 분해는 정방행렬(그것도 대각화 가능한 것) 에만 쓸 수 있다. 어떤 모양의 행렬이든 쓸 수 있는 일반화가 특이값 분해(SVD) 다: A = U Σ Vᵀ. 특이값의 크기를 보면 어느 방향에 정보가 많은지, 몇 개만 남겨도 되는지(차원 축소)를 알 수 있다. rank는 0이 아닌 특이값의 개수이기도 하다.\nrank(A) = 0이 아닌 특이값의 개수 NumPy에서는 np.linalg.eig(A)(고윳값·고유벡터), np.linalg.svd(A)(특이값 분해), np.allclose(...)(부동소수 비교)를 쓴다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nimport numpy as np A = np.array([[3, 1], [1, 3]], dtype=float) eigenvalues, P = np.linalg.eig(A) D = np.diag(eigenvalues) np.allclose(P @ D @ np.linalg.inv(P), A) # True — 부동소수 비교는 == 가 아니라 allclose 함정 부동소수점 결과를 ==로 비교했다. 컴퓨터의 실수는 근사값이라 allclose처럼 오차를 허용하는 비교를 써야 한다(0.1 + 0.2 ≠ 0.3).\nassert 0.1 + 0.2 != 0.3 assert abs((0.1 + 0.2) - 0.3) \u003c 1e-9 출처: 내 노트 — 고윳값·SVD·대각화(2026-07-01), 고윳값·SVD 도구 구조(2026-07-01), NumPy·SymPy 수식→코드 번역(2026-07-01). 보강: 2×2 고윳값 공식, 대각합·행렬식 관계, SVD와 rank의 관계, 부동소수 비교(코드 실행 검증).\n총평 이 글의 한 줄: 방향이 유지되는 특별한 축\n내가 틀린 곳: 손으로 푸는 과정(λI − A의 영공간)과 NumPy가 svd로 푸는 과정이 연결되지 않았다. / 고윳값 문제를 “행렬 계산 퍼즐\"로만 봤다.\n이어서: 미분과 경사하강법 — 기울기를 따라 손실을 줄인다\n이전 글: rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다\n다음 글: 미분과 경사하강법 — 기울기를 따라 손실을 줄인다\n연재 안내: 선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n","wordCount":"786","inLanguage":"en","datePublished":"2026-11-03T00:00:00Z","dateModified":"2026-11-03T00:00:00Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://Han-think.github.io/learning/math-ref-04-eigen/"},"publisher":{"@type":"Organization","name":"Han-think Blog","logo":{"@type":"ImageObject","url":"https://Han-think.github.io/favicon.svg"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://Han-think.github.io/ accesskey=h title="Han-think Blog (Alt + H)"><img src=https://Han-think.github.io/favicon.svg alt aria-label=logo height=26>Han-think Blog</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://Han-think.github.io/learning/ title="학습 로그"><span>학습 로그</span></a></li><li><a href=https://Han-think.github.io/projects/ title=프로젝트><span>프로젝트</span></a></li><li><a href=https://Han-think.github.io/dev/ title="개인 개발"><span>개인 개발</span></a></li><li><a href=https://Han-think.github.io/personal/ title="개인 기록"><span>개인 기록</span></a></li><li><a href=https://Han-think.github.io/research/ title="AI 칼럼"><span>AI 칼럼</span></a></li><li><a href=https://Han-think.github.io/search/ title=검색><span>검색</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><h1 class="post-title entry-hint-parent">고윳값·고유벡터·대각화 — 방향이 유지되는 특별한 축</h1><div class=post-description>방향이 유지되는 특별한 축. A v = λ v</div><div class=post-meta><span title='2026-11-03 00:00:00 +0000 UTC'>2026년 11월 3일</span>&nbsp;·&nbsp;<span>4 min</span></div></header><div class="post-content md-content"><h2 id=목차>목차<a hidden class=anchor aria-hidden=true href=#목차>#</a></h2><ul><li><a href=#%ED%95%B5%EC%8B%AC-%EC%8B%9D-%ED%95%98%EB%82%98>핵심 식 하나</a></li><li><a href=#%EC%96%B4%EB%96%BB%EA%B2%8C-%EA%B5%AC%ED%95%98%EB%8A%94%EA%B0%80-%CE%BBi-a-v-0>어떻게 구하는가: <code>(λI − A) v = 0</code></a></li><li><a href=#%EB%8C%80%EA%B0%81%ED%99%94-%EB%B0%A9%ED%96%A5%EA%B3%BC-%ED%81%AC%EA%B8%B0-%EB%B3%80%ED%99%94%EB%A1%9C-%EB%82%98%EB%88%84%EA%B8%B0>대각화: 방향과 크기 변화로 나누기</a></li><li><a href=#svd%EB%A1%9C-%EA%B0%80%EB%8A%94-%EA%B8%B8-%EB%B3%B4%EA%B0%95>SVD로 가는 길 [보강]</a></li><li><a href=#%EC%B4%9D%ED%8F%89>총평</a></li></ul><h2 id=핵심-식-하나>핵심 식 하나<a hidden class=anchor aria-hidden=true href=#핵심-식-하나>#</a></h2><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>A v = λ v
+</span></span></code></pre></div><p>행렬 <code>A</code>가 벡터 <code>v</code>를 변환했는데 <strong>방향은 그대로이고 크기만 λ배</strong>가 되면, <code>v</code>는 <strong>고유벡터</strong>, <code>λ</code>는 <strong>고윳값</strong>이다. 대부분의 벡터는 변환되면 방향이 돌아가지만, 몇몇 <strong>특별한 축</strong>은 방향이 유지된다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span>A <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>2</span>], [<span style=color:#ae81ff>3</span>, <span style=color:#ae81ff>5</span>]]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>apply</span>(A, v):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> [sum(a <span style=color:#f92672>*</span> x <span style=color:#66d9ef>for</span> a, x <span style=color:#f92672>in</span> zip(row, v)) <span style=color:#66d9ef>for</span> row <span style=color:#f92672>in</span> A]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>v1 <span style=color:#f92672>=</span> [<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>3</span>]          <span style=color:#75715e># λ = 7 일 때</span>
+</span></span><span style=display:flex><span>v2 <span style=color:#f92672>=</span> [<span style=color:#ae81ff>1</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>1</span>]         <span style=color:#75715e># λ = 2 일 때</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> apply(A, v1) <span style=color:#f92672>==</span> [<span style=color:#ae81ff>7</span> <span style=color:#f92672>*</span> x <span style=color:#66d9ef>for</span> x <span style=color:#f92672>in</span> v1]       <span style=color:#75715e># A v = 7 v</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> apply(A, v2) <span style=color:#f92672>==</span> [<span style=color:#ae81ff>2</span> <span style=color:#f92672>*</span> x <span style=color:#66d9ef>for</span> x <span style=color:#f92672>in</span> v2]       <span style=color:#75715e># A v = 2 v</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> apply(A, [<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>]) <span style=color:#f92672>==</span> [<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>3</span>]                <span style=color:#75715e># 평범한 벡터 (1,0)은 (4,3)이 되어 방향이 바뀐다</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#ae81ff>4</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>0</span> <span style=color:#f92672>!=</span> <span style=color:#ae81ff>3</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>1</span>                               <span style=color:#75715e># (1,0)과 (4,3)은 평행하지 않다(외적 ≠ 0)</span>
+</span></span></code></pre></div><h2 id=어떻게-구하는가-λi--a-v--0>어떻게 구하는가: <code>(λI − A) v = 0</code><a hidden class=anchor aria-hidden=true href=#어떻게-구하는가-λi--a-v--0>#</a></h2><p><code>Av = λv</code>를 정리하면 <code>(λI − A)v = 0</code>이다. 즉 <strong><code>λI − A</code>의 영공간</strong>에서 <code>v</code>를 찾는다(<a href=/learning/math-ref-03-rank-orthogonal/>3.3</a>). 영공간이 0이 아닌 벡터를 가지려면 <code>λI − A</code>의 <strong>행렬식이 0</strong>이어야 한다.</p><p>2×2에서는 <code>λ² − (대각합)λ + (행렬식) = 0</code>이 된다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> math <span style=color:#f92672>import</span> sqrt
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>eig2</span>(A):
+</span></span><span style=display:flex><span>    (a, b), (c, d) <span style=color:#f92672>=</span> A
+</span></span><span style=display:flex><span>    tr, det <span style=color:#f92672>=</span> a <span style=color:#f92672>+</span> d, a <span style=color:#f92672>*</span> d <span style=color:#f92672>-</span> b <span style=color:#f92672>*</span> c
+</span></span><span style=display:flex><span>    disc <span style=color:#f92672>=</span> sqrt(tr <span style=color:#f92672>*</span> tr <span style=color:#f92672>-</span> <span style=color:#ae81ff>4</span> <span style=color:#f92672>*</span> det)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> sorted([(tr <span style=color:#f92672>-</span> disc) <span style=color:#f92672>/</span> <span style=color:#ae81ff>2</span>, (tr <span style=color:#f92672>+</span> disc) <span style=color:#f92672>/</span> <span style=color:#ae81ff>2</span>])
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> eig2([[<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>2</span>], [<span style=color:#ae81ff>3</span>, <span style=color:#ae81ff>5</span>]]) <span style=color:#f92672>==</span> [<span style=color:#ae81ff>2.0</span>, <span style=color:#ae81ff>7.0</span>]
+</span></span><span style=display:flex><span><span style=color:#75715e># 대각합 = 고윳값의 합, 행렬식 = 고윳값의 곱</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#ae81ff>4</span> <span style=color:#f92672>+</span> <span style=color:#ae81ff>5</span> <span style=color:#f92672>==</span> <span style=color:#ae81ff>2</span> <span style=color:#f92672>+</span> <span style=color:#ae81ff>7</span> <span style=color:#f92672>and</span> <span style=color:#ae81ff>4</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>5</span> <span style=color:#f92672>-</span> <span style=color:#ae81ff>2</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>3</span> <span style=color:#f92672>==</span> <span style=color:#ae81ff>2</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>7</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 손으로 푸는 과정(<code>λI − A</code>의 영공간)과 NumPy가 <code>svd</code>로 푸는 과정이 연결되지 않았다. 둘은 <strong>같은 일</strong>이다. 영공간 방향을 찾는 것이고, 그 방향은 <strong>길이가 아니라 방향</strong>이 중요하다. <code>[2, 3]</code>, <code>[4, 6]</code>, <code>[0.667, 1]</code>은 모두 같은 방향이므로, 코드가 소수로 출력해도 <strong>비율</strong>로 읽는다.</p></blockquote><h2 id=대각화-방향과-크기-변화로-나누기>대각화: 방향과 크기 변화로 나누기<a hidden class=anchor aria-hidden=true href=#대각화-방향과-크기-변화로-나누기>#</a></h2><p>고유벡터를 열로 모은 <code>P</code>와 고윳값을 대각선에 놓은 <code>D</code>로 이렇게 쓴다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>A = P D P⁻¹
+</span></span><span style=display:flex><span>   P   = 방향 (고유벡터)
+</span></span><span style=display:flex><span>   D   = 각 방향의 크기 변화 (고윳값)
+</span></span><span style=display:flex><span>   P⁻¹ = 원래 좌표계로 복귀
+</span></span></code></pre></div><p>이 덕분에 <strong>거듭제곱이 쉬워진다</strong>: <code>A¹⁰⁰ = P D¹⁰⁰ P⁻¹</code>. 대각행렬은 <strong>대각 성분만</strong> 거듭제곱하면 된다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>from</span> fractions <span style=color:#f92672>import</span> Fraction
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>A <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>3</span>, <span style=color:#ae81ff>1</span>], [<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>3</span>]]                    <span style=color:#75715e># 고윳값 4, 2 (고유벡터 (1,1), (1,-1))</span>
+</span></span><span style=display:flex><span>P <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>1</span>], [<span style=color:#ae81ff>1</span>, <span style=color:#f92672>-</span><span style=color:#ae81ff>1</span>]]
+</span></span><span style=display:flex><span>D <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>4</span>, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>2</span>]]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>mm</span>(X, Y):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> [[sum(X[i][k] <span style=color:#f92672>*</span> Y[k][j] <span style=color:#66d9ef>for</span> k <span style=color:#f92672>in</span> range(<span style=color:#ae81ff>2</span>)) <span style=color:#66d9ef>for</span> j <span style=color:#f92672>in</span> range(<span style=color:#ae81ff>2</span>)] <span style=color:#66d9ef>for</span> i <span style=color:#f92672>in</span> range(<span style=color:#ae81ff>2</span>)]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>inv2</span>(M):
+</span></span><span style=display:flex><span>    (a, b), (c, d) <span style=color:#f92672>=</span> M
+</span></span><span style=display:flex><span>    det <span style=color:#f92672>=</span> Fraction(a <span style=color:#f92672>*</span> d <span style=color:#f92672>-</span> b <span style=color:#f92672>*</span> c)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> [[d <span style=color:#f92672>/</span> det, <span style=color:#f92672>-</span>b <span style=color:#f92672>/</span> det], [<span style=color:#f92672>-</span>c <span style=color:#f92672>/</span> det, a <span style=color:#f92672>/</span> det]]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> mm(mm(P, D), inv2(P)) <span style=color:#f92672>==</span> A                  <span style=color:#75715e># A = P D P⁻¹</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>mpow</span>(M, n):
+</span></span><span style=display:flex><span>    R <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>1</span>]]
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>for</span> _ <span style=color:#f92672>in</span> range(n):
+</span></span><span style=display:flex><span>        R <span style=color:#f92672>=</span> mm(R, M)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> R
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>n <span style=color:#f92672>=</span> <span style=color:#ae81ff>20</span>
+</span></span><span style=display:flex><span>Dn <span style=color:#f92672>=</span> [[<span style=color:#ae81ff>4</span><span style=color:#f92672>**</span>n, <span style=color:#ae81ff>0</span>], [<span style=color:#ae81ff>0</span>, <span style=color:#ae81ff>2</span><span style=color:#f92672>**</span>n]]                          <span style=color:#75715e># 대각 성분만 거듭제곱</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> mm(mm(P, Dn), inv2(P)) <span style=color:#f92672>==</span> mpow(A, n)         <span style=color:#75715e># A^n = P D^n P⁻¹</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 고윳값 문제를 &ldquo;행렬 계산 퍼즐"로만 봤다. 의미는 이렇다. <strong>고유벡터는 행렬이 데이터를 변환할 때 방향이 유지되는 특별한 축</strong>이고, 대각화는 복잡한 변환을 <strong>&ldquo;방향 + 크기 변화&rdquo;</strong> 로 쪼개는 기술이다. PCA에서 &ldquo;가장 중요한 축"을 찾는 것과 같은 아이디어다(6장).</p></blockquote><h2 id=svd로-가는-길-보강>SVD로 가는 길 [보강]<a hidden class=anchor aria-hidden=true href=#svd로-가는-길-보강>#</a></h2><p>고윳값 분해는 <strong>정방행렬(그것도 대각화 가능한 것)</strong> 에만 쓸 수 있다. <strong>어떤 모양의 행렬이든</strong> 쓸 수 있는 일반화가 <strong>특이값 분해(SVD)</strong> 다: <code>A = U Σ Vᵀ</code>. 특이값의 크기를 보면 <strong>어느 방향에 정보가 많은지</strong>, 몇 개만 남겨도 되는지(차원 축소)를 알 수 있다. rank는 <strong>0이 아닌 특이값의 개수</strong>이기도 하다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>rank(A) = 0이 아닌 특이값의 개수
+</span></span></code></pre></div><p>NumPy에서는 <code>np.linalg.eig(A)</code>(고윳값·고유벡터), <code>np.linalg.svd(A)</code>(특이값 분해), <code>np.allclose(...)</code>(부동소수 비교)를 쓴다.</p><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> numpy <span style=color:#66d9ef>as</span> np
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>A <span style=color:#f92672>=</span> np<span style=color:#f92672>.</span>array([[<span style=color:#ae81ff>3</span>, <span style=color:#ae81ff>1</span>], [<span style=color:#ae81ff>1</span>, <span style=color:#ae81ff>3</span>]], dtype<span style=color:#f92672>=</span>float)
+</span></span><span style=display:flex><span>eigenvalues, P <span style=color:#f92672>=</span> np<span style=color:#f92672>.</span>linalg<span style=color:#f92672>.</span>eig(A)
+</span></span><span style=display:flex><span>D <span style=color:#f92672>=</span> np<span style=color:#f92672>.</span>diag(eigenvalues)
+</span></span><span style=display:flex><span>np<span style=color:#f92672>.</span>allclose(P <span style=color:#f92672>@</span> D <span style=color:#f92672>@</span> np<span style=color:#f92672>.</span>linalg<span style=color:#f92672>.</span>inv(P), A)     <span style=color:#75715e># True — 부동소수 비교는 == 가 아니라 allclose</span>
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 부동소수점 결과를 <code>==</code>로 비교했다. 컴퓨터의 실수는 근사값이라 <strong><code>allclose</code>처럼 오차를 허용하는 비교</strong>를 써야 한다(0.1 + 0.2 ≠ 0.3).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>assert</span> <span style=color:#ae81ff>0.1</span> <span style=color:#f92672>+</span> <span style=color:#ae81ff>0.2</span> <span style=color:#f92672>!=</span> <span style=color:#ae81ff>0.3</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> abs((<span style=color:#ae81ff>0.1</span> <span style=color:#f92672>+</span> <span style=color:#ae81ff>0.2</span>) <span style=color:#f92672>-</span> <span style=color:#ae81ff>0.3</span>) <span style=color:#f92672>&lt;</span> <span style=color:#ae81ff>1e-9</span>
+</span></span></code></pre></div><blockquote><p>출처: 내 노트 — 고윳값·SVD·대각화(2026-07-01), 고윳값·SVD 도구 구조(2026-07-01), NumPy·SymPy 수식→코드 번역(2026-07-01). 보강: 2×2 고윳값 공식, 대각합·행렬식 관계, SVD와 rank의 관계, 부동소수 비교(코드 실행 검증).</p></blockquote><h2 id=총평>총평<a hidden class=anchor aria-hidden=true href=#총평>#</a></h2><ul><li><p><strong>이 글의 한 줄:</strong> 방향이 유지되는 특별한 축</p></li><li><p><strong>내가 틀린 곳:</strong> 손으로 푸는 과정(λI − A의 영공간)과 NumPy가 svd로 푸는 과정이 연결되지 않았다. / 고윳값 문제를 &ldquo;행렬 계산 퍼즐"로만 봤다.</p></li><li><p><strong>이어서:</strong> <a href=/learning/math-ref-05-calculus-gd/>미분과 경사하강법 — 기울기를 따라 손실을 줄인다</a></p></li><li><p>이전 글: <a href=/learning/math-ref-03-rank-orthogonal/>rank, 직교, 영공간 — 겉보기 정보와 실제 독립 정보는 다르다</a></p></li><li><p>다음 글: <a href=/learning/math-ref-05-calculus-gd/>미분과 경사하강법 — 기울기를 따라 손실을 줄인다</a></p></li><li><p>연재 안내: <a href=/learning/math-ref-00-hub/>선형대수·미분·확률 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p></li></ul></div><footer class=post-footer><ul class=post-tags><li><a href=https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/>레퍼런스북</a></li><li><a href=https://Han-think.github.io/tags/%EC%88%98%ED%95%99/>수학</a></li><li><a href=https://Han-think.github.io/tags/%EA%B3%A0%EC%9C%B3%EA%B0%92%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EB%8C%80%EA%B0%81%ED%99%94/>고윳값·고유벡터·대각화</a></li></ul><nav class=paginav><a class=prev href=https://Han-think.github.io/learning/stats-ref-04-hypothesis-tests/><span class=title>« Prev</span>
+<span>가설검정 — 차이가 우연인지 묻는다</span>
+</a><a class=next href=https://Han-think.github.io/learning/stats-ref-02-descriptive/><span class=title>Next »</span>
+<span>기술통계 — 중심, 흩어짐, 이상값을 숫자로 말한다</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://Han-think.github.io/>Han-think Blog</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10)),menu.onscroll=function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)}}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var t=this.getAttribute("href").substr(1);window.matchMedia("(prefers-reduced-motion: reduce)").matches?document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView():document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView({behavior:"smooth"}),t==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${t}`)})})</script><script>var toplink=document.getElementById("top-link");window.onscroll=function(){const e=window.innerHeight;document.body.scrollTop>e||document.documentElement.scrollTop>e?toplink.classList.remove("hidden"):toplink.classList.add("hidden")}</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script></body></html>

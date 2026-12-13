@@ -1,567 +1,71 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>행은 그대로 두고 계산 범위만 연다 — 윈도우 함수 | Han-think Blog</title>
-<meta name="keywords" content="레퍼런스북, sql, 윈도우 함수">
-<meta name="description" content="RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유.">
-<meta name="author" content="">
-<link rel="canonical" href="https://Han-think.github.io/learning/sql-ref-08-window/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://Han-think.github.io/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#1f3345">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/sql-ref-08-window/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-
-<script>
-  (function () {
-    var saved = window.localStorage.getItem('hanthink-scene');
-    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
-  }());
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
-    if (!button) return;
-    button.classList.add('scene-toggle-header');
-    button.removeAttribute('accesskey');
-    button.removeAttribute('title');
-    button.setAttribute('aria-label', '장면 전환');
-    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
-    var label = button.querySelector('[data-scene-label]');
-    var icon = button.querySelector('.scene-icon');
-
-    function sync() {
-      var cyber = document.documentElement.dataset.scene === 'cyber';
-      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
-      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
-      if (icon) icon.textContent = cyber ? '⌁' : '☼';
-    }
-
-    button.addEventListener('click', function (event) {
-      if (button.id === 'theme-toggle') {
-        event.stopImmediatePropagation();
-      }
-      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
-      document.documentElement.dataset.scene = next;
-      window.localStorage.setItem('hanthink-scene', next);
-      sync();
-    });
-    sync();
-  });
-</script>
-
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
-      <script>
-        var doNotTrack = false;
-        if ( true ) {
-          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
-          var doNotTrack = (dnt == "1" || dnt == "yes");
-        }
-        if (!doNotTrack) {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9YN1SZZ1G8');
-        }
-      </script><meta property="og:url" content="https://Han-think.github.io/learning/sql-ref-08-window/">
-  <meta property="og:site_name" content="Han-think Blog">
-  <meta property="og:title" content="행은 그대로 두고 계산 범위만 연다 — 윈도우 함수">
-  <meta property="og:description" content="RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유.">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="learning">
-    <meta property="article:published_time" content="2026-11-01T00:00:00+00:00">
-    <meta property="article:modified_time" content="2026-11-01T00:00:00+00:00">
-    <meta property="article:tag" content="레퍼런스북">
-    <meta property="article:tag" content="Sql">
-    <meta property="article:tag" content="윈도우 함수">
-
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="행은 그대로 두고 계산 범위만 연다 — 윈도우 함수">
-  <meta name="twitter:description" content="RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "학습 기록",
-      "item": "https://Han-think.github.io/learning/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "행은 그대로 두고 계산 범위만 연다 — 윈도우 함수",
-      "item": "https://Han-think.github.io/learning/sql-ref-08-window/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "행은 그대로 두고 계산 범위만 연다 — 윈도우 함수",
-  "name": "행은 그대로 두고 계산 범위만 연다 — 윈도우 함수",
-  "description": "RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유.",
-  "keywords": [
-    "레퍼런스북", "sql", "윈도우 함수"
-  ],
-  "articleBody": "목차 핵심: 행을 합치지 않고 계산 범위만 연다 순위: RANK / DENSE_RANK / ROW_NUMBER 누적 합계와 프레임 FIRST_VALUE / LAST_VALUE LAG / LEAD: 이전·다음 행 보기 분포: PERCENT_RANK / CUME_DIST / NTILE ROLLUP · CUBE · GROUPING SETS 총평 핵심: 행을 합치지 않고 계산 범위만 연다 GROUP BY는 행을 그룹당 하나로 줄인다. 윈도우 함수는 행을 그대로 두고 각 행 옆에 “그 행이 속한 범위에서 계산한 값\"을 붙인다.\nGROUP BY → 그룹당 1행으로 압축 윈도우 함수 → 모든 행 유지 + 계산 결과를 옆에 한 칸 추가 문법은 함수() OVER (범위 정의)다. OVER가 “이 계산을 어느 행들 위에서 할지\"를 정한다.\nOVER () = 표 전체가 범위 OVER (PARTITION BY 기준) = 기준별로 나눈 칸 안이 범위 OVER (… ORDER BY 기준) = 범위 안에서 순서를 매긴다 OVER (… ROWS BETWEEN … AND …) = 순서 위에서 앞뒤 몇 행까지 볼지(프레임) 함정 PARTITION BY가 표를 실제로 쪼갠다고 생각했다. 아니다. 계산할 범위를 칸으로 나눌 뿐 행은 그대로다. 함정 ORDER BY가 두 곳에 나온다. OVER(... ORDER BY ...)는 계산 순서, 쿼리 맨 끝 ORDER BY는 출력 순서다.\n순위: RANK / DENSE_RANK / ROW_NUMBER SELECT BillingCountry, CustomerId, ROUND(SUM(Total), 2) AS spent, RANK() OVER ( PARTITION BY BillingCountry ORDER BY SUM(Total) DESC ) AS country_rank FROM invoices GROUP BY BillingCountry, CustomerId; 함수 동점 처리 ROW_NUMBER 동점이어도 1,2,3 순서대로 RANK 동점은 같은 순위, 다음 순위는 건너뜀(1,1,3) DENSE_RANK 동점은 같은 순위, 건너뛰지 않음(1,1,2) [보강] 누적 합계와 프레임 SUM(...) OVER ()는 전체 합계를 모든 행에 붙이고, ORDER BY와 프레임을 주면 누적 합계가 된다.\nSELECT InvoiceId, InvoiceDate, Total, ROUND(SUM(Total) OVER (), 2) AS grand_total, ROUND(SUM(Total) OVER ( ORDER BY InvoiceDate ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW ), 2) AS running_total FROM invoices ORDER BY InvoiceDate; 프레임 용어:\n표현 뜻 UNBOUNDED PRECEDING 범위의 맨 처음 UNBOUNDED FOLLOWING 범위의 맨 끝 CURRENT ROW 지금 계산 중인 행 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW = “처음부터 지금 행까지”. 그래서 누적이 된다.\n함정 OVER()가 값을 올리는 함수인 줄 알았다. OVER는 계산 범위를 정할 뿐이다. 비어 있으면 표 전체가 범위다.\nFIRST_VALUE / LAST_VALUE 범위의 첫 값·끝 값을 가져온다. LAST_VALUE는 기본 프레임이 “현재 행까지\"라서 프레임을 끝까지 늘려야 원하는 값이 나온다. [보강]\nSELECT InvoiceId, BillingCountry, Total, FIRST_VALUE(Total) OVER ( PARTITION BY BillingCountry ORDER BY Total ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING ) AS country_min, LAST_VALUE(Total) OVER ( PARTITION BY BillingCountry ORDER BY Total ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING ) AS country_max FROM invoices; LAG / LEAD: 이전·다음 행 보기 LAG는 이전 행, LEAD는 다음 행의 값을 가져온다. 시계열의 전월 대비(MoM) 비교에 쓴다.\nWITH monthly AS ( SELECT strftime('%Y-%m', InvoiceDate) AS ym, SUM(Total) AS revenue FROM invoices GROUP BY ym ) SELECT ym, revenue, LAG(revenue) OVER (ORDER BY ym) AS prev_revenue, revenue - LAG(revenue) OVER (ORDER BY ym) AS mom_diff FROM monthly; strftime('%Y-%m', 날짜)는 SQLite에서 날짜를 연-월 문자열로 바꾸는 함수다(MariaDB는 DATE_FORMAT).\n분포: PERCENT_RANK / CUME_DIST / NTILE 함수 의미 PERCENT_RANK 순위를 0~1 사이 비율로 CUME_DIST 현재 행까지의 누적 비율 NTILE(n) 데이터를 n개 구간으로 균등 분할 SELECT CustomerId, ROUND(SUM(Total), 2) AS spent, ROUND(PERCENT_RANK() OVER (ORDER BY SUM(Total)), 3) AS pct_rank, NTILE(4) OVER (ORDER BY SUM(Total)) AS quartile FROM invoices GROUP BY CustomerId; ROLLUP · CUBE · GROUPING SETS 그룹 함수는 소계·합계 행까지 한 번에 만든다.\nROLLUP(a, b) = 계층형 소계: (a,b) → (a) → 전체 CUBE(a, b) = 가능한 모든 조합 GROUPING SETS(...) = 내가 지정한 레벨만 SQLite는 이 구문이 없어서 UNION ALL과 NULL로 흉내 낸다. NULL 열은 “그 기준은 무시하고 집계했다\"는 표시다.\nSELECT BillingCountry, NULL AS BillingCity, SUM(Total) AS revenue FROM invoices GROUP BY BillingCountry UNION ALL SELECT NULL, NULL, SUM(Total) FROM invoices; 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(다른 DBMS 문법을 설명하기 위한 예시다).\n-- MariaDB/MySQL/Oracle 등 SELECT Genre, MediaType, SUM(Sales) AS total_sales FROM SalesData GROUP BY ROLLUP (Genre, MediaType); 함정 흉내 낸 UNION ALL의 NULL을 데이터 누락으로 오해했다. 집계 기준을 일부러 비운 것이다.\n출처: 내 글 — PARTITION BY·RANK, OVER·누적 합계, 윈도우 프레임·FIRST/LAST/LAG/LEAD, PERCENT_RANK·NTILE, ROLLUP/CUBE/GROUPING SETS, 월별 누적·전월 대비(2026-06-12), 윈도우 함수 가이드(2026-06-14·15). 보강: DENSE_RANK, LAST_VALUE 프레임 주의(코드 실행 검증).\n총평 이 글의 한 줄: 행은 그대로 두고 계산 범위만 연다\n내가 틀린 곳: PARTITION BY가 표를 실제로 쪼갠다고 생각했다. / ORDER BY가 두 곳에 나온다.\n이어서: 한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화\n이전 글: 결과표끼리 계산한다 — 집합 연산자와 재귀 CTE\n다음 글: 한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화\n연재 안내: SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스\n",
-  "wordCount" : "713",
-  "inLanguage": "en",
-  "datePublished": "2026-11-01T00:00:00Z",
-  "dateModified": "2026-11-01T00:00:00Z",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://Han-think.github.io/learning/sql-ref-08-window/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Han-think Blog",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://Han-think.github.io/favicon.svg"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
-                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
-                    height="26">Han-think Blog</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="https://Han-think.github.io/learning/" title="학습 로그">
-                    <span>학습 로그</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/projects/" title="프로젝트">
-                    <span>프로젝트</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/dev/" title="개인 개발">
-                    <span>개인 개발</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/personal/" title="개인 기록">
-                    <span>개인 기록</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
-                    <span>AI 칼럼</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/search/" title="검색">
-                    <span>검색</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      행은 그대로 두고 계산 범위만 연다 — 윈도우 함수
-    </h1>
-    <div class="post-description">
-      RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유.
-    </div>
-    <div class="post-meta">
-
-<span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>4 min</span>
-
-</div>
-  </header> 
-  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
-<ul>
-<li><a href="#%ED%95%B5%EC%8B%AC-%ED%96%89%EC%9D%84-%ED%95%A9%EC%B9%98%EC%A7%80-%EC%95%8A%EA%B3%A0-%EA%B3%84%EC%82%B0-%EB%B2%94%EC%9C%84%EB%A7%8C-%EC%97%B0%EB%8B%A4">핵심: 행을 합치지 않고 계산 범위만 연다</a></li>
-<li><a href="#%EC%88%9C%EC%9C%84-rank-dense_rank-row_number">순위: RANK / DENSE_RANK / ROW_NUMBER</a></li>
-<li><a href="#%EB%88%84%EC%A0%81-%ED%95%A9%EA%B3%84%EC%99%80-%ED%94%84%EB%A0%88%EC%9E%84">누적 합계와 프레임</a></li>
-<li><a href="#first_value-last_value">FIRST_VALUE / LAST_VALUE</a></li>
-<li><a href="#lag-lead-%EC%9D%B4%EC%A0%84%EB%8B%A4%EC%9D%8C-%ED%96%89-%EB%B3%B4%EA%B8%B0">LAG / LEAD: 이전·다음 행 보기</a></li>
-<li><a href="#%EB%B6%84%ED%8F%AC-percent_rank-cume_dist-ntile">분포: PERCENT_RANK / CUME_DIST / NTILE</a></li>
-<li><a href="#rollup-cube-grouping-sets">ROLLUP · CUBE · GROUPING SETS</a></li>
-<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
-</ul>
-<h2 id="핵심-행을-합치지-않고-계산-범위만-연다">핵심: 행을 합치지 않고 계산 범위만 연다<a hidden class="anchor" aria-hidden="true" href="#핵심-행을-합치지-않고-계산-범위만-연다">#</a></h2>
-<p><code>GROUP BY</code>는 행을 그룹당 하나로 <strong>줄인다</strong>. 윈도우 함수는 <strong>행을 그대로 두고</strong> 각 행 옆에 &ldquo;그 행이 속한 범위에서 계산한 값&quot;을 붙인다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>GROUP BY      → 그룹당 1행으로 압축
-</span></span><span style="display:flex;"><span>윈도우 함수   → 모든 행 유지 + 계산 결과를 옆에 한 칸 추가
-</span></span></code></pre></div><p>문법은 <code>함수() OVER (범위 정의)</code>다. <code>OVER</code>가 &ldquo;이 계산을 어느 행들 위에서 할지&quot;를 정한다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>OVER ()                         = 표 전체가 범위
-</span></span><span style="display:flex;"><span>OVER (PARTITION BY 기준)        = 기준별로 나눈 칸 안이 범위
-</span></span><span style="display:flex;"><span>OVER (… ORDER BY 기준)          = 범위 안에서 순서를 매긴다
-</span></span><span style="display:flex;"><span>OVER (… ROWS BETWEEN … AND …)   = 순서 위에서 앞뒤 몇 행까지 볼지(프레임)
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> <code>PARTITION BY</code>가 <strong>표를 실제로 쪼갠다</strong>고 생각했다. 아니다. 계산할 <strong>범위를 칸으로 나눌 뿐</strong> 행은 그대로다.
-<strong>함정</strong> <code>ORDER BY</code>가 두 곳에 나온다. <code>OVER(... ORDER BY ...)</code>는 <strong>계산 순서</strong>, 쿼리 맨 끝 <code>ORDER BY</code>는 <strong>출력 순서</strong>다.</p>
-</blockquote>
-<h2 id="순위-rank--dense_rank--row_number">순위: RANK / DENSE_RANK / ROW_NUMBER<a hidden class="anchor" aria-hidden="true" href="#순위-rank--dense_rank--row_number">#</a></h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> BillingCountry,
-</span></span><span style="display:flex;"><span>       CustomerId,
-</span></span><span style="display:flex;"><span>       ROUND(<span style="color:#66d9ef">SUM</span>(Total), <span style="color:#ae81ff">2</span>) <span style="color:#66d9ef">AS</span> spent,
-</span></span><span style="display:flex;"><span>       RANK() OVER (
-</span></span><span style="display:flex;"><span>           PARTITION <span style="color:#66d9ef">BY</span> BillingCountry
-</span></span><span style="display:flex;"><span>           <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">SUM</span>(Total) <span style="color:#66d9ef">DESC</span>
-</span></span><span style="display:flex;"><span>       ) <span style="color:#66d9ef">AS</span> country_rank
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> invoices
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> BillingCountry, CustomerId;
-</span></span></code></pre></div><table>
-	<thead>
-			<tr>
-					<th>함수</th>
-					<th>동점 처리</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>ROW_NUMBER</code></td>
-					<td>동점이어도 1,2,3 순서대로</td>
-			</tr>
-			<tr>
-					<td><code>RANK</code></td>
-					<td>동점은 같은 순위, 다음 순위는 건너뜀(1,1,3)</td>
-			</tr>
-			<tr>
-					<td><code>DENSE_RANK</code></td>
-					<td>동점은 같은 순위, 건너뛰지 않음(1,1,2) [보강]</td>
-			</tr>
-	</tbody>
-</table>
-<h2 id="누적-합계와-프레임">누적 합계와 프레임<a hidden class="anchor" aria-hidden="true" href="#누적-합계와-프레임">#</a></h2>
-<p><code>SUM(...) OVER ()</code>는 전체 합계를 모든 행에 붙이고, <code>ORDER BY</code>와 프레임을 주면 <strong>누적 합계</strong>가 된다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> InvoiceId, InvoiceDate, Total,
-</span></span><span style="display:flex;"><span>       ROUND(<span style="color:#66d9ef">SUM</span>(Total) OVER (), <span style="color:#ae81ff">2</span>) <span style="color:#66d9ef">AS</span> grand_total,
-</span></span><span style="display:flex;"><span>       ROUND(<span style="color:#66d9ef">SUM</span>(Total) OVER (
-</span></span><span style="display:flex;"><span>           <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> InvoiceDate
-</span></span><span style="display:flex;"><span>           <span style="color:#66d9ef">ROWS</span> <span style="color:#66d9ef">BETWEEN</span> UNBOUNDED PRECEDING <span style="color:#66d9ef">AND</span> <span style="color:#66d9ef">CURRENT</span> <span style="color:#66d9ef">ROW</span>
-</span></span><span style="display:flex;"><span>       ), <span style="color:#ae81ff">2</span>) <span style="color:#66d9ef">AS</span> running_total
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> invoices
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> InvoiceDate;
-</span></span></code></pre></div><p>프레임 용어:</p>
-<table>
-	<thead>
-			<tr>
-					<th>표현</th>
-					<th>뜻</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>UNBOUNDED PRECEDING</code></td>
-					<td>범위의 맨 처음</td>
-			</tr>
-			<tr>
-					<td><code>UNBOUNDED FOLLOWING</code></td>
-					<td>범위의 맨 끝</td>
-			</tr>
-			<tr>
-					<td><code>CURRENT ROW</code></td>
-					<td>지금 계산 중인 행</td>
-			</tr>
-	</tbody>
-</table>
-<p><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> = <strong>&ldquo;처음부터 지금 행까지&rdquo;</strong>. 그래서 누적이 된다.</p>
-<blockquote>
-<p><strong>함정</strong> <code>OVER()</code>가 값을 올리는 함수인 줄 알았다. <code>OVER</code>는 계산 <strong>범위</strong>를 정할 뿐이다. 비어 있으면 표 전체가 범위다.</p>
-</blockquote>
-<h2 id="first_value--last_value">FIRST_VALUE / LAST_VALUE<a hidden class="anchor" aria-hidden="true" href="#first_value--last_value">#</a></h2>
-<p>범위의 첫 값·끝 값을 가져온다. <code>LAST_VALUE</code>는 기본 프레임이 &ldquo;현재 행까지&quot;라서 <strong>프레임을 끝까지 늘려야</strong> 원하는 값이 나온다. [보강]</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> InvoiceId, BillingCountry, Total,
-</span></span><span style="display:flex;"><span>       FIRST_VALUE(Total) OVER (
-</span></span><span style="display:flex;"><span>           PARTITION <span style="color:#66d9ef">BY</span> BillingCountry <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> Total
-</span></span><span style="display:flex;"><span>           <span style="color:#66d9ef">ROWS</span> <span style="color:#66d9ef">BETWEEN</span> UNBOUNDED PRECEDING <span style="color:#66d9ef">AND</span> UNBOUNDED FOLLOWING
-</span></span><span style="display:flex;"><span>       ) <span style="color:#66d9ef">AS</span> country_min,
-</span></span><span style="display:flex;"><span>       LAST_VALUE(Total) OVER (
-</span></span><span style="display:flex;"><span>           PARTITION <span style="color:#66d9ef">BY</span> BillingCountry <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> Total
-</span></span><span style="display:flex;"><span>           <span style="color:#66d9ef">ROWS</span> <span style="color:#66d9ef">BETWEEN</span> UNBOUNDED PRECEDING <span style="color:#66d9ef">AND</span> UNBOUNDED FOLLOWING
-</span></span><span style="display:flex;"><span>       ) <span style="color:#66d9ef">AS</span> country_max
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> invoices;
-</span></span></code></pre></div><h2 id="lag--lead-이전다음-행-보기">LAG / LEAD: 이전·다음 행 보기<a hidden class="anchor" aria-hidden="true" href="#lag--lead-이전다음-행-보기">#</a></h2>
-<p><code>LAG</code>는 이전 행, <code>LEAD</code>는 다음 행의 값을 가져온다. 시계열의 <strong>전월 대비(MoM)</strong> 비교에 쓴다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">WITH</span> monthly <span style="color:#66d9ef">AS</span> (
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">SELECT</span> strftime(<span style="color:#e6db74">&#39;%Y-%m&#39;</span>, InvoiceDate) <span style="color:#66d9ef">AS</span> ym, <span style="color:#66d9ef">SUM</span>(Total) <span style="color:#66d9ef">AS</span> revenue
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">FROM</span> invoices
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> ym
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> ym,
-</span></span><span style="display:flex;"><span>       revenue,
-</span></span><span style="display:flex;"><span>       LAG(revenue) OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> ym)                 <span style="color:#66d9ef">AS</span> prev_revenue,
-</span></span><span style="display:flex;"><span>       revenue <span style="color:#f92672">-</span> LAG(revenue) OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> ym)       <span style="color:#66d9ef">AS</span> mom_diff
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> monthly;
-</span></span></code></pre></div><p><code>strftime('%Y-%m', 날짜)</code>는 SQLite에서 날짜를 연-월 문자열로 바꾸는 함수다(MariaDB는 <code>DATE_FORMAT</code>).</p>
-<h2 id="분포-percent_rank--cume_dist--ntile">분포: PERCENT_RANK / CUME_DIST / NTILE<a hidden class="anchor" aria-hidden="true" href="#분포-percent_rank--cume_dist--ntile">#</a></h2>
-<table>
-	<thead>
-			<tr>
-					<th>함수</th>
-					<th>의미</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>PERCENT_RANK</code></td>
-					<td>순위를 0~1 사이 비율로</td>
-			</tr>
-			<tr>
-					<td><code>CUME_DIST</code></td>
-					<td>현재 행까지의 누적 비율</td>
-			</tr>
-			<tr>
-					<td><code>NTILE(n)</code></td>
-					<td>데이터를 n개 구간으로 균등 분할</td>
-			</tr>
-	</tbody>
-</table>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> CustomerId,
-</span></span><span style="display:flex;"><span>       ROUND(<span style="color:#66d9ef">SUM</span>(Total), <span style="color:#ae81ff">2</span>)                                  <span style="color:#66d9ef">AS</span> spent,
-</span></span><span style="display:flex;"><span>       ROUND(PERCENT_RANK() OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">SUM</span>(Total)), <span style="color:#ae81ff">3</span>)   <span style="color:#66d9ef">AS</span> pct_rank,
-</span></span><span style="display:flex;"><span>       NTILE(<span style="color:#ae81ff">4</span>) OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">SUM</span>(Total))                   <span style="color:#66d9ef">AS</span> quartile
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> invoices
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> CustomerId;
-</span></span></code></pre></div><h2 id="rollup--cube--grouping-sets">ROLLUP · CUBE · GROUPING SETS<a hidden class="anchor" aria-hidden="true" href="#rollup--cube--grouping-sets">#</a></h2>
-<p>그룹 함수는 <strong>소계·합계 행까지 한 번에</strong> 만든다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>ROLLUP(a, b)         = 계층형 소계: (a,b) → (a) → 전체
-</span></span><span style="display:flex;"><span>CUBE(a, b)           = 가능한 모든 조합
-</span></span><span style="display:flex;"><span>GROUPING SETS(...)   = 내가 지정한 레벨만
-</span></span></code></pre></div><p>SQLite는 이 구문이 없어서 <code>UNION ALL</code>과 <code>NULL</code>로 흉내 낸다. <code>NULL</code> 열은 &ldquo;그 기준은 무시하고 집계했다&quot;는 표시다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> BillingCountry, <span style="color:#66d9ef">NULL</span> <span style="color:#66d9ef">AS</span> BillingCity, <span style="color:#66d9ef">SUM</span>(Total) <span style="color:#66d9ef">AS</span> revenue
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> invoices <span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> BillingCountry
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">UNION</span> <span style="color:#66d9ef">ALL</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">NULL</span>, <span style="color:#66d9ef">NULL</span>, <span style="color:#66d9ef">SUM</span>(Total) <span style="color:#66d9ef">FROM</span> invoices;
-</span></span></code></pre></div><blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(다른 DBMS 문법을 설명하기 위한 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- MariaDB/MySQL/Oracle 등
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> Genre, MediaType, <span style="color:#66d9ef">SUM</span>(Sales) <span style="color:#66d9ef">AS</span> total_sales
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> SalesData
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">ROLLUP</span> (Genre, MediaType);
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 흉내 낸 <code>UNION ALL</code>의 <code>NULL</code>을 데이터 누락으로 오해했다. 집계 기준을 <strong>일부러 비운 것</strong>이다.</p>
-</blockquote>
-<blockquote>
-<p>출처: 내 글 — PARTITION BY·RANK, OVER·누적 합계, 윈도우 프레임·FIRST/LAST/LAG/LEAD, PERCENT_RANK·NTILE, ROLLUP/CUBE/GROUPING SETS, 월별 누적·전월 대비(2026-06-12), 윈도우 함수 가이드(2026-06-14·15). 보강: DENSE_RANK, LAST_VALUE 프레임 주의(코드 실행 검증).</p>
-</blockquote>
-<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
-<ul>
-<li>
-<p><strong>이 글의 한 줄:</strong> 행은 그대로 두고 계산 범위만 연다</p>
-</li>
-<li>
-<p><strong>내가 틀린 곳:</strong> PARTITION BY가 표를 실제로 쪼갠다고 생각했다. / ORDER BY가 두 곳에 나온다.</p>
-</li>
-<li>
-<p><strong>이어서:</strong> <a href="/learning/sql-ref-09-design-constraints/">한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화</a></p>
-</li>
-<li>
-<p>이전 글: <a href="/learning/sql-ref-07-set-cte/">결과표끼리 계산한다 — 집합 연산자와 재귀 CTE</a></p>
-</li>
-<li>
-<p>다음 글: <a href="/learning/sql-ref-09-design-constraints/">한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화</a></p>
-</li>
-<li>
-<p>연재 안내: <a href="/learning/sql-ref-00-hub/">SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스</a></p>
-</li>
-</ul>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
-      <li><a href="https://Han-think.github.io/tags/sql/">Sql</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EC%9C%88%EB%8F%84%EC%9A%B0-%ED%95%A8%EC%88%98/">윈도우 함수</a></li>
-    </ul>
-<nav class="paginav">
-  <a class="prev" href="https://Han-think.github.io/learning/sql-ref-09-design-constraints/">
-    <span class="title">« Prev</span>
-    <span>한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화</span>
-  </a>
-  <a class="next" href="https://Han-think.github.io/learning/2026-10-16-am-daily/">
-    <span class="title">Next »</span>
-    <span>오전 학습 | 오프라인 평가와 데이터셋 구분: RAG 실험 버전 관리</span>
-  </a>
-</nav>
-
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    window.onscroll = function () {
-        const scrollThreshold = window.innerHeight;
-        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
-            toplink.classList.remove("hidden");
-        } else {
-            toplink.classList.add("hidden");
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>행은 그대로 두고 계산 범위만 연다 — 윈도우 함수 | Han-think Blog</title><meta name=keywords content="레퍼런스북,sql,윈도우 함수"><meta name=description content="RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유."><meta name=author content><link rel=canonical href=https://Han-think.github.io/learning/sql-ref-08-window/><link crossorigin=anonymous href=/assets/css/stylesheet.css rel="preload stylesheet" as=style><link rel=icon href=https://Han-think.github.io/favicon.svg><link rel=icon type=image/png sizes=16x16 href=https://Han-think.github.io/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://Han-think.github.io/favicon-32x32.png><link rel=apple-touch-icon href=https://Han-think.github.io/apple-touch-icon.png><link rel=mask-icon href=https://Han-think.github.io/safari-pinned-tab.svg><meta name=theme-color content="#1f3345"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://Han-think.github.io/learning/sql-ref-08-window/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel=stylesheet><script>(function(){var e=window.localStorage.getItem("hanthink-scene");document.documentElement.dataset.scene=e==="cyber"?"cyber":"maru"})(),document.addEventListener("DOMContentLoaded",function(){var t,n,e=document.querySelector("#theme-toggle")||document.querySelector("[data-scene-toggle]");if(!e)return;e.classList.add("scene-toggle-header"),e.removeAttribute("accesskey"),e.removeAttribute("title"),e.setAttribute("aria-label","장면 전환"),e.innerHTML='<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>',t=e.querySelector("[data-scene-label]"),n=e.querySelector(".scene-icon");function s(){var s=document.documentElement.dataset.scene==="cyber";e.setAttribute("aria-pressed",s?"true":"false"),t&&(t.textContent=s?"사이버 골목":"대청마루"),n&&(n.textContent=s?"⌁":"☼")}e.addEventListener("click",function(t){e.id==="theme-toggle"&&t.stopImmediatePropagation();var n=document.documentElement.dataset.scene==="cyber"?"maru":"cyber";document.documentElement.dataset.scene=n,window.localStorage.setItem("hanthink-scene",n),s()}),s()})</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script><script>var doNotTrack=!1,dnt=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack,doNotTrack=dnt=="1"||dnt=="yes";if(!doNotTrack){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","G-9YN1SZZ1G8")}</script><meta property="og:url" content="https://Han-think.github.io/learning/sql-ref-08-window/"><meta property="og:site_name" content="Han-think Blog"><meta property="og:title" content="행은 그대로 두고 계산 범위만 연다 — 윈도우 함수"><meta property="og:description" content="RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유."><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="article:section" content="learning"><meta property="article:published_time" content="2026-11-01T00:00:00+00:00"><meta property="article:modified_time" content="2026-11-01T00:00:00+00:00"><meta property="article:tag" content="레퍼런스북"><meta property="article:tag" content="Sql"><meta property="article:tag" content="윈도우 함수"><meta name=twitter:card content="summary"><meta name=twitter:title content="행은 그대로 두고 계산 범위만 연다 — 윈도우 함수"><meta name=twitter:description content="RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유."><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"학습 기록","item":"https://Han-think.github.io/learning/"},{"@type":"ListItem","position":2,"name":"행은 그대로 두고 계산 범위만 연다 — 윈도우 함수","item":"https://Han-think.github.io/learning/sql-ref-08-window/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"행은 그대로 두고 계산 범위만 연다 — 윈도우 함수","name":"행은 그대로 두고 계산 범위만 연다 — 윈도우 함수","description":"RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유.","keywords":["레퍼런스북","sql","윈도우 함수"],"articleBody":"목차 핵심: 행을 합치지 않고 계산 범위만 연다 순위: RANK / DENSE_RANK / ROW_NUMBER 누적 합계와 프레임 FIRST_VALUE / LAST_VALUE LAG / LEAD: 이전·다음 행 보기 분포: PERCENT_RANK / CUME_DIST / NTILE ROLLUP · CUBE · GROUPING SETS 총평 핵심: 행을 합치지 않고 계산 범위만 연다 GROUP BY는 행을 그룹당 하나로 줄인다. 윈도우 함수는 행을 그대로 두고 각 행 옆에 “그 행이 속한 범위에서 계산한 값\"을 붙인다.\nGROUP BY → 그룹당 1행으로 압축 윈도우 함수 → 모든 행 유지 + 계산 결과를 옆에 한 칸 추가 문법은 함수() OVER (범위 정의)다. OVER가 “이 계산을 어느 행들 위에서 할지\"를 정한다.\nOVER () = 표 전체가 범위 OVER (PARTITION BY 기준) = 기준별로 나눈 칸 안이 범위 OVER (… ORDER BY 기준) = 범위 안에서 순서를 매긴다 OVER (… ROWS BETWEEN … AND …) = 순서 위에서 앞뒤 몇 행까지 볼지(프레임) 함정 PARTITION BY가 표를 실제로 쪼갠다고 생각했다. 아니다. 계산할 범위를 칸으로 나눌 뿐 행은 그대로다. 함정 ORDER BY가 두 곳에 나온다. OVER(... ORDER BY ...)는 계산 순서, 쿼리 맨 끝 ORDER BY는 출력 순서다.\n순위: RANK / DENSE_RANK / ROW_NUMBER SELECT BillingCountry, CustomerId, ROUND(SUM(Total), 2) AS spent, RANK() OVER ( PARTITION BY BillingCountry ORDER BY SUM(Total) DESC ) AS country_rank FROM invoices GROUP BY BillingCountry, CustomerId; 함수 동점 처리 ROW_NUMBER 동점이어도 1,2,3 순서대로 RANK 동점은 같은 순위, 다음 순위는 건너뜀(1,1,3) DENSE_RANK 동점은 같은 순위, 건너뛰지 않음(1,1,2) [보강] 누적 합계와 프레임 SUM(...) OVER ()는 전체 합계를 모든 행에 붙이고, ORDER BY와 프레임을 주면 누적 합계가 된다.\nSELECT InvoiceId, InvoiceDate, Total, ROUND(SUM(Total) OVER (), 2) AS grand_total, ROUND(SUM(Total) OVER ( ORDER BY InvoiceDate ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW ), 2) AS running_total FROM invoices ORDER BY InvoiceDate; 프레임 용어:\n표현 뜻 UNBOUNDED PRECEDING 범위의 맨 처음 UNBOUNDED FOLLOWING 범위의 맨 끝 CURRENT ROW 지금 계산 중인 행 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW = “처음부터 지금 행까지”. 그래서 누적이 된다.\n함정 OVER()가 값을 올리는 함수인 줄 알았다. OVER는 계산 범위를 정할 뿐이다. 비어 있으면 표 전체가 범위다.\nFIRST_VALUE / LAST_VALUE 범위의 첫 값·끝 값을 가져온다. LAST_VALUE는 기본 프레임이 “현재 행까지\"라서 프레임을 끝까지 늘려야 원하는 값이 나온다. [보강]\nSELECT InvoiceId, BillingCountry, Total, FIRST_VALUE(Total) OVER ( PARTITION BY BillingCountry ORDER BY Total ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING ) AS country_min, LAST_VALUE(Total) OVER ( PARTITION BY BillingCountry ORDER BY Total ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING ) AS country_max FROM invoices; LAG / LEAD: 이전·다음 행 보기 LAG는 이전 행, LEAD는 다음 행의 값을 가져온다. 시계열의 전월 대비(MoM) 비교에 쓴다.\nWITH monthly AS ( SELECT strftime('%Y-%m', InvoiceDate) AS ym, SUM(Total) AS revenue FROM invoices GROUP BY ym ) SELECT ym, revenue, LAG(revenue) OVER (ORDER BY ym) AS prev_revenue, revenue - LAG(revenue) OVER (ORDER BY ym) AS mom_diff FROM monthly; strftime('%Y-%m', 날짜)는 SQLite에서 날짜를 연-월 문자열로 바꾸는 함수다(MariaDB는 DATE_FORMAT).\n분포: PERCENT_RANK / CUME_DIST / NTILE 함수 의미 PERCENT_RANK 순위를 0~1 사이 비율로 CUME_DIST 현재 행까지의 누적 비율 NTILE(n) 데이터를 n개 구간으로 균등 분할 SELECT CustomerId, ROUND(SUM(Total), 2) AS spent, ROUND(PERCENT_RANK() OVER (ORDER BY SUM(Total)), 3) AS pct_rank, NTILE(4) OVER (ORDER BY SUM(Total)) AS quartile FROM invoices GROUP BY CustomerId; ROLLUP · CUBE · GROUPING SETS 그룹 함수는 소계·합계 행까지 한 번에 만든다.\nROLLUP(a, b) = 계층형 소계: (a,b) → (a) → 전체 CUBE(a, b) = 가능한 모든 조합 GROUPING SETS(...) = 내가 지정한 레벨만 SQLite는 이 구문이 없어서 UNION ALL과 NULL로 흉내 낸다. NULL 열은 “그 기준은 무시하고 집계했다\"는 표시다.\nSELECT BillingCountry, NULL AS BillingCity, SUM(Total) AS revenue FROM invoices GROUP BY BillingCountry UNION ALL SELECT NULL, NULL, SUM(Total) FROM invoices; 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(다른 DBMS 문법을 설명하기 위한 예시다).\n-- MariaDB/MySQL/Oracle 등 SELECT Genre, MediaType, SUM(Sales) AS total_sales FROM SalesData GROUP BY ROLLUP (Genre, MediaType); 함정 흉내 낸 UNION ALL의 NULL을 데이터 누락으로 오해했다. 집계 기준을 일부러 비운 것이다.\n출처: 내 글 — PARTITION BY·RANK, OVER·누적 합계, 윈도우 프레임·FIRST/LAST/LAG/LEAD, PERCENT_RANK·NTILE, ROLLUP/CUBE/GROUPING SETS, 월별 누적·전월 대비(2026-06-12), 윈도우 함수 가이드(2026-06-14·15). 보강: DENSE_RANK, LAST_VALUE 프레임 주의(코드 실행 검증).\n총평 이 글의 한 줄: 행은 그대로 두고 계산 범위만 연다\n내가 틀린 곳: PARTITION BY가 표를 실제로 쪼갠다고 생각했다. / ORDER BY가 두 곳에 나온다.\n이어서: 한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화\n이전 글: 결과표끼리 계산한다 — 집합 연산자와 재귀 CTE\n다음 글: 한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화\n연재 안내: SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스\n","wordCount":"713","inLanguage":"en","datePublished":"2026-11-01T00:00:00Z","dateModified":"2026-11-01T00:00:00Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://Han-think.github.io/learning/sql-ref-08-window/"},"publisher":{"@type":"Organization","name":"Han-think Blog","logo":{"@type":"ImageObject","url":"https://Han-think.github.io/favicon.svg"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://Han-think.github.io/ accesskey=h title="Han-think Blog (Alt + H)"><img src=https://Han-think.github.io/favicon.svg alt aria-label=logo height=26>Han-think Blog</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://Han-think.github.io/learning/ title="학습 로그"><span>학습 로그</span></a></li><li><a href=https://Han-think.github.io/projects/ title=프로젝트><span>프로젝트</span></a></li><li><a href=https://Han-think.github.io/dev/ title="개인 개발"><span>개인 개발</span></a></li><li><a href=https://Han-think.github.io/personal/ title="개인 기록"><span>개인 기록</span></a></li><li><a href=https://Han-think.github.io/research/ title="AI 칼럼"><span>AI 칼럼</span></a></li><li><a href=https://Han-think.github.io/search/ title=검색><span>검색</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><h1 class="post-title entry-hint-parent">행은 그대로 두고 계산 범위만 연다 — 윈도우 함수</h1><div class=post-description>RANK·누적 합계·LAG로 행을 유지한 채 계산하는 윈도우 함수와 ORDER BY가 두 개인 이유.</div><div class=post-meta><span title='2026-11-01 00:00:00 +0000 UTC'>2026년 11월 1일</span>&nbsp;·&nbsp;<span>4 min</span></div></header><div class="post-content md-content"><h2 id=목차>목차<a hidden class=anchor aria-hidden=true href=#목차>#</a></h2><ul><li><a href=#%ED%95%B5%EC%8B%AC-%ED%96%89%EC%9D%84-%ED%95%A9%EC%B9%98%EC%A7%80-%EC%95%8A%EA%B3%A0-%EA%B3%84%EC%82%B0-%EB%B2%94%EC%9C%84%EB%A7%8C-%EC%97%B0%EB%8B%A4>핵심: 행을 합치지 않고 계산 범위만 연다</a></li><li><a href=#%EC%88%9C%EC%9C%84-rank-dense_rank-row_number>순위: RANK / DENSE_RANK / ROW_NUMBER</a></li><li><a href=#%EB%88%84%EC%A0%81-%ED%95%A9%EA%B3%84%EC%99%80-%ED%94%84%EB%A0%88%EC%9E%84>누적 합계와 프레임</a></li><li><a href=#first_value-last_value>FIRST_VALUE / LAST_VALUE</a></li><li><a href=#lag-lead-%EC%9D%B4%EC%A0%84%EB%8B%A4%EC%9D%8C-%ED%96%89-%EB%B3%B4%EA%B8%B0>LAG / LEAD: 이전·다음 행 보기</a></li><li><a href=#%EB%B6%84%ED%8F%AC-percent_rank-cume_dist-ntile>분포: PERCENT_RANK / CUME_DIST / NTILE</a></li><li><a href=#rollup-cube-grouping-sets>ROLLUP · CUBE · GROUPING SETS</a></li><li><a href=#%EC%B4%9D%ED%8F%89>총평</a></li></ul><h2 id=핵심-행을-합치지-않고-계산-범위만-연다>핵심: 행을 합치지 않고 계산 범위만 연다<a hidden class=anchor aria-hidden=true href=#핵심-행을-합치지-않고-계산-범위만-연다>#</a></h2><p><code>GROUP BY</code>는 행을 그룹당 하나로 <strong>줄인다</strong>. 윈도우 함수는 <strong>행을 그대로 두고</strong> 각 행 옆에 &ldquo;그 행이 속한 범위에서 계산한 값"을 붙인다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>GROUP BY      → 그룹당 1행으로 압축
+</span></span><span style=display:flex><span>윈도우 함수   → 모든 행 유지 + 계산 결과를 옆에 한 칸 추가
+</span></span></code></pre></div><p>문법은 <code>함수() OVER (범위 정의)</code>다. <code>OVER</code>가 &ldquo;이 계산을 어느 행들 위에서 할지"를 정한다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>OVER ()                         = 표 전체가 범위
+</span></span><span style=display:flex><span>OVER (PARTITION BY 기준)        = 기준별로 나눈 칸 안이 범위
+</span></span><span style=display:flex><span>OVER (… ORDER BY 기준)          = 범위 안에서 순서를 매긴다
+</span></span><span style=display:flex><span>OVER (… ROWS BETWEEN … AND …)   = 순서 위에서 앞뒤 몇 행까지 볼지(프레임)
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> <code>PARTITION BY</code>가 <strong>표를 실제로 쪼갠다</strong>고 생각했다. 아니다. 계산할 <strong>범위를 칸으로 나눌 뿐</strong> 행은 그대로다.
+<strong>함정</strong> <code>ORDER BY</code>가 두 곳에 나온다. <code>OVER(... ORDER BY ...)</code>는 <strong>계산 순서</strong>, 쿼리 맨 끝 <code>ORDER BY</code>는 <strong>출력 순서</strong>다.</p></blockquote><h2 id=순위-rank--dense_rank--row_number>순위: RANK / DENSE_RANK / ROW_NUMBER<a hidden class=anchor aria-hidden=true href=#순위-rank--dense_rank--row_number>#</a></h2><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-sql data-lang=sql><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> BillingCountry,
+</span></span><span style=display:flex><span>       CustomerId,
+</span></span><span style=display:flex><span>       ROUND(<span style=color:#66d9ef>SUM</span>(Total), <span style=color:#ae81ff>2</span>) <span style=color:#66d9ef>AS</span> spent,
+</span></span><span style=display:flex><span>       RANK() OVER (
+</span></span><span style=display:flex><span>           PARTITION <span style=color:#66d9ef>BY</span> BillingCountry
+</span></span><span style=display:flex><span>           <span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> <span style=color:#66d9ef>SUM</span>(Total) <span style=color:#66d9ef>DESC</span>
+</span></span><span style=display:flex><span>       ) <span style=color:#66d9ef>AS</span> country_rank
+</span></span><span style=display:flex><span><span style=color:#66d9ef>FROM</span> invoices
+</span></span><span style=display:flex><span><span style=color:#66d9ef>GROUP</span> <span style=color:#66d9ef>BY</span> BillingCountry, CustomerId;
+</span></span></code></pre></div><table><thead><tr><th>함수</th><th>동점 처리</th></tr></thead><tbody><tr><td><code>ROW_NUMBER</code></td><td>동점이어도 1,2,3 순서대로</td></tr><tr><td><code>RANK</code></td><td>동점은 같은 순위, 다음 순위는 건너뜀(1,1,3)</td></tr><tr><td><code>DENSE_RANK</code></td><td>동점은 같은 순위, 건너뛰지 않음(1,1,2) [보강]</td></tr></tbody></table><h2 id=누적-합계와-프레임>누적 합계와 프레임<a hidden class=anchor aria-hidden=true href=#누적-합계와-프레임>#</a></h2><p><code>SUM(...) OVER ()</code>는 전체 합계를 모든 행에 붙이고, <code>ORDER BY</code>와 프레임을 주면 <strong>누적 합계</strong>가 된다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-sql data-lang=sql><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> InvoiceId, InvoiceDate, Total,
+</span></span><span style=display:flex><span>       ROUND(<span style=color:#66d9ef>SUM</span>(Total) OVER (), <span style=color:#ae81ff>2</span>) <span style=color:#66d9ef>AS</span> grand_total,
+</span></span><span style=display:flex><span>       ROUND(<span style=color:#66d9ef>SUM</span>(Total) OVER (
+</span></span><span style=display:flex><span>           <span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> InvoiceDate
+</span></span><span style=display:flex><span>           <span style=color:#66d9ef>ROWS</span> <span style=color:#66d9ef>BETWEEN</span> UNBOUNDED PRECEDING <span style=color:#66d9ef>AND</span> <span style=color:#66d9ef>CURRENT</span> <span style=color:#66d9ef>ROW</span>
+</span></span><span style=display:flex><span>       ), <span style=color:#ae81ff>2</span>) <span style=color:#66d9ef>AS</span> running_total
+</span></span><span style=display:flex><span><span style=color:#66d9ef>FROM</span> invoices
+</span></span><span style=display:flex><span><span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> InvoiceDate;
+</span></span></code></pre></div><p>프레임 용어:</p><table><thead><tr><th>표현</th><th>뜻</th></tr></thead><tbody><tr><td><code>UNBOUNDED PRECEDING</code></td><td>범위의 맨 처음</td></tr><tr><td><code>UNBOUNDED FOLLOWING</code></td><td>범위의 맨 끝</td></tr><tr><td><code>CURRENT ROW</code></td><td>지금 계산 중인 행</td></tr></tbody></table><p><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> = <strong>&ldquo;처음부터 지금 행까지&rdquo;</strong>. 그래서 누적이 된다.</p><blockquote><p><strong>함정</strong> <code>OVER()</code>가 값을 올리는 함수인 줄 알았다. <code>OVER</code>는 계산 <strong>범위</strong>를 정할 뿐이다. 비어 있으면 표 전체가 범위다.</p></blockquote><h2 id=first_value--last_value>FIRST_VALUE / LAST_VALUE<a hidden class=anchor aria-hidden=true href=#first_value--last_value>#</a></h2><p>범위의 첫 값·끝 값을 가져온다. <code>LAST_VALUE</code>는 기본 프레임이 &ldquo;현재 행까지"라서 <strong>프레임을 끝까지 늘려야</strong> 원하는 값이 나온다. [보강]</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-sql data-lang=sql><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> InvoiceId, BillingCountry, Total,
+</span></span><span style=display:flex><span>       FIRST_VALUE(Total) OVER (
+</span></span><span style=display:flex><span>           PARTITION <span style=color:#66d9ef>BY</span> BillingCountry <span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> Total
+</span></span><span style=display:flex><span>           <span style=color:#66d9ef>ROWS</span> <span style=color:#66d9ef>BETWEEN</span> UNBOUNDED PRECEDING <span style=color:#66d9ef>AND</span> UNBOUNDED FOLLOWING
+</span></span><span style=display:flex><span>       ) <span style=color:#66d9ef>AS</span> country_min,
+</span></span><span style=display:flex><span>       LAST_VALUE(Total) OVER (
+</span></span><span style=display:flex><span>           PARTITION <span style=color:#66d9ef>BY</span> BillingCountry <span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> Total
+</span></span><span style=display:flex><span>           <span style=color:#66d9ef>ROWS</span> <span style=color:#66d9ef>BETWEEN</span> UNBOUNDED PRECEDING <span style=color:#66d9ef>AND</span> UNBOUNDED FOLLOWING
+</span></span><span style=display:flex><span>       ) <span style=color:#66d9ef>AS</span> country_max
+</span></span><span style=display:flex><span><span style=color:#66d9ef>FROM</span> invoices;
+</span></span></code></pre></div><h2 id=lag--lead-이전다음-행-보기>LAG / LEAD: 이전·다음 행 보기<a hidden class=anchor aria-hidden=true href=#lag--lead-이전다음-행-보기>#</a></h2><p><code>LAG</code>는 이전 행, <code>LEAD</code>는 다음 행의 값을 가져온다. 시계열의 <strong>전월 대비(MoM)</strong> 비교에 쓴다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-sql data-lang=sql><span style=display:flex><span><span style=color:#66d9ef>WITH</span> monthly <span style=color:#66d9ef>AS</span> (
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>SELECT</span> strftime(<span style=color:#e6db74>&#39;%Y-%m&#39;</span>, InvoiceDate) <span style=color:#66d9ef>AS</span> ym, <span style=color:#66d9ef>SUM</span>(Total) <span style=color:#66d9ef>AS</span> revenue
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>FROM</span> invoices
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>GROUP</span> <span style=color:#66d9ef>BY</span> ym
+</span></span><span style=display:flex><span>)
+</span></span><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> ym,
+</span></span><span style=display:flex><span>       revenue,
+</span></span><span style=display:flex><span>       LAG(revenue) OVER (<span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> ym)                 <span style=color:#66d9ef>AS</span> prev_revenue,
+</span></span><span style=display:flex><span>       revenue <span style=color:#f92672>-</span> LAG(revenue) OVER (<span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> ym)       <span style=color:#66d9ef>AS</span> mom_diff
+</span></span><span style=display:flex><span><span style=color:#66d9ef>FROM</span> monthly;
+</span></span></code></pre></div><p><code>strftime('%Y-%m', 날짜)</code>는 SQLite에서 날짜를 연-월 문자열로 바꾸는 함수다(MariaDB는 <code>DATE_FORMAT</code>).</p><h2 id=분포-percent_rank--cume_dist--ntile>분포: PERCENT_RANK / CUME_DIST / NTILE<a hidden class=anchor aria-hidden=true href=#분포-percent_rank--cume_dist--ntile>#</a></h2><table><thead><tr><th>함수</th><th>의미</th></tr></thead><tbody><tr><td><code>PERCENT_RANK</code></td><td>순위를 0~1 사이 비율로</td></tr><tr><td><code>CUME_DIST</code></td><td>현재 행까지의 누적 비율</td></tr><tr><td><code>NTILE(n)</code></td><td>데이터를 n개 구간으로 균등 분할</td></tr></tbody></table><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-sql data-lang=sql><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> CustomerId,
+</span></span><span style=display:flex><span>       ROUND(<span style=color:#66d9ef>SUM</span>(Total), <span style=color:#ae81ff>2</span>)                                  <span style=color:#66d9ef>AS</span> spent,
+</span></span><span style=display:flex><span>       ROUND(PERCENT_RANK() OVER (<span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> <span style=color:#66d9ef>SUM</span>(Total)), <span style=color:#ae81ff>3</span>)   <span style=color:#66d9ef>AS</span> pct_rank,
+</span></span><span style=display:flex><span>       NTILE(<span style=color:#ae81ff>4</span>) OVER (<span style=color:#66d9ef>ORDER</span> <span style=color:#66d9ef>BY</span> <span style=color:#66d9ef>SUM</span>(Total))                   <span style=color:#66d9ef>AS</span> quartile
+</span></span><span style=display:flex><span><span style=color:#66d9ef>FROM</span> invoices
+</span></span><span style=display:flex><span><span style=color:#66d9ef>GROUP</span> <span style=color:#66d9ef>BY</span> CustomerId;
+</span></span></code></pre></div><h2 id=rollup--cube--grouping-sets>ROLLUP · CUBE · GROUPING SETS<a hidden class=anchor aria-hidden=true href=#rollup--cube--grouping-sets>#</a></h2><p>그룹 함수는 <strong>소계·합계 행까지 한 번에</strong> 만든다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>ROLLUP(a, b)         = 계층형 소계: (a,b) → (a) → 전체
+</span></span><span style=display:flex><span>CUBE(a, b)           = 가능한 모든 조합
+</span></span><span style=display:flex><span>GROUPING SETS(...)   = 내가 지정한 레벨만
+</span></span></code></pre></div><p>SQLite는 이 구문이 없어서 <code>UNION ALL</code>과 <code>NULL</code>로 흉내 낸다. <code>NULL</code> 열은 &ldquo;그 기준은 무시하고 집계했다"는 표시다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-sql data-lang=sql><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> BillingCountry, <span style=color:#66d9ef>NULL</span> <span style=color:#66d9ef>AS</span> BillingCity, <span style=color:#66d9ef>SUM</span>(Total) <span style=color:#66d9ef>AS</span> revenue
+</span></span><span style=display:flex><span><span style=color:#66d9ef>FROM</span> invoices <span style=color:#66d9ef>GROUP</span> <span style=color:#66d9ef>BY</span> BillingCountry
+</span></span><span style=display:flex><span><span style=color:#66d9ef>UNION</span> <span style=color:#66d9ef>ALL</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> <span style=color:#66d9ef>NULL</span>, <span style=color:#66d9ef>NULL</span>, <span style=color:#66d9ef>SUM</span>(Total) <span style=color:#66d9ef>FROM</span> invoices;
+</span></span></code></pre></div><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(다른 DBMS 문법을 설명하기 위한 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-sql data-lang=sql><span style=display:flex><span><span style=color:#75715e>-- MariaDB/MySQL/Oracle 등
+</span></span></span><span style=display:flex><span><span style=color:#66d9ef>SELECT</span> Genre, MediaType, <span style=color:#66d9ef>SUM</span>(Sales) <span style=color:#66d9ef>AS</span> total_sales
+</span></span><span style=display:flex><span><span style=color:#66d9ef>FROM</span> SalesData
+</span></span><span style=display:flex><span><span style=color:#66d9ef>GROUP</span> <span style=color:#66d9ef>BY</span> <span style=color:#66d9ef>ROLLUP</span> (Genre, MediaType);
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 흉내 낸 <code>UNION ALL</code>의 <code>NULL</code>을 데이터 누락으로 오해했다. 집계 기준을 <strong>일부러 비운 것</strong>이다.</p></blockquote><blockquote><p>출처: 내 글 — PARTITION BY·RANK, OVER·누적 합계, 윈도우 프레임·FIRST/LAST/LAG/LEAD, PERCENT_RANK·NTILE, ROLLUP/CUBE/GROUPING SETS, 월별 누적·전월 대비(2026-06-12), 윈도우 함수 가이드(2026-06-14·15). 보강: DENSE_RANK, LAST_VALUE 프레임 주의(코드 실행 검증).</p></blockquote><h2 id=총평>총평<a hidden class=anchor aria-hidden=true href=#총평>#</a></h2><ul><li><p><strong>이 글의 한 줄:</strong> 행은 그대로 두고 계산 범위만 연다</p></li><li><p><strong>내가 틀린 곳:</strong> PARTITION BY가 표를 실제로 쪼갠다고 생각했다. / ORDER BY가 두 곳에 나온다.</p></li><li><p><strong>이어서:</strong> <a href=/learning/sql-ref-09-design-constraints/>한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화</a></p></li><li><p>이전 글: <a href=/learning/sql-ref-07-set-cte/>결과표끼리 계산한다 — 집합 연산자와 재귀 CTE</a></p></li><li><p>다음 글: <a href=/learning/sql-ref-09-design-constraints/>한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화</a></p></li><li><p>연재 안내: <a href=/learning/sql-ref-00-hub/>SQL과 데이터베이스를 한 권으로 — 내가 틀린 곳 중심의 레퍼런스</a></p></li></ul></div><footer class=post-footer><ul class=post-tags><li><a href=https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/>레퍼런스북</a></li><li><a href=https://Han-think.github.io/tags/sql/>Sql</a></li><li><a href=https://Han-think.github.io/tags/%EC%9C%88%EB%8F%84%EC%9A%B0-%ED%95%A8%EC%88%98/>윈도우 함수</a></li></ul><nav class=paginav><a class=prev href=https://Han-think.github.io/learning/sql-ref-09-design-constraints/><span class=title>« Prev</span>
+<span>한 사실은 한 곳에서 책임진다 — 설계·제약조건·정규화</span>
+</a><a class=next href=https://Han-think.github.io/learning/2026-10-16-am-daily/><span class=title>Next »</span>
+<span>오전 학습 | 오프라인 평가와 데이터셋 구분: RAG 실험 버전 관리</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://Han-think.github.io/>Han-think Blog</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10)),menu.onscroll=function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)}}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var t=this.getAttribute("href").substr(1);window.matchMedia("(prefers-reduced-motion: reduce)").matches?document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView():document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView({behavior:"smooth"}),t==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${t}`)})})</script><script>var toplink=document.getElementById("top-link");window.onscroll=function(){const e=window.innerHeight;document.body.scrollTop>e||document.documentElement.scrollTop>e?toplink.classList.remove("hidden"):toplink.classList.add("hidden")}</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script></body></html>

@@ -1,556 +1,61 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다 | Han-think Blog</title>
-<meta name="keywords" content="레퍼런스북, 프로젝트, 작은 도구를 만들고 나누기">
-<meta name="description" content="배포는 접근성을 높이는 일이다. DailyLog는 &#34;복잡한 자동 발행 파이프라인 말고, &#39;오늘 뭐 했지&#39;를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다.">
-<meta name="author" content="">
-<link rel="canonical" href="https://Han-think.github.io/learning/cases-ref-05-tools-distribution/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://Han-think.github.io/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#1f3345">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/cases-ref-05-tools-distribution/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-
-<script>
-  (function () {
-    var saved = window.localStorage.getItem('hanthink-scene');
-    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
-  }());
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
-    if (!button) return;
-    button.classList.add('scene-toggle-header');
-    button.removeAttribute('accesskey');
-    button.removeAttribute('title');
-    button.setAttribute('aria-label', '장면 전환');
-    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
-    var label = button.querySelector('[data-scene-label]');
-    var icon = button.querySelector('.scene-icon');
-
-    function sync() {
-      var cyber = document.documentElement.dataset.scene === 'cyber';
-      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
-      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
-      if (icon) icon.textContent = cyber ? '⌁' : '☼';
-    }
-
-    button.addEventListener('click', function (event) {
-      if (button.id === 'theme-toggle') {
-        event.stopImmediatePropagation();
-      }
-      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
-      document.documentElement.dataset.scene = next;
-      window.localStorage.setItem('hanthink-scene', next);
-      sync();
-    });
-    sync();
-  });
-</script>
-
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
-      <script>
-        var doNotTrack = false;
-        if ( true ) {
-          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
-          var doNotTrack = (dnt == "1" || dnt == "yes");
-        }
-        if (!doNotTrack) {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9YN1SZZ1G8');
-        }
-      </script><meta property="og:url" content="https://Han-think.github.io/learning/cases-ref-05-tools-distribution/">
-  <meta property="og:site_name" content="Han-think Blog">
-  <meta property="og:title" content="작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다">
-  <meta property="og:description" content="배포는 접근성을 높이는 일이다. DailyLog는 &#34;복잡한 자동 발행 파이프라인 말고, &#39;오늘 뭐 했지&#39;를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다.">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="learning">
-    <meta property="article:published_time" content="2026-11-07T00:00:00+00:00">
-    <meta property="article:modified_time" content="2026-11-07T00:00:00+00:00">
-    <meta property="article:tag" content="레퍼런스북">
-    <meta property="article:tag" content="프로젝트">
-    <meta property="article:tag" content="작은 도구를 만들고 나누기">
-
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다">
-  <meta name="twitter:description" content="배포는 접근성을 높이는 일이다. DailyLog는 &#34;복잡한 자동 발행 파이프라인 말고, &#39;오늘 뭐 했지&#39;를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "학습 기록",
-      "item": "https://Han-think.github.io/learning/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다",
-      "item": "https://Han-think.github.io/learning/cases-ref-05-tools-distribution/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다",
-  "name": "작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다",
-  "description": "배포는 접근성을 높이는 일이다. DailyLog는 \"복잡한 자동 발행 파이프라인 말고, '오늘 뭐 했지'를 가볍게 남기는 가장 단순한 도구\"로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다.",
-  "keywords": [
-    "레퍼런스북", "프로젝트", "작은 도구를 만들고 나누기"
-  ],
-  "articleBody": "목차 사례 배포를 다시 정의하다 프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다 공개 전 점검: 내 흔적을 남기지 않는다 버전과 문서가 한 묶음이다 이 사례에서 가져갈 것 총평 사례 도구 용도 특징 LearningLog Kit 학습 노트를 블로그 글로 만들고 안전하게 발행하는 파이프라인 초안 → 검토 → 승인 → 발행. 안전장치가 핵심 DailyLog Kit 하루 메모를 카테고리별 포인트로 정리(텍스트 브이로그) 로컬에만 정리, 발행 없음. LLM(Gemini/Ollama) 없이 양식 채우기 모드도 classmap 작은 파이썬 패키지 GitHub → 태그 → 빌드 → PyPI 배포 연습(1.5) DailyLog는 “복잡한 자동 발행 파이프라인 말고, ‘오늘 뭐 했지’를 가볍게 남기는 가장 단순한 도구\"로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다. 공개 가능한 글을 다루는 도구와 개인 기록 도구를 섞지 않는다.\n배포를 다시 정의하다 함정 “배포\"를 큰 제품 출시로만 생각해서, 작은 개인 도구는 배포가 사치라고 여겼다. 배포는 코드를 다른 사람이 쉽게 실행하고 이해할 수 있도록 구조화해서 제공하는 과정이다. 핵심은 접근성이다.\n배포는 단계가 있다.\n로컬 ZIP으로 동료와 공유 → GitHub 저장소(버전 관리, 릴리스) → PyPI(pip install) → (필요하면) 앱·서비스 작은 도구는 ZIP 한 개와 README만으로도 가치를 줄 수 있다. 단계를 올리는 것은 필요해질 때 한다.\n사용자 친화적인 설계: 기본값 함정 “사용자 친화적\"을 보기 좋은 화면이나 기능이 많은 것으로 이해했다. pandas.read_csv()의 매개변수가 너무 많아 막막했던 경험을 떠올리면, 좋은 도구는 필수 입력은 최소로 하고 기본값을 잘 정해 대부분의 경우를 한 줄로 끝내며, 특수한 경우에만 옵션을 연다.\ndef summarize_notes(text, mode=\"form\", model=None, output_dir=\"output\"): \"\"\"기본값만으로 동작한다: LLM이 없어도(mode='form') 빈 양식을 만든다.\"\"\" if mode not in {\"form\", \"gemini\", \"ollama\"}: raise ValueError(f\"unknown mode: {mode}\") if mode != \"form\" and not model: raise ValueError(\"LLM 모드에는 model이 필요하다\") return {\"mode\": mode, \"model\": model, \"output_dir\": output_dir, \"chars\": len(text)} assert summarize_notes(\"오늘 공부함\")[\"mode\"] == \"form\" # 인자 하나로 동작 assert summarize_notes(\"오늘\", mode=\"ollama\", model=\"llama\")[\"model\"] == \"llama\" # 필요할 때만 옵션 try: summarize_notes(\"오늘\", mode=\"ollama\") # 필요한 값이 빠지면 분명히 알려 준다 raised = False except ValueError: raised = True assert raised “LLM이 없어도 바로 쓸 수 있게” 만든 것이 DailyLog의 포인트였다. 의존성을 줄이면 시작이 쉬워진다.\n프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다 프로젝트 폴더에 .venv와 모델 파일까지 들어 있으면 코드 자체가 매우 커 보이고, 모델이 너무 커서 업로드도 어렵다.\n원칙 source는 보존하고 runtime artifact는 재생성한다. 모델 weight나 .venv는 소스 코드와 성격이 다르다. 모델 파일을 저장소에 넣지 않아도 “어떤 모델을 어떤 런타임으로 실행했는지\"를 기록하면 재현에 필요한 핵심이 남는다. 의존성은 manifest(requirements/pyproject/lock)와 README로 환경을 재생성한다.\nimport fnmatch EXCLUDE = [\".venv/*\", \"__pycache__/*\", \"*.gguf\", \"*.safetensors\", \"*.pt\", \"models/*\", \".env\", \"*.zip\", \"output/*\"] def classify(path): return \"runtime/제외\" if any(fnmatch.fnmatch(path, pat) for pat in EXCLUDE) else \"source/보존\" files = [\"main.py\", \"README.md\", \"pyproject.toml\", \"uv.lock\", \".venv/lib/x.py\", \"models/q4.gguf\", \".env\", \"output/2026-10-30.md\"] res = {f: classify(f) for f in files} assert res[\"main.py\"] == res[\"pyproject.toml\"] == res[\"uv.lock\"] == \"source/보존\" assert res[\".venv/lib/x.py\"] == res[\"models/q4.gguf\"] == res[\".env\"] == res[\"output/2026-10-30.md\"] == \"runtime/제외\" def build_manifest(files): \"\"\"배포 ZIP에 넣을 파일 목록\"\"\" return sorted(f for f in files if classify(f) == \"source/보존\") assert build_manifest(files) == [\"README.md\", \"main.py\", \"pyproject.toml\", \"uv.lock\"] 환경과 모델까지 통째로 묶으면 현재 상태를 그대로 보존하기 쉽지만 용량이 커지고 플랫폼에 종속된다. 가벼운 쪽(소스 + 의존성 + 모델·런타임 메타데이터)이 재현 가능하다. 또 임시 파일은 성공·실패와 무관하게 정리(finally)한다.\n공개 전 점검: 내 흔적을 남기지 않는다 배포물이 공개되면 되돌리기 어렵다. 공개 전에 훑는 것:\n항목 점검 개인 절대 경로 설정·문서·스크립트에 내 컴퓨터의 사용자 폴더 경로가 있는가 비밀 값 API 키, 토큰, .env(1.6) 개인 정보 이름, 연락처, 내부 URL 원본·대용량 강의 자료, 데이터, 모델 허용 목록 기본은 전부 무시하고 올릴 것만 허용(allowlist) import re USER_DIR = \"Us\" + \"ers\" # 예시를 만들려고 조각을 이어 붙인다 PATTERNS = { \"windows_user_path\": re.compile(r\"[A-Za-z]:\\\\\" + USER_DIR + r\"\\\\[^\\\\\\s\\\"']+\"), \"secret_like_value\": re.compile(r\"(?i)(?:api[_-]?key|token|secret)\\s*[:=]\\s*[\\\"']?[A-Za-z0-9_\\-]{16,}\"), } def scan(text): return sorted(name for name, pat in PATTERNS.items() if pat.search(text)) clean = \"설정은 환경 변수에서 읽는다. LLM_API_KEY를 .env에 둔다.\" fake_path = \"C:\" + \"\\\\\" + USER_DIR + \"\\\\\" + \"someone\" + \"\\\\\" + \"kit\" # 진짜 경로가 아닌 예시 fake_value = \"API\" + \"_KEY\" + ' = \"' + \"x\" * 20 + '\"' # 진짜 키가 아닌 예시 leaky = f'ROOT = \"{fake_path}\"\\n{fake_value}' assert scan(clean) == [] assert scan(leaky) == [\"secret_like_value\", \"windows_user_path\"] 함정 공개 저장소를 정리해서 다시 올렸지만 이전 릴리스(태그)에는 내 개인 경로가 그대로 남아 있었다. 공개된 과거 버전은 새로 고쳐도 지워지지 않는다. 그래서 공개 전에 훑는 단계를 두고, 한 번 나간 것은 노출됐다고 가정한다(1.6). 개인 글 저장소는 허용 목록 방식(* 전부 무시, 올릴 것만 !)과 커밋 전 훅으로 실수로 올리는 것을 구조적으로 막았다.\n버전과 문서가 한 묶음이다 도구를 고치면 버전, 변경 이력, README, 다운로드 파일이 함께 갱신되어야 한다. 한쪽만 고치면 사용자는 무엇이 최신인지 알 수 없다. 이전 버전의 배포 파일(ZIP)이 남아 있으면 지울지, 보존할지를 의식적으로 정한다(1.5의 버전 일치).\n이 사례에서 가져갈 것 역할을 나눈다(공개 가능한 글 vs 개인 기록). 배포는 접근성을 높이는 일 — ZIP + README로 시작해도 된다. 기본값으로 시작이 쉽게, 옵션은 필요할 때만. 소스는 보존, 실행 산물은 재생성. 모델·.venv·비밀은 저장소 밖. 공개 전에 경로·비밀·개인정보를 훑는다. 나간 것은 지워지지 않는다. 버전·문서·배포 파일을 함께 갱신한다. 출처: 내 글 — LearningLog Kit(2026-05-30), DailyLog Kit(2026-06-09), classmap 프로젝트 릴리스(2026-07-16), 로컬 도구 배포 설계(2026-07), 파이썬 패키지 배포 환경(2026-07-16). 내 노트 — 런타임·모델 자산·프로젝트 위생(2026-09-14), 개인 파이프라인을 내부 데이터로(2026-06-16). 내 작업 기록 — 공개 키트 정리와 허용 목록 저장소(2026-10). 보강: 소스/산물 분류, 공개 전 스캔, 기본값 설계(코드 실행 검증).\n총평 이 글의 한 줄: 배포는 접근성을 높이는 일이다\n내가 틀린 곳: “배포\"를 큰 제품 출시로만 생각해서, 작은 개인 도구는 배포가 사치라고 여겼다. / “사용자 친화적\"을 보기 좋은 화면이나 기능이 많은 것으로 이해했다.\n이어서: 프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다\n이전 글: 그린존: 범위를 좁히고 경계를 긋는다 — 제안, 근거, 선택을 나눈다\n다음 글: 프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다\n연재 안내: 프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
-  "wordCount" : "900",
-  "inLanguage": "en",
-  "datePublished": "2026-11-07T00:00:00Z",
-  "dateModified": "2026-11-07T00:00:00Z",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://Han-think.github.io/learning/cases-ref-05-tools-distribution/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Han-think Blog",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://Han-think.github.io/favicon.svg"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
-                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
-                    height="26">Han-think Blog</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="https://Han-think.github.io/learning/" title="학습 로그">
-                    <span>학습 로그</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/projects/" title="프로젝트">
-                    <span>프로젝트</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/dev/" title="개인 개발">
-                    <span>개인 개발</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/personal/" title="개인 기록">
-                    <span>개인 기록</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
-                    <span>AI 칼럼</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/search/" title="검색">
-                    <span>검색</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다
-    </h1>
-    <div class="post-description">
-      배포는 접근성을 높이는 일이다. DailyLog는 &#34;복잡한 자동 발행 파이프라인 말고, &#39;오늘 뭐 했지&#39;를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다.
-    </div>
-    <div class="post-meta">
-
-<span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>5 min</span>
-
-</div>
-  </header> 
-  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
-<ul>
-<li><a href="#%EC%82%AC%EB%A1%80">사례</a></li>
-<li><a href="#%EB%B0%B0%ED%8F%AC%EB%A5%BC-%EB%8B%A4%EC%8B%9C-%EC%A0%95%EC%9D%98%ED%95%98%EB%8B%A4">배포를 다시 정의하다</a></li>
-<li><a href="#%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%9C%84%EC%83%9D-%EC%86%8C%EC%8A%A4%EB%8A%94-%EB%B3%B4%EC%A1%B4%ED%95%98%EA%B3%A0-%EC%8B%A4%ED%96%89-%EC%82%B0%EB%AC%BC%EC%9D%80-%EC%9E%AC%EC%83%9D%EC%84%B1%ED%95%9C%EB%8B%A4">프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다</a></li>
-<li><a href="#%EA%B3%B5%EA%B0%9C-%EC%A0%84-%EC%A0%90%EA%B2%80-%EB%82%B4-%ED%9D%94%EC%A0%81%EC%9D%84-%EB%82%A8%EA%B8%B0%EC%A7%80-%EC%95%8A%EB%8A%94%EB%8B%A4">공개 전 점검: 내 흔적을 남기지 않는다</a></li>
-<li><a href="#%EB%B2%84%EC%A0%84%EA%B3%BC-%EB%AC%B8%EC%84%9C%EA%B0%80-%ED%95%9C-%EB%AC%B6%EC%9D%8C%EC%9D%B4%EB%8B%A4">버전과 문서가 한 묶음이다</a></li>
-<li><a href="#%EC%9D%B4-%EC%82%AC%EB%A1%80%EC%97%90%EC%84%9C-%EA%B0%80%EC%A0%B8%EA%B0%88-%EA%B2%83">이 사례에서 가져갈 것</a></li>
-<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
-</ul>
-<h2 id="사례">사례<a hidden class="anchor" aria-hidden="true" href="#사례">#</a></h2>
-<table>
-	<thead>
-			<tr>
-					<th>도구</th>
-					<th>용도</th>
-					<th>특징</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><strong>LearningLog Kit</strong></td>
-					<td>학습 노트를 블로그 글로 만들고 <strong>안전하게 발행</strong>하는 파이프라인</td>
-					<td>초안 → 검토 → 승인 → 발행. 안전장치가 핵심</td>
-			</tr>
-			<tr>
-					<td><strong>DailyLog Kit</strong></td>
-					<td>하루 메모를 <strong>카테고리별 포인트</strong>로 정리(텍스트 브이로그)</td>
-					<td><strong>로컬에만</strong> 정리, 발행 없음. LLM(Gemini/Ollama) 없이 <strong>양식 채우기</strong> 모드도</td>
-			</tr>
-			<tr>
-					<td><strong>classmap</strong></td>
-					<td>작은 파이썬 패키지</td>
-					<td>GitHub → 태그 → 빌드 → <strong>PyPI</strong> 배포 연습(<a href="/learning/env-ref-05-packaging-pypi/">1.5</a>)</td>
-			</tr>
-	</tbody>
-</table>
-<blockquote>
-<p>DailyLog는 &ldquo;복잡한 자동 발행 파이프라인 말고, <strong>&lsquo;오늘 뭐 했지&rsquo;를 가볍게 남기는</strong> 가장 단순한 도구&quot;로 만들었고, <strong>블로그에 올릴 글은 LearningLog Kit</strong>이 맡도록 <strong>역할을 나눴다.</strong> 공개 가능한 글을 다루는 도구와 개인 기록 도구를 섞지 않는다.</p>
-</blockquote>
-<h2 id="배포를-다시-정의하다">배포를 다시 정의하다<a hidden class="anchor" aria-hidden="true" href="#배포를-다시-정의하다">#</a></h2>
-<blockquote>
-<p><strong>함정</strong> &ldquo;배포&quot;를 큰 제품 출시로만 생각해서, 작은 개인 도구는 <strong>배포가 사치</strong>라고 여겼다. 배포는 <strong>코드를 다른 사람이 쉽게 실행하고 이해할 수 있도록 구조화해서 제공하는 과정</strong>이다. 핵심은 <strong>접근성</strong>이다.</p>
-</blockquote>
-<p>배포는 단계가 있다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>로컬 ZIP으로 동료와 공유 → GitHub 저장소(버전 관리, 릴리스) → PyPI(pip install) → (필요하면) 앱·서비스
-</span></span></code></pre></div><p>작은 도구는 <strong>ZIP 한 개와 README</strong>만으로도 가치를 줄 수 있다. 단계를 올리는 것은 <strong>필요해질 때</strong> 한다.</p>
-<h3 id="사용자-친화적인-설계-기본값">사용자 친화적인 설계: 기본값<a hidden class="anchor" aria-hidden="true" href="#사용자-친화적인-설계-기본값">#</a></h3>
-<blockquote>
-<p><strong>함정</strong> &ldquo;사용자 친화적&quot;을 <strong>보기 좋은 화면</strong>이나 <strong>기능이 많은 것</strong>으로 이해했다. <code>pandas.read_csv()</code>의 매개변수가 너무 많아 막막했던 경험을 떠올리면, 좋은 도구는 <strong>필수 입력은 최소</strong>로 하고 <strong>기본값을 잘 정해</strong> 대부분의 경우를 <strong>한 줄로</strong> 끝내며, <strong>특수한 경우에만</strong> 옵션을 연다.</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">summarize_notes</span>(text, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;form&#34;</span>, model<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>, output_dir<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;output&#34;</span>):
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;기본값만으로 동작한다: LLM이 없어도(mode=&#39;form&#39;) 빈 양식을 만든다.&#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> mode <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> {<span style="color:#e6db74">&#34;form&#34;</span>, <span style="color:#e6db74">&#34;gemini&#34;</span>, <span style="color:#e6db74">&#34;ollama&#34;</span>}:
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">ValueError</span>(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;unknown mode: </span><span style="color:#e6db74">{</span>mode<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> mode <span style="color:#f92672">!=</span> <span style="color:#e6db74">&#34;form&#34;</span> <span style="color:#f92672">and</span> <span style="color:#f92672">not</span> model:
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">ValueError</span>(<span style="color:#e6db74">&#34;LLM 모드에는 model이 필요하다&#34;</span>)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#34;mode&#34;</span>: mode, <span style="color:#e6db74">&#34;model&#34;</span>: model, <span style="color:#e6db74">&#34;output_dir&#34;</span>: output_dir, <span style="color:#e6db74">&#34;chars&#34;</span>: len(text)}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> summarize_notes(<span style="color:#e6db74">&#34;오늘 공부함&#34;</span>)[<span style="color:#e6db74">&#34;mode&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;form&#34;</span>                         <span style="color:#75715e"># 인자 하나로 동작</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> summarize_notes(<span style="color:#e6db74">&#34;오늘&#34;</span>, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;ollama&#34;</span>, model<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;llama&#34;</span>)[<span style="color:#e6db74">&#34;model&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;llama&#34;</span>  <span style="color:#75715e"># 필요할 때만 옵션</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">try</span>:
-</span></span><span style="display:flex;"><span>    summarize_notes(<span style="color:#e6db74">&#34;오늘&#34;</span>, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;ollama&#34;</span>)                                       <span style="color:#75715e"># 필요한 값이 빠지면 분명히 알려 준다</span>
-</span></span><span style="display:flex;"><span>    raised <span style="color:#f92672">=</span> <span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">except</span> <span style="color:#a6e22e">ValueError</span>:
-</span></span><span style="display:flex;"><span>    raised <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> raised
-</span></span></code></pre></div><blockquote>
-<p>&ldquo;LLM이 없어도 바로 쓸 수 있게&rdquo; 만든 것이 DailyLog의 포인트였다. <strong>의존성을 줄이면 시작이 쉬워진다.</strong></p>
-</blockquote>
-<h2 id="프로젝트-위생-소스는-보존하고-실행-산물은-재생성한다">프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다<a hidden class="anchor" aria-hidden="true" href="#프로젝트-위생-소스는-보존하고-실행-산물은-재생성한다">#</a></h2>
-<p>프로젝트 폴더에 <strong><code>.venv</code>와 모델 파일</strong>까지 들어 있으면 코드 자체가 매우 커 보이고, 모델이 너무 커서 업로드도 어렵다.</p>
-<blockquote>
-<p><strong>원칙</strong> <strong>source는 보존하고 runtime artifact는 재생성한다.</strong> 모델 weight나 <code>.venv</code>는 소스 코드와 성격이 다르다. 모델 파일을 저장소에 넣지 않아도 <strong>&ldquo;어떤 모델을 어떤 런타임으로 실행했는지&quot;를 기록</strong>하면 재현에 필요한 핵심이 남는다. 의존성은 <strong>manifest(<code>requirements</code>/<code>pyproject</code>/lock)와 README</strong>로 환경을 재생성한다.</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> fnmatch
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>EXCLUDE <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;.venv/*&#34;</span>, <span style="color:#e6db74">&#34;__pycache__/*&#34;</span>, <span style="color:#e6db74">&#34;*.gguf&#34;</span>, <span style="color:#e6db74">&#34;*.safetensors&#34;</span>, <span style="color:#e6db74">&#34;*.pt&#34;</span>, <span style="color:#e6db74">&#34;models/*&#34;</span>, <span style="color:#e6db74">&#34;.env&#34;</span>, <span style="color:#e6db74">&#34;*.zip&#34;</span>, <span style="color:#e6db74">&#34;output/*&#34;</span>]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">classify</span>(path):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;runtime/제외&#34;</span> <span style="color:#66d9ef">if</span> any(fnmatch<span style="color:#f92672">.</span>fnmatch(path, pat) <span style="color:#66d9ef">for</span> pat <span style="color:#f92672">in</span> EXCLUDE) <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;source/보존&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>files <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;main.py&#34;</span>, <span style="color:#e6db74">&#34;README.md&#34;</span>, <span style="color:#e6db74">&#34;pyproject.toml&#34;</span>, <span style="color:#e6db74">&#34;uv.lock&#34;</span>, <span style="color:#e6db74">&#34;.venv/lib/x.py&#34;</span>, <span style="color:#e6db74">&#34;models/q4.gguf&#34;</span>, <span style="color:#e6db74">&#34;.env&#34;</span>, <span style="color:#e6db74">&#34;output/2026-10-30.md&#34;</span>]
-</span></span><span style="display:flex;"><span>res <span style="color:#f92672">=</span> {f: classify(f) <span style="color:#66d9ef">for</span> f <span style="color:#f92672">in</span> files}
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> res[<span style="color:#e6db74">&#34;main.py&#34;</span>] <span style="color:#f92672">==</span> res[<span style="color:#e6db74">&#34;pyproject.toml&#34;</span>] <span style="color:#f92672">==</span> res[<span style="color:#e6db74">&#34;uv.lock&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;source/보존&#34;</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> res[<span style="color:#e6db74">&#34;.venv/lib/x.py&#34;</span>] <span style="color:#f92672">==</span> res[<span style="color:#e6db74">&#34;models/q4.gguf&#34;</span>] <span style="color:#f92672">==</span> res[<span style="color:#e6db74">&#34;.env&#34;</span>] <span style="color:#f92672">==</span> res[<span style="color:#e6db74">&#34;output/2026-10-30.md&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;runtime/제외&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">build_manifest</span>(files):
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;배포 ZIP에 넣을 파일 목록&#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> sorted(f <span style="color:#66d9ef">for</span> f <span style="color:#f92672">in</span> files <span style="color:#66d9ef">if</span> classify(f) <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;source/보존&#34;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> build_manifest(files) <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;README.md&#34;</span>, <span style="color:#e6db74">&#34;main.py&#34;</span>, <span style="color:#e6db74">&#34;pyproject.toml&#34;</span>, <span style="color:#e6db74">&#34;uv.lock&#34;</span>]
-</span></span></code></pre></div><p>환경과 모델까지 통째로 묶으면 <strong>현재 상태를 그대로 보존하기 쉽지만</strong> 용량이 커지고 <strong>플랫폼에 종속</strong>된다. 가벼운 쪽(소스 + 의존성 + 모델·런타임 메타데이터)이 <strong>재현 가능</strong>하다. 또 <strong>임시 파일은 성공·실패와 무관하게 정리</strong>(<code>finally</code>)한다.</p>
-<h2 id="공개-전-점검-내-흔적을-남기지-않는다">공개 전 점검: 내 흔적을 남기지 않는다<a hidden class="anchor" aria-hidden="true" href="#공개-전-점검-내-흔적을-남기지-않는다">#</a></h2>
-<p>배포물이 <strong>공개</strong>되면 되돌리기 어렵다. 공개 전에 훑는 것:</p>
-<table>
-	<thead>
-			<tr>
-					<th>항목</th>
-					<th>점검</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><strong>개인 절대 경로</strong></td>
-					<td>설정·문서·스크립트에 내 컴퓨터의 사용자 폴더 경로가 있는가</td>
-			</tr>
-			<tr>
-					<td><strong>비밀 값</strong></td>
-					<td>API 키, 토큰, <code>.env</code>(<a href="/learning/env-ref-06-secrets-env/">1.6</a>)</td>
-			</tr>
-			<tr>
-					<td><strong>개인 정보</strong></td>
-					<td>이름, 연락처, 내부 URL</td>
-			</tr>
-			<tr>
-					<td><strong>원본·대용량</strong></td>
-					<td>강의 자료, 데이터, 모델</td>
-			</tr>
-			<tr>
-					<td><strong>허용 목록</strong></td>
-					<td>기본은 <strong>전부 무시</strong>하고 올릴 것만 <strong>허용</strong>(allowlist)</td>
-			</tr>
-	</tbody>
-</table>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> re
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>USER_DIR <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Us&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;ers&#34;</span>                      <span style="color:#75715e"># 예시를 만들려고 조각을 이어 붙인다</span>
-</span></span><span style="display:flex;"><span>PATTERNS <span style="color:#f92672">=</span> {
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;windows_user_path&#34;</span>: re<span style="color:#f92672">.</span>compile(<span style="color:#e6db74">r</span><span style="color:#e6db74">&#34;[A-Za-z]:</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">+</span> USER_DIR <span style="color:#f92672">+</span> <span style="color:#e6db74">r</span><span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">[^</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">\s</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">&#39;]+&#34;</span>),
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;secret_like_value&#34;</span>: re<span style="color:#f92672">.</span>compile(<span style="color:#e6db74">r</span><span style="color:#e6db74">&#34;(?i)(?:api[_-]?key|token|secret)\s*[:=]\s*[</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">&#39;]?[A-Za-z0-9_\-]{16,}&#34;</span>),
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">scan</span>(text):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> sorted(name <span style="color:#66d9ef">for</span> name, pat <span style="color:#f92672">in</span> PATTERNS<span style="color:#f92672">.</span>items() <span style="color:#66d9ef">if</span> pat<span style="color:#f92672">.</span>search(text))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>clean <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;설정은 환경 변수에서 읽는다. LLM_API_KEY를 .env에 둔다.&#34;</span>
-</span></span><span style="display:flex;"><span>fake_path <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;C:&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">+</span> USER_DIR <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;someone&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;kit&#34;</span>        <span style="color:#75715e"># 진짜 경로가 아닌 예시</span>
-</span></span><span style="display:flex;"><span>fake_value <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;API&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;_KEY&#34;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39; = &#34;&#39;</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;x&#34;</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">20</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39;&#34;&#39;</span>                       <span style="color:#75715e"># 진짜 키가 아닌 예시</span>
-</span></span><span style="display:flex;"><span>leaky <span style="color:#f92672">=</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;ROOT = &#34;</span><span style="color:#e6db74">{</span>fake_path<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">{</span>fake_value<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> scan(clean) <span style="color:#f92672">==</span> []
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> scan(leaky) <span style="color:#f92672">==</span> [<span style="color:#e6db74">&#34;secret_like_value&#34;</span>, <span style="color:#e6db74">&#34;windows_user_path&#34;</span>]
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 공개 저장소를 <strong>정리해서 다시 올렸지만 이전 릴리스(태그)에는 내 개인 경로가 그대로</strong> 남아 있었다. 공개된 과거 버전은 <strong>새로 고쳐도 지워지지 않는다.</strong> 그래서 <strong>공개 전에</strong> 훑는 단계를 두고, 한 번 나간 것은 <strong>노출됐다고 가정</strong>한다(<a href="/learning/env-ref-06-secrets-env/">1.6</a>). 개인 글 저장소는 <strong>허용 목록 방식</strong>(<code>*</code> 전부 무시, 올릴 것만 <code>!</code>)과 <strong>커밋 전 훅</strong>으로 <strong>실수로 올리는 것</strong>을 구조적으로 막았다.</p>
-</blockquote>
-<h2 id="버전과-문서가-한-묶음이다">버전과 문서가 한 묶음이다<a hidden class="anchor" aria-hidden="true" href="#버전과-문서가-한-묶음이다">#</a></h2>
-<p>도구를 고치면 <strong>버전, 변경 이력, README, 다운로드 파일</strong>이 함께 갱신되어야 한다. 한쪽만 고치면 사용자는 <strong>무엇이 최신인지</strong> 알 수 없다. 이전 버전의 배포 파일(ZIP)이 남아 있으면 <strong>지울지, 보존할지</strong>를 의식적으로 정한다(1.5의 버전 일치).</p>
-<h2 id="이-사례에서-가져갈-것">이 사례에서 가져갈 것<a hidden class="anchor" aria-hidden="true" href="#이-사례에서-가져갈-것">#</a></h2>
-<ol>
-<li><strong>역할을 나눈다</strong>(공개 가능한 글 vs 개인 기록).</li>
-<li>배포는 <strong>접근성</strong>을 높이는 일 — ZIP + README로 시작해도 된다.</li>
-<li><strong>기본값</strong>으로 시작이 쉽게, 옵션은 필요할 때만.</li>
-<li><strong>소스는 보존, 실행 산물은 재생성.</strong> 모델·<code>.venv</code>·비밀은 저장소 밖.</li>
-<li><strong>공개 전에</strong> 경로·비밀·개인정보를 훑는다. 나간 것은 지워지지 않는다.</li>
-<li>버전·문서·배포 파일을 <strong>함께</strong> 갱신한다.</li>
-</ol>
-<blockquote>
-<p>출처: 내 글 — LearningLog Kit(2026-05-30), DailyLog Kit(2026-06-09), classmap 프로젝트 릴리스(2026-07-16), 로컬 도구 배포 설계(2026-07), 파이썬 패키지 배포 환경(2026-07-16). 내 노트 — 런타임·모델 자산·프로젝트 위생(2026-09-14), 개인 파이프라인을 내부 데이터로(2026-06-16). 내 작업 기록 — 공개 키트 정리와 허용 목록 저장소(2026-10). 보강: 소스/산물 분류, 공개 전 스캔, 기본값 설계(코드 실행 검증).</p>
-</blockquote>
-<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
-<ul>
-<li>
-<p><strong>이 글의 한 줄:</strong> 배포는 접근성을 높이는 일이다</p>
-</li>
-<li>
-<p><strong>내가 틀린 곳:</strong> &ldquo;배포&quot;를 큰 제품 출시로만 생각해서, 작은 개인 도구는 배포가 사치라고 여겼다. / &ldquo;사용자 친화적&quot;을 보기 좋은 화면이나 기능이 많은 것으로 이해했다.</p>
-</li>
-<li>
-<p><strong>이어서:</strong> <a href="/learning/cases-ref-06-project-template/">프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다</a></p>
-</li>
-<li>
-<p>이전 글: <a href="/learning/cases-ref-04-greenzone/">그린존: 범위를 좁히고 경계를 긋는다 — 제안, 근거, 선택을 나눈다</a></p>
-</li>
-<li>
-<p>다음 글: <a href="/learning/cases-ref-06-project-template/">프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다</a></p>
-</li>
-<li>
-<p>연재 안내: <a href="/learning/cases-ref-00-hub/">프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
-</li>
-</ul>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
-      <li><a href="https://Han-think.github.io/tags/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/">프로젝트</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EC%9E%91%EC%9D%80-%EB%8F%84%EA%B5%AC%EB%A5%BC-%EB%A7%8C%EB%93%A4%EA%B3%A0-%EB%82%98%EB%88%84%EA%B8%B0/">작은 도구를 만들고 나누기</a></li>
-    </ul>
-<nav class="paginav">
-  <a class="prev" href="https://Han-think.github.io/learning/cases-ref-01-overview/">
-    <span class="title">« Prev</span>
-    <span>사례 한눈에 — 네 가지 사례와 각각이 가르친 것</span>
-  </a>
-  <a class="next" href="https://Han-think.github.io/learning/cases-ref-00-hub/">
-    <span class="title">Next »</span>
-    <span>프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span>
-  </a>
-</nav>
-
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    window.onscroll = function () {
-        const scrollThreshold = window.innerHeight;
-        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
-            toplink.classList.remove("hidden");
-        } else {
-            toplink.classList.add("hidden");
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다 | Han-think Blog</title><meta name=keywords content="레퍼런스북,프로젝트,작은 도구를 만들고 나누기"><meta name=description content="배포는 접근성을 높이는 일이다. DailyLog는 &#34;복잡한 자동 발행 파이프라인 말고, '오늘 뭐 했지'를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다."><meta name=author content><link rel=canonical href=https://Han-think.github.io/learning/cases-ref-05-tools-distribution/><link crossorigin=anonymous href=/assets/css/stylesheet.css rel="preload stylesheet" as=style><link rel=icon href=https://Han-think.github.io/favicon.svg><link rel=icon type=image/png sizes=16x16 href=https://Han-think.github.io/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://Han-think.github.io/favicon-32x32.png><link rel=apple-touch-icon href=https://Han-think.github.io/apple-touch-icon.png><link rel=mask-icon href=https://Han-think.github.io/safari-pinned-tab.svg><meta name=theme-color content="#1f3345"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://Han-think.github.io/learning/cases-ref-05-tools-distribution/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel=stylesheet><script>(function(){var e=window.localStorage.getItem("hanthink-scene");document.documentElement.dataset.scene=e==="cyber"?"cyber":"maru"})(),document.addEventListener("DOMContentLoaded",function(){var t,n,e=document.querySelector("#theme-toggle")||document.querySelector("[data-scene-toggle]");if(!e)return;e.classList.add("scene-toggle-header"),e.removeAttribute("accesskey"),e.removeAttribute("title"),e.setAttribute("aria-label","장면 전환"),e.innerHTML='<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>',t=e.querySelector("[data-scene-label]"),n=e.querySelector(".scene-icon");function s(){var s=document.documentElement.dataset.scene==="cyber";e.setAttribute("aria-pressed",s?"true":"false"),t&&(t.textContent=s?"사이버 골목":"대청마루"),n&&(n.textContent=s?"⌁":"☼")}e.addEventListener("click",function(t){e.id==="theme-toggle"&&t.stopImmediatePropagation();var n=document.documentElement.dataset.scene==="cyber"?"maru":"cyber";document.documentElement.dataset.scene=n,window.localStorage.setItem("hanthink-scene",n),s()}),s()})</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script><script>var doNotTrack=!1,dnt=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack,doNotTrack=dnt=="1"||dnt=="yes";if(!doNotTrack){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","G-9YN1SZZ1G8")}</script><meta property="og:url" content="https://Han-think.github.io/learning/cases-ref-05-tools-distribution/"><meta property="og:site_name" content="Han-think Blog"><meta property="og:title" content="작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다"><meta property="og:description" content="배포는 접근성을 높이는 일이다. DailyLog는 &#34;복잡한 자동 발행 파이프라인 말고, '오늘 뭐 했지'를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다."><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="article:section" content="learning"><meta property="article:published_time" content="2026-11-07T00:00:00+00:00"><meta property="article:modified_time" content="2026-11-07T00:00:00+00:00"><meta property="article:tag" content="레퍼런스북"><meta property="article:tag" content="프로젝트"><meta property="article:tag" content="작은 도구를 만들고 나누기"><meta name=twitter:card content="summary"><meta name=twitter:title content="작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다"><meta name=twitter:description content="배포는 접근성을 높이는 일이다. DailyLog는 &#34;복잡한 자동 발행 파이프라인 말고, '오늘 뭐 했지'를 가볍게 남기는 가장 단순한 도구&#34;로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다."><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"학습 기록","item":"https://Han-think.github.io/learning/"},{"@type":"ListItem","position":2,"name":"작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다","item":"https://Han-think.github.io/learning/cases-ref-05-tools-distribution/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다","name":"작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다","description":"배포는 접근성을 높이는 일이다. DailyLog는 \"복잡한 자동 발행 파이프라인 말고, '오늘 뭐 했지'를 가볍게 남기는 가장 단순한 도구\"로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다.","keywords":["레퍼런스북","프로젝트","작은 도구를 만들고 나누기"],"articleBody":"목차 사례 배포를 다시 정의하다 프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다 공개 전 점검: 내 흔적을 남기지 않는다 버전과 문서가 한 묶음이다 이 사례에서 가져갈 것 총평 사례 도구 용도 특징 LearningLog Kit 학습 노트를 블로그 글로 만들고 안전하게 발행하는 파이프라인 초안 → 검토 → 승인 → 발행. 안전장치가 핵심 DailyLog Kit 하루 메모를 카테고리별 포인트로 정리(텍스트 브이로그) 로컬에만 정리, 발행 없음. LLM(Gemini/Ollama) 없이 양식 채우기 모드도 classmap 작은 파이썬 패키지 GitHub → 태그 → 빌드 → PyPI 배포 연습(1.5) DailyLog는 “복잡한 자동 발행 파이프라인 말고, ‘오늘 뭐 했지’를 가볍게 남기는 가장 단순한 도구\"로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다. 공개 가능한 글을 다루는 도구와 개인 기록 도구를 섞지 않는다.\n배포를 다시 정의하다 함정 “배포\"를 큰 제품 출시로만 생각해서, 작은 개인 도구는 배포가 사치라고 여겼다. 배포는 코드를 다른 사람이 쉽게 실행하고 이해할 수 있도록 구조화해서 제공하는 과정이다. 핵심은 접근성이다.\n배포는 단계가 있다.\n로컬 ZIP으로 동료와 공유 → GitHub 저장소(버전 관리, 릴리스) → PyPI(pip install) → (필요하면) 앱·서비스 작은 도구는 ZIP 한 개와 README만으로도 가치를 줄 수 있다. 단계를 올리는 것은 필요해질 때 한다.\n사용자 친화적인 설계: 기본값 함정 “사용자 친화적\"을 보기 좋은 화면이나 기능이 많은 것으로 이해했다. pandas.read_csv()의 매개변수가 너무 많아 막막했던 경험을 떠올리면, 좋은 도구는 필수 입력은 최소로 하고 기본값을 잘 정해 대부분의 경우를 한 줄로 끝내며, 특수한 경우에만 옵션을 연다.\ndef summarize_notes(text, mode=\"form\", model=None, output_dir=\"output\"): \"\"\"기본값만으로 동작한다: LLM이 없어도(mode='form') 빈 양식을 만든다.\"\"\" if mode not in {\"form\", \"gemini\", \"ollama\"}: raise ValueError(f\"unknown mode: {mode}\") if mode != \"form\" and not model: raise ValueError(\"LLM 모드에는 model이 필요하다\") return {\"mode\": mode, \"model\": model, \"output_dir\": output_dir, \"chars\": len(text)} assert summarize_notes(\"오늘 공부함\")[\"mode\"] == \"form\" # 인자 하나로 동작 assert summarize_notes(\"오늘\", mode=\"ollama\", model=\"llama\")[\"model\"] == \"llama\" # 필요할 때만 옵션 try: summarize_notes(\"오늘\", mode=\"ollama\") # 필요한 값이 빠지면 분명히 알려 준다 raised = False except ValueError: raised = True assert raised “LLM이 없어도 바로 쓸 수 있게” 만든 것이 DailyLog의 포인트였다. 의존성을 줄이면 시작이 쉬워진다.\n프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다 프로젝트 폴더에 .venv와 모델 파일까지 들어 있으면 코드 자체가 매우 커 보이고, 모델이 너무 커서 업로드도 어렵다.\n원칙 source는 보존하고 runtime artifact는 재생성한다. 모델 weight나 .venv는 소스 코드와 성격이 다르다. 모델 파일을 저장소에 넣지 않아도 “어떤 모델을 어떤 런타임으로 실행했는지\"를 기록하면 재현에 필요한 핵심이 남는다. 의존성은 manifest(requirements/pyproject/lock)와 README로 환경을 재생성한다.\nimport fnmatch EXCLUDE = [\".venv/*\", \"__pycache__/*\", \"*.gguf\", \"*.safetensors\", \"*.pt\", \"models/*\", \".env\", \"*.zip\", \"output/*\"] def classify(path): return \"runtime/제외\" if any(fnmatch.fnmatch(path, pat) for pat in EXCLUDE) else \"source/보존\" files = [\"main.py\", \"README.md\", \"pyproject.toml\", \"uv.lock\", \".venv/lib/x.py\", \"models/q4.gguf\", \".env\", \"output/2026-10-30.md\"] res = {f: classify(f) for f in files} assert res[\"main.py\"] == res[\"pyproject.toml\"] == res[\"uv.lock\"] == \"source/보존\" assert res[\".venv/lib/x.py\"] == res[\"models/q4.gguf\"] == res[\".env\"] == res[\"output/2026-10-30.md\"] == \"runtime/제외\" def build_manifest(files): \"\"\"배포 ZIP에 넣을 파일 목록\"\"\" return sorted(f for f in files if classify(f) == \"source/보존\") assert build_manifest(files) == [\"README.md\", \"main.py\", \"pyproject.toml\", \"uv.lock\"] 환경과 모델까지 통째로 묶으면 현재 상태를 그대로 보존하기 쉽지만 용량이 커지고 플랫폼에 종속된다. 가벼운 쪽(소스 + 의존성 + 모델·런타임 메타데이터)이 재현 가능하다. 또 임시 파일은 성공·실패와 무관하게 정리(finally)한다.\n공개 전 점검: 내 흔적을 남기지 않는다 배포물이 공개되면 되돌리기 어렵다. 공개 전에 훑는 것:\n항목 점검 개인 절대 경로 설정·문서·스크립트에 내 컴퓨터의 사용자 폴더 경로가 있는가 비밀 값 API 키, 토큰, .env(1.6) 개인 정보 이름, 연락처, 내부 URL 원본·대용량 강의 자료, 데이터, 모델 허용 목록 기본은 전부 무시하고 올릴 것만 허용(allowlist) import re USER_DIR = \"Us\" + \"ers\" # 예시를 만들려고 조각을 이어 붙인다 PATTERNS = { \"windows_user_path\": re.compile(r\"[A-Za-z]:\\\\\" + USER_DIR + r\"\\\\[^\\\\\\s\\\"']+\"), \"secret_like_value\": re.compile(r\"(?i)(?:api[_-]?key|token|secret)\\s*[:=]\\s*[\\\"']?[A-Za-z0-9_\\-]{16,}\"), } def scan(text): return sorted(name for name, pat in PATTERNS.items() if pat.search(text)) clean = \"설정은 환경 변수에서 읽는다. LLM_API_KEY를 .env에 둔다.\" fake_path = \"C:\" + \"\\\\\" + USER_DIR + \"\\\\\" + \"someone\" + \"\\\\\" + \"kit\" # 진짜 경로가 아닌 예시 fake_value = \"API\" + \"_KEY\" + ' = \"' + \"x\" * 20 + '\"' # 진짜 키가 아닌 예시 leaky = f'ROOT = \"{fake_path}\"\\n{fake_value}' assert scan(clean) == [] assert scan(leaky) == [\"secret_like_value\", \"windows_user_path\"] 함정 공개 저장소를 정리해서 다시 올렸지만 이전 릴리스(태그)에는 내 개인 경로가 그대로 남아 있었다. 공개된 과거 버전은 새로 고쳐도 지워지지 않는다. 그래서 공개 전에 훑는 단계를 두고, 한 번 나간 것은 노출됐다고 가정한다(1.6). 개인 글 저장소는 허용 목록 방식(* 전부 무시, 올릴 것만 !)과 커밋 전 훅으로 실수로 올리는 것을 구조적으로 막았다.\n버전과 문서가 한 묶음이다 도구를 고치면 버전, 변경 이력, README, 다운로드 파일이 함께 갱신되어야 한다. 한쪽만 고치면 사용자는 무엇이 최신인지 알 수 없다. 이전 버전의 배포 파일(ZIP)이 남아 있으면 지울지, 보존할지를 의식적으로 정한다(1.5의 버전 일치).\n이 사례에서 가져갈 것 역할을 나눈다(공개 가능한 글 vs 개인 기록). 배포는 접근성을 높이는 일 — ZIP + README로 시작해도 된다. 기본값으로 시작이 쉽게, 옵션은 필요할 때만. 소스는 보존, 실행 산물은 재생성. 모델·.venv·비밀은 저장소 밖. 공개 전에 경로·비밀·개인정보를 훑는다. 나간 것은 지워지지 않는다. 버전·문서·배포 파일을 함께 갱신한다. 출처: 내 글 — LearningLog Kit(2026-05-30), DailyLog Kit(2026-06-09), classmap 프로젝트 릴리스(2026-07-16), 로컬 도구 배포 설계(2026-07), 파이썬 패키지 배포 환경(2026-07-16). 내 노트 — 런타임·모델 자산·프로젝트 위생(2026-09-14), 개인 파이프라인을 내부 데이터로(2026-06-16). 내 작업 기록 — 공개 키트 정리와 허용 목록 저장소(2026-10). 보강: 소스/산물 분류, 공개 전 스캔, 기본값 설계(코드 실행 검증).\n총평 이 글의 한 줄: 배포는 접근성을 높이는 일이다\n내가 틀린 곳: “배포\"를 큰 제품 출시로만 생각해서, 작은 개인 도구는 배포가 사치라고 여겼다. / “사용자 친화적\"을 보기 좋은 화면이나 기능이 많은 것으로 이해했다.\n이어서: 프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다\n이전 글: 그린존: 범위를 좁히고 경계를 긋는다 — 제안, 근거, 선택을 나눈다\n다음 글: 프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다\n연재 안내: 프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n","wordCount":"900","inLanguage":"en","datePublished":"2026-11-07T00:00:00Z","dateModified":"2026-11-07T00:00:00Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://Han-think.github.io/learning/cases-ref-05-tools-distribution/"},"publisher":{"@type":"Organization","name":"Han-think Blog","logo":{"@type":"ImageObject","url":"https://Han-think.github.io/favicon.svg"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://Han-think.github.io/ accesskey=h title="Han-think Blog (Alt + H)"><img src=https://Han-think.github.io/favicon.svg alt aria-label=logo height=26>Han-think Blog</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://Han-think.github.io/learning/ title="학습 로그"><span>학습 로그</span></a></li><li><a href=https://Han-think.github.io/projects/ title=프로젝트><span>프로젝트</span></a></li><li><a href=https://Han-think.github.io/dev/ title="개인 개발"><span>개인 개발</span></a></li><li><a href=https://Han-think.github.io/personal/ title="개인 기록"><span>개인 기록</span></a></li><li><a href=https://Han-think.github.io/research/ title="AI 칼럼"><span>AI 칼럼</span></a></li><li><a href=https://Han-think.github.io/search/ title=검색><span>검색</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><h1 class="post-title entry-hint-parent">작은 도구를 만들고 나누기 — 배포는 접근성을 높이는 일이다</h1><div class=post-description>배포는 접근성을 높이는 일이다. DailyLog는 "복잡한 자동 발행 파이프라인 말고, '오늘 뭐 했지'를 가볍게 남기는 가장 단순한 도구"로 만들었고, 블로그에 올릴 글은 LearningLog Kit이 맡도록 역할을 나눴다.</div><div class=post-meta><span title='2026-11-07 00:00:00 +0000 UTC'>2026년 11월 7일</span>&nbsp;·&nbsp;<span>5 min</span></div></header><div class="post-content md-content"><h2 id=목차>목차<a hidden class=anchor aria-hidden=true href=#목차>#</a></h2><ul><li><a href=#%EC%82%AC%EB%A1%80>사례</a></li><li><a href=#%EB%B0%B0%ED%8F%AC%EB%A5%BC-%EB%8B%A4%EC%8B%9C-%EC%A0%95%EC%9D%98%ED%95%98%EB%8B%A4>배포를 다시 정의하다</a></li><li><a href=#%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%9C%84%EC%83%9D-%EC%86%8C%EC%8A%A4%EB%8A%94-%EB%B3%B4%EC%A1%B4%ED%95%98%EA%B3%A0-%EC%8B%A4%ED%96%89-%EC%82%B0%EB%AC%BC%EC%9D%80-%EC%9E%AC%EC%83%9D%EC%84%B1%ED%95%9C%EB%8B%A4>프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다</a></li><li><a href=#%EA%B3%B5%EA%B0%9C-%EC%A0%84-%EC%A0%90%EA%B2%80-%EB%82%B4-%ED%9D%94%EC%A0%81%EC%9D%84-%EB%82%A8%EA%B8%B0%EC%A7%80-%EC%95%8A%EB%8A%94%EB%8B%A4>공개 전 점검: 내 흔적을 남기지 않는다</a></li><li><a href=#%EB%B2%84%EC%A0%84%EA%B3%BC-%EB%AC%B8%EC%84%9C%EA%B0%80-%ED%95%9C-%EB%AC%B6%EC%9D%8C%EC%9D%B4%EB%8B%A4>버전과 문서가 한 묶음이다</a></li><li><a href=#%EC%9D%B4-%EC%82%AC%EB%A1%80%EC%97%90%EC%84%9C-%EA%B0%80%EC%A0%B8%EA%B0%88-%EA%B2%83>이 사례에서 가져갈 것</a></li><li><a href=#%EC%B4%9D%ED%8F%89>총평</a></li></ul><h2 id=사례>사례<a hidden class=anchor aria-hidden=true href=#사례>#</a></h2><table><thead><tr><th>도구</th><th>용도</th><th>특징</th></tr></thead><tbody><tr><td><strong>LearningLog Kit</strong></td><td>학습 노트를 블로그 글로 만들고 <strong>안전하게 발행</strong>하는 파이프라인</td><td>초안 → 검토 → 승인 → 발행. 안전장치가 핵심</td></tr><tr><td><strong>DailyLog Kit</strong></td><td>하루 메모를 <strong>카테고리별 포인트</strong>로 정리(텍스트 브이로그)</td><td><strong>로컬에만</strong> 정리, 발행 없음. LLM(Gemini/Ollama) 없이 <strong>양식 채우기</strong> 모드도</td></tr><tr><td><strong>classmap</strong></td><td>작은 파이썬 패키지</td><td>GitHub → 태그 → 빌드 → <strong>PyPI</strong> 배포 연습(<a href=/learning/env-ref-05-packaging-pypi/>1.5</a>)</td></tr></tbody></table><blockquote><p>DailyLog는 &ldquo;복잡한 자동 발행 파이프라인 말고, <strong>&lsquo;오늘 뭐 했지&rsquo;를 가볍게 남기는</strong> 가장 단순한 도구"로 만들었고, <strong>블로그에 올릴 글은 LearningLog Kit</strong>이 맡도록 <strong>역할을 나눴다.</strong> 공개 가능한 글을 다루는 도구와 개인 기록 도구를 섞지 않는다.</p></blockquote><h2 id=배포를-다시-정의하다>배포를 다시 정의하다<a hidden class=anchor aria-hidden=true href=#배포를-다시-정의하다>#</a></h2><blockquote><p><strong>함정</strong> &ldquo;배포"를 큰 제품 출시로만 생각해서, 작은 개인 도구는 <strong>배포가 사치</strong>라고 여겼다. 배포는 <strong>코드를 다른 사람이 쉽게 실행하고 이해할 수 있도록 구조화해서 제공하는 과정</strong>이다. 핵심은 <strong>접근성</strong>이다.</p></blockquote><p>배포는 단계가 있다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>로컬 ZIP으로 동료와 공유 → GitHub 저장소(버전 관리, 릴리스) → PyPI(pip install) → (필요하면) 앱·서비스
+</span></span></code></pre></div><p>작은 도구는 <strong>ZIP 한 개와 README</strong>만으로도 가치를 줄 수 있다. 단계를 올리는 것은 <strong>필요해질 때</strong> 한다.</p><h3 id=사용자-친화적인-설계-기본값>사용자 친화적인 설계: 기본값<a hidden class=anchor aria-hidden=true href=#사용자-친화적인-설계-기본값>#</a></h3><blockquote><p><strong>함정</strong> &ldquo;사용자 친화적"을 <strong>보기 좋은 화면</strong>이나 <strong>기능이 많은 것</strong>으로 이해했다. <code>pandas.read_csv()</code>의 매개변수가 너무 많아 막막했던 경험을 떠올리면, 좋은 도구는 <strong>필수 입력은 최소</strong>로 하고 <strong>기본값을 잘 정해</strong> 대부분의 경우를 <strong>한 줄로</strong> 끝내며, <strong>특수한 경우에만</strong> 옵션을 연다.</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>summarize_notes</span>(text, mode<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;form&#34;</span>, model<span style=color:#f92672>=</span><span style=color:#66d9ef>None</span>, output_dir<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;output&#34;</span>):
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;&#34;&#34;기본값만으로 동작한다: LLM이 없어도(mode=&#39;form&#39;) 빈 양식을 만든다.&#34;&#34;&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> mode <span style=color:#f92672>not</span> <span style=color:#f92672>in</span> {<span style=color:#e6db74>&#34;form&#34;</span>, <span style=color:#e6db74>&#34;gemini&#34;</span>, <span style=color:#e6db74>&#34;ollama&#34;</span>}:
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>raise</span> <span style=color:#a6e22e>ValueError</span>(<span style=color:#e6db74>f</span><span style=color:#e6db74>&#34;unknown mode: </span><span style=color:#e6db74>{</span>mode<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>if</span> mode <span style=color:#f92672>!=</span> <span style=color:#e6db74>&#34;form&#34;</span> <span style=color:#f92672>and</span> <span style=color:#f92672>not</span> model:
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>raise</span> <span style=color:#a6e22e>ValueError</span>(<span style=color:#e6db74>&#34;LLM 모드에는 model이 필요하다&#34;</span>)
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> {<span style=color:#e6db74>&#34;mode&#34;</span>: mode, <span style=color:#e6db74>&#34;model&#34;</span>: model, <span style=color:#e6db74>&#34;output_dir&#34;</span>: output_dir, <span style=color:#e6db74>&#34;chars&#34;</span>: len(text)}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> summarize_notes(<span style=color:#e6db74>&#34;오늘 공부함&#34;</span>)[<span style=color:#e6db74>&#34;mode&#34;</span>] <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;form&#34;</span>                         <span style=color:#75715e># 인자 하나로 동작</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> summarize_notes(<span style=color:#e6db74>&#34;오늘&#34;</span>, mode<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;ollama&#34;</span>, model<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;llama&#34;</span>)[<span style=color:#e6db74>&#34;model&#34;</span>] <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;llama&#34;</span>  <span style=color:#75715e># 필요할 때만 옵션</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>try</span>:
+</span></span><span style=display:flex><span>    summarize_notes(<span style=color:#e6db74>&#34;오늘&#34;</span>, mode<span style=color:#f92672>=</span><span style=color:#e6db74>&#34;ollama&#34;</span>)                                       <span style=color:#75715e># 필요한 값이 빠지면 분명히 알려 준다</span>
+</span></span><span style=display:flex><span>    raised <span style=color:#f92672>=</span> <span style=color:#66d9ef>False</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>except</span> <span style=color:#a6e22e>ValueError</span>:
+</span></span><span style=display:flex><span>    raised <span style=color:#f92672>=</span> <span style=color:#66d9ef>True</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> raised
+</span></span></code></pre></div><blockquote><p>&ldquo;LLM이 없어도 바로 쓸 수 있게&rdquo; 만든 것이 DailyLog의 포인트였다. <strong>의존성을 줄이면 시작이 쉬워진다.</strong></p></blockquote><h2 id=프로젝트-위생-소스는-보존하고-실행-산물은-재생성한다>프로젝트 위생: 소스는 보존하고, 실행 산물은 재생성한다<a hidden class=anchor aria-hidden=true href=#프로젝트-위생-소스는-보존하고-실행-산물은-재생성한다>#</a></h2><p>프로젝트 폴더에 <strong><code>.venv</code>와 모델 파일</strong>까지 들어 있으면 코드 자체가 매우 커 보이고, 모델이 너무 커서 업로드도 어렵다.</p><blockquote><p><strong>원칙</strong> <strong>source는 보존하고 runtime artifact는 재생성한다.</strong> 모델 weight나 <code>.venv</code>는 소스 코드와 성격이 다르다. 모델 파일을 저장소에 넣지 않아도 <strong>&ldquo;어떤 모델을 어떤 런타임으로 실행했는지"를 기록</strong>하면 재현에 필요한 핵심이 남는다. 의존성은 <strong>manifest(<code>requirements</code>/<code>pyproject</code>/lock)와 README</strong>로 환경을 재생성한다.</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> fnmatch
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>EXCLUDE <span style=color:#f92672>=</span> [<span style=color:#e6db74>&#34;.venv/*&#34;</span>, <span style=color:#e6db74>&#34;__pycache__/*&#34;</span>, <span style=color:#e6db74>&#34;*.gguf&#34;</span>, <span style=color:#e6db74>&#34;*.safetensors&#34;</span>, <span style=color:#e6db74>&#34;*.pt&#34;</span>, <span style=color:#e6db74>&#34;models/*&#34;</span>, <span style=color:#e6db74>&#34;.env&#34;</span>, <span style=color:#e6db74>&#34;*.zip&#34;</span>, <span style=color:#e6db74>&#34;output/*&#34;</span>]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>classify</span>(path):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> <span style=color:#e6db74>&#34;runtime/제외&#34;</span> <span style=color:#66d9ef>if</span> any(fnmatch<span style=color:#f92672>.</span>fnmatch(path, pat) <span style=color:#66d9ef>for</span> pat <span style=color:#f92672>in</span> EXCLUDE) <span style=color:#66d9ef>else</span> <span style=color:#e6db74>&#34;source/보존&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>files <span style=color:#f92672>=</span> [<span style=color:#e6db74>&#34;main.py&#34;</span>, <span style=color:#e6db74>&#34;README.md&#34;</span>, <span style=color:#e6db74>&#34;pyproject.toml&#34;</span>, <span style=color:#e6db74>&#34;uv.lock&#34;</span>, <span style=color:#e6db74>&#34;.venv/lib/x.py&#34;</span>, <span style=color:#e6db74>&#34;models/q4.gguf&#34;</span>, <span style=color:#e6db74>&#34;.env&#34;</span>, <span style=color:#e6db74>&#34;output/2026-10-30.md&#34;</span>]
+</span></span><span style=display:flex><span>res <span style=color:#f92672>=</span> {f: classify(f) <span style=color:#66d9ef>for</span> f <span style=color:#f92672>in</span> files}
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> res[<span style=color:#e6db74>&#34;main.py&#34;</span>] <span style=color:#f92672>==</span> res[<span style=color:#e6db74>&#34;pyproject.toml&#34;</span>] <span style=color:#f92672>==</span> res[<span style=color:#e6db74>&#34;uv.lock&#34;</span>] <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;source/보존&#34;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> res[<span style=color:#e6db74>&#34;.venv/lib/x.py&#34;</span>] <span style=color:#f92672>==</span> res[<span style=color:#e6db74>&#34;models/q4.gguf&#34;</span>] <span style=color:#f92672>==</span> res[<span style=color:#e6db74>&#34;.env&#34;</span>] <span style=color:#f92672>==</span> res[<span style=color:#e6db74>&#34;output/2026-10-30.md&#34;</span>] <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;runtime/제외&#34;</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>build_manifest</span>(files):
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;&#34;&#34;배포 ZIP에 넣을 파일 목록&#34;&#34;&#34;</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> sorted(f <span style=color:#66d9ef>for</span> f <span style=color:#f92672>in</span> files <span style=color:#66d9ef>if</span> classify(f) <span style=color:#f92672>==</span> <span style=color:#e6db74>&#34;source/보존&#34;</span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> build_manifest(files) <span style=color:#f92672>==</span> [<span style=color:#e6db74>&#34;README.md&#34;</span>, <span style=color:#e6db74>&#34;main.py&#34;</span>, <span style=color:#e6db74>&#34;pyproject.toml&#34;</span>, <span style=color:#e6db74>&#34;uv.lock&#34;</span>]
+</span></span></code></pre></div><p>환경과 모델까지 통째로 묶으면 <strong>현재 상태를 그대로 보존하기 쉽지만</strong> 용량이 커지고 <strong>플랫폼에 종속</strong>된다. 가벼운 쪽(소스 + 의존성 + 모델·런타임 메타데이터)이 <strong>재현 가능</strong>하다. 또 <strong>임시 파일은 성공·실패와 무관하게 정리</strong>(<code>finally</code>)한다.</p><h2 id=공개-전-점검-내-흔적을-남기지-않는다>공개 전 점검: 내 흔적을 남기지 않는다<a hidden class=anchor aria-hidden=true href=#공개-전-점검-내-흔적을-남기지-않는다>#</a></h2><p>배포물이 <strong>공개</strong>되면 되돌리기 어렵다. 공개 전에 훑는 것:</p><table><thead><tr><th>항목</th><th>점검</th></tr></thead><tbody><tr><td><strong>개인 절대 경로</strong></td><td>설정·문서·스크립트에 내 컴퓨터의 사용자 폴더 경로가 있는가</td></tr><tr><td><strong>비밀 값</strong></td><td>API 키, 토큰, <code>.env</code>(<a href=/learning/env-ref-06-secrets-env/>1.6</a>)</td></tr><tr><td><strong>개인 정보</strong></td><td>이름, 연락처, 내부 URL</td></tr><tr><td><strong>원본·대용량</strong></td><td>강의 자료, 데이터, 모델</td></tr><tr><td><strong>허용 목록</strong></td><td>기본은 <strong>전부 무시</strong>하고 올릴 것만 <strong>허용</strong>(allowlist)</td></tr></tbody></table><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> re
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>USER_DIR <span style=color:#f92672>=</span> <span style=color:#e6db74>&#34;Us&#34;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;ers&#34;</span>                      <span style=color:#75715e># 예시를 만들려고 조각을 이어 붙인다</span>
+</span></span><span style=display:flex><span>PATTERNS <span style=color:#f92672>=</span> {
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;windows_user_path&#34;</span>: re<span style=color:#f92672>.</span>compile(<span style=color:#e6db74>r</span><span style=color:#e6db74>&#34;[A-Za-z]:</span><span style=color:#ae81ff>\\</span><span style=color:#e6db74>&#34;</span> <span style=color:#f92672>+</span> USER_DIR <span style=color:#f92672>+</span> <span style=color:#e6db74>r</span><span style=color:#e6db74>&#34;</span><span style=color:#ae81ff>\\</span><span style=color:#e6db74>[^</span><span style=color:#ae81ff>\\</span><span style=color:#e6db74>\s</span><span style=color:#ae81ff>\&#34;</span><span style=color:#e6db74>&#39;]+&#34;</span>),
+</span></span><span style=display:flex><span>    <span style=color:#e6db74>&#34;secret_like_value&#34;</span>: re<span style=color:#f92672>.</span>compile(<span style=color:#e6db74>r</span><span style=color:#e6db74>&#34;(?i)(?:api[_-]?key|token|secret)\s*[:=]\s*[</span><span style=color:#ae81ff>\&#34;</span><span style=color:#e6db74>&#39;]?[A-Za-z0-9_\-]{16,}&#34;</span>),
+</span></span><span style=display:flex><span>}
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>def</span> <span style=color:#a6e22e>scan</span>(text):
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>return</span> sorted(name <span style=color:#66d9ef>for</span> name, pat <span style=color:#f92672>in</span> PATTERNS<span style=color:#f92672>.</span>items() <span style=color:#66d9ef>if</span> pat<span style=color:#f92672>.</span>search(text))
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>clean <span style=color:#f92672>=</span> <span style=color:#e6db74>&#34;설정은 환경 변수에서 읽는다. LLM_API_KEY를 .env에 둔다.&#34;</span>
+</span></span><span style=display:flex><span>fake_path <span style=color:#f92672>=</span> <span style=color:#e6db74>&#34;C:&#34;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;</span><span style=color:#ae81ff>\\</span><span style=color:#e6db74>&#34;</span> <span style=color:#f92672>+</span> USER_DIR <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;</span><span style=color:#ae81ff>\\</span><span style=color:#e6db74>&#34;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;someone&#34;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;</span><span style=color:#ae81ff>\\</span><span style=color:#e6db74>&#34;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;kit&#34;</span>        <span style=color:#75715e># 진짜 경로가 아닌 예시</span>
+</span></span><span style=display:flex><span>fake_value <span style=color:#f92672>=</span> <span style=color:#e6db74>&#34;API&#34;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;_KEY&#34;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#39; = &#34;&#39;</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;x&#34;</span> <span style=color:#f92672>*</span> <span style=color:#ae81ff>20</span> <span style=color:#f92672>+</span> <span style=color:#e6db74>&#39;&#34;&#39;</span>                       <span style=color:#75715e># 진짜 키가 아닌 예시</span>
+</span></span><span style=display:flex><span>leaky <span style=color:#f92672>=</span> <span style=color:#e6db74>f</span><span style=color:#e6db74>&#39;ROOT = &#34;</span><span style=color:#e6db74>{</span>fake_path<span style=color:#e6db74>}</span><span style=color:#e6db74>&#34;</span><span style=color:#ae81ff>\n</span><span style=color:#e6db74>{</span>fake_value<span style=color:#e6db74>}</span><span style=color:#e6db74>&#39;</span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> scan(clean) <span style=color:#f92672>==</span> []
+</span></span><span style=display:flex><span><span style=color:#66d9ef>assert</span> scan(leaky) <span style=color:#f92672>==</span> [<span style=color:#e6db74>&#34;secret_like_value&#34;</span>, <span style=color:#e6db74>&#34;windows_user_path&#34;</span>]
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> 공개 저장소를 <strong>정리해서 다시 올렸지만 이전 릴리스(태그)에는 내 개인 경로가 그대로</strong> 남아 있었다. 공개된 과거 버전은 <strong>새로 고쳐도 지워지지 않는다.</strong> 그래서 <strong>공개 전에</strong> 훑는 단계를 두고, 한 번 나간 것은 <strong>노출됐다고 가정</strong>한다(<a href=/learning/env-ref-06-secrets-env/>1.6</a>). 개인 글 저장소는 <strong>허용 목록 방식</strong>(<code>*</code> 전부 무시, 올릴 것만 <code>!</code>)과 <strong>커밋 전 훅</strong>으로 <strong>실수로 올리는 것</strong>을 구조적으로 막았다.</p></blockquote><h2 id=버전과-문서가-한-묶음이다>버전과 문서가 한 묶음이다<a hidden class=anchor aria-hidden=true href=#버전과-문서가-한-묶음이다>#</a></h2><p>도구를 고치면 <strong>버전, 변경 이력, README, 다운로드 파일</strong>이 함께 갱신되어야 한다. 한쪽만 고치면 사용자는 <strong>무엇이 최신인지</strong> 알 수 없다. 이전 버전의 배포 파일(ZIP)이 남아 있으면 <strong>지울지, 보존할지</strong>를 의식적으로 정한다(1.5의 버전 일치).</p><h2 id=이-사례에서-가져갈-것>이 사례에서 가져갈 것<a hidden class=anchor aria-hidden=true href=#이-사례에서-가져갈-것>#</a></h2><ol><li><strong>역할을 나눈다</strong>(공개 가능한 글 vs 개인 기록).</li><li>배포는 <strong>접근성</strong>을 높이는 일 — ZIP + README로 시작해도 된다.</li><li><strong>기본값</strong>으로 시작이 쉽게, 옵션은 필요할 때만.</li><li><strong>소스는 보존, 실행 산물은 재생성.</strong> 모델·<code>.venv</code>·비밀은 저장소 밖.</li><li><strong>공개 전에</strong> 경로·비밀·개인정보를 훑는다. 나간 것은 지워지지 않는다.</li><li>버전·문서·배포 파일을 <strong>함께</strong> 갱신한다.</li></ol><blockquote><p>출처: 내 글 — LearningLog Kit(2026-05-30), DailyLog Kit(2026-06-09), classmap 프로젝트 릴리스(2026-07-16), 로컬 도구 배포 설계(2026-07), 파이썬 패키지 배포 환경(2026-07-16). 내 노트 — 런타임·모델 자산·프로젝트 위생(2026-09-14), 개인 파이프라인을 내부 데이터로(2026-06-16). 내 작업 기록 — 공개 키트 정리와 허용 목록 저장소(2026-10). 보강: 소스/산물 분류, 공개 전 스캔, 기본값 설계(코드 실행 검증).</p></blockquote><h2 id=총평>총평<a hidden class=anchor aria-hidden=true href=#총평>#</a></h2><ul><li><p><strong>이 글의 한 줄:</strong> 배포는 접근성을 높이는 일이다</p></li><li><p><strong>내가 틀린 곳:</strong> &ldquo;배포"를 큰 제품 출시로만 생각해서, 작은 개인 도구는 배포가 사치라고 여겼다. / &ldquo;사용자 친화적"을 보기 좋은 화면이나 기능이 많은 것으로 이해했다.</p></li><li><p><strong>이어서:</strong> <a href=/learning/cases-ref-06-project-template/>프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다</a></p></li><li><p>이전 글: <a href=/learning/cases-ref-04-greenzone/>그린존: 범위를 좁히고 경계를 긋는다 — 제안, 근거, 선택을 나눈다</a></p></li><li><p>다음 글: <a href=/learning/cases-ref-06-project-template/>프로젝트를 시작할 때의 틀 — 시작할 때 적어 두면 마지막이 가볍다</a></p></li><li><p>연재 안내: <a href=/learning/cases-ref-00-hub/>프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p></li></ul></div><footer class=post-footer><ul class=post-tags><li><a href=https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/>레퍼런스북</a></li><li><a href=https://Han-think.github.io/tags/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/>프로젝트</a></li><li><a href=https://Han-think.github.io/tags/%EC%9E%91%EC%9D%80-%EB%8F%84%EA%B5%AC%EB%A5%BC-%EB%A7%8C%EB%93%A4%EA%B3%A0-%EB%82%98%EB%88%84%EA%B8%B0/>작은 도구를 만들고 나누기</a></li></ul><nav class=paginav><a class=prev href=https://Han-think.github.io/learning/cases-ref-01-overview/><span class=title>« Prev</span>
+<span>사례 한눈에 — 네 가지 사례와 각각이 가르친 것</span>
+</a><a class=next href=https://Han-think.github.io/learning/cases-ref-00-hub/><span class=title>Next »</span>
+<span>프로젝트 사례 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://Han-think.github.io/>Han-think Blog</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10)),menu.onscroll=function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)}}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var t=this.getAttribute("href").substr(1);window.matchMedia("(prefers-reduced-motion: reduce)").matches?document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView():document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView({behavior:"smooth"}),t==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${t}`)})})</script><script>var toplink=document.getElementById("top-link");window.onscroll=function(){const e=window.innerHeight;document.body.scrollTop>e||document.documentElement.scrollTop>e?toplink.classList.remove("hidden"):toplink.classList.add("hidden")}</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script></body></html>

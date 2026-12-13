@@ -1,603 +1,66 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>React — 화면은 상태의 함수다 | Han-think Blog</title>
-<meta name="keywords" content="레퍼런스북, 웹개발, React">
-<meta name="description" content="화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.">
-<meta name="author" content="">
-<link rel="canonical" href="https://Han-think.github.io/learning/web-ref-05-react/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://Han-think.github.io/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="https://Han-think.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://Han-think.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://Han-think.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://Han-think.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#1f3345">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://Han-think.github.io/learning/web-ref-05-react/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-
-<script>
-  (function () {
-    var saved = window.localStorage.getItem('hanthink-scene');
-    document.documentElement.dataset.scene = saved === 'cyber' ? 'cyber' : 'maru';
-  }());
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var button = document.querySelector('#theme-toggle') || document.querySelector('[data-scene-toggle]');
-    if (!button) return;
-    button.classList.add('scene-toggle-header');
-    button.removeAttribute('accesskey');
-    button.removeAttribute('title');
-    button.setAttribute('aria-label', '장면 전환');
-    button.innerHTML = '<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>';
-    var label = button.querySelector('[data-scene-label]');
-    var icon = button.querySelector('.scene-icon');
-
-    function sync() {
-      var cyber = document.documentElement.dataset.scene === 'cyber';
-      button.setAttribute('aria-pressed', cyber ? 'true' : 'false');
-      if (label) label.textContent = cyber ? '사이버 골목' : '대청마루';
-      if (icon) icon.textContent = cyber ? '⌁' : '☼';
-    }
-
-    button.addEventListener('click', function (event) {
-      if (button.id === 'theme-toggle') {
-        event.stopImmediatePropagation();
-      }
-      var next = document.documentElement.dataset.scene === 'cyber' ? 'maru' : 'cyber';
-      document.documentElement.dataset.scene = next;
-      window.localStorage.setItem('hanthink-scene', next);
-      sync();
-    });
-    sync();
-  });
-</script>
-
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script>
-      <script>
-        var doNotTrack = false;
-        if ( true ) {
-          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
-          var doNotTrack = (dnt == "1" || dnt == "yes");
-        }
-        if (!doNotTrack) {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9YN1SZZ1G8');
-        }
-      </script><meta property="og:url" content="https://Han-think.github.io/learning/web-ref-05-react/">
-  <meta property="og:site_name" content="Han-think Blog">
-  <meta property="og:title" content="React — 화면은 상태의 함수다">
-  <meta property="og:description" content="화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="learning">
-    <meta property="article:published_time" content="2026-11-06T00:00:00+00:00">
-    <meta property="article:modified_time" content="2026-11-06T00:00:00+00:00">
-    <meta property="article:tag" content="레퍼런스북">
-    <meta property="article:tag" content="웹개발">
-    <meta property="article:tag" content="React">
-
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="React — 화면은 상태의 함수다">
-  <meta name="twitter:description" content="화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "학습 기록",
-      "item": "https://Han-think.github.io/learning/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "React — 화면은 상태의 함수다",
-      "item": "https://Han-think.github.io/learning/web-ref-05-react/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "React — 화면은 상태의 함수다",
-  "name": "React — 화면은 상태의 함수다",
-  "description": "화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.",
-  "keywords": [
-    "레퍼런스북", "웹개발", "React"
-  ],
-  "articleBody": "목차 React가 하는 일 JSX 규칙 Props와 State 입력 처리: controlled 입력 Ref와 State 배열을 화면으로: map과 key Context: 멀리 있는 값을 건네기 DevTools는 코드 검증 도구다 총평 React가 하는 일 React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.\n개념 한 줄 컴포넌트 화면의 한 조각을 돌려주는 함수 JSX JavaScript 안에 쓰는 HTML 닮은 문법 Virtual DOM 실제 DOM을 바로 만지지 않고, 바뀐 부분만 계산해서 반영 SPA 페이지 전체를 새로 받지 않고 한 페이지 안에서 화면을 바꾸는 앱 핵심 문장: 화면은 상태(state)의 함수다. 직접 DOM을 고치지 않고, 상태를 바꾸면 React가 화면을 맞춘다.\nJSX 규칙 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfunction Card({ title, count }) { return ( \u003c\u003e {/* Fragment: 불필요한 부모 div를 만들지 않는다 */} \u003ch2 className=\"title\"\u003e{title}\u003c/h2\u003e {/* class가 아니라 className */} {count \u003e 0 ? \u003cp\u003e{count}개\u003c/p\u003e : \u003cp\u003e없음\u003c/p\u003e} {/* 조건은 삼항이나 \u0026\u0026 */} \u003c/\u003e ); } 한 컴포넌트는 하나의 부모(또는 Fragment)를 돌려준다. {} 안에는 표현식을 쓴다(값이 나오는 것). if문은 쓸 수 없어 삼항 연산자나 \u0026\u0026를 쓴다. HTML과 이름이 다른 것: class → className, for → htmlFor, 이벤트는 onClick 같은 camelCase. 스타일은 문자열이 아니라 객체: style={{ color: \"red\" }}. Props와 State Props State 누가 주는가 부모가 자식에게 컴포넌트가 스스로 바꿀 수 있나 읽기 전용 setState로 바뀌면 부모가 다시 그릴 때 그 컴포넌트가 다시 그려진다 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst [count, setCount] = useState(0); \u003cbutton onClick={() =\u003e setCount(count + 1)}\u003e{count}\u003c/button\u003e 함정 Props를 자식에서 고치려 했다. Props는 부모의 데이터이므로 자식은 읽기만 한다. 바꾸고 싶으면 부모가 바꾸는 함수를 props로 내려 준다.\n상태는 새로 만들어서 교체한다 React는 상태가 새 값(다른 참조) 으로 바뀌었을 때 변화를 알아챈다. 배열이나 객체를 직접 수정(push 등) 하면 같은 참조라 갱신이 일어나지 않는다. 11.3의 “스프레드는 얕은 복사\"가 여기서 쓰인다.\n// 상태 갱신 규칙을 순수 함수로 확인한다 (React 없이도 같은 규칙) const todos = [{ id: 1, done: false }]; const added = [...todos, { id: 2, done: false }]; // 추가 const toggled = todos.map(t =\u003e t.id === 1 ? { ...t, done: !t.done } : t); // 수정 const removed = todos.filter(t =\u003e t.id !== 1); // 삭제 console.log(added === todos, toggled === todos, removed === todos); // false false false — 모두 새 배열 console.log(todos[0].done); // false — 원본은 그대로 const mutated = todos; mutated.push({ id: 3, done: false }); console.log(mutated === todos); // true — 같은 참조라 React는 변화를 못 본다 함정 todos.push(...) 후 setTodos(todos)를 하면 화면이 안 바뀐다. 새 배열을 만들어 넘긴다([...todos, 새항목]). 객체도 { ...obj, 필드: 새값 }.\n입력 처리: controlled 입력 입력창의 값을 상태가 쥐고, 입력할 때마다 상태를 갱신하면 입력창은 “상태를 보여 주는 창\"이 된다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst [form, setForm] = useState({ title: \"\", body: \"\" }); const onChange = (e) =\u003e { const { name, value } = e.target; // 어떤 입력인지(name)와 값 setForm({ ...form, [name]: value }); // [name]: 계산된 키로 해당 필드만 교체 }; \u003cinput name=\"title\" value={form.title} onChange={onChange} /\u003e \u003ctextarea name=\"body\" value={form.body} onChange={onChange} /\u003e // 여러 입력을 하나의 핸들러로 갱신하는 규칙 (계산된 키) const form = { title: \"\", body: \"\" }; const next = { ...form, [\"title\"]: \"안녕\" }; console.log(next); // { title: '안녕', body: '' } console.log(form.title); // \"\" — 원본은 그대로 함정 입력할 때마다 DOM을 직접 읽으려 했다. React에서는 상태가 원본이고 DOM은 그 결과다. e.target.value로 읽어 상태에 넣고, value={상태}로 되돌려 보여 준다. value만 있고 onChange가 없으면 입력창이 고정되어 타이핑이 안 된다.\nRef와 State State Ref(useRef) 값이 바뀌면 다시 그린다 다시 그리지 않는다 쓰임 화면에 보이는 값 DOM 요소 접근, 화면과 무관한 값 보관 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst inputRef = useRef(null); const add = () =\u003e { /* ... */ inputRef.current.focus(); }; // 추가 후 입력창에 포커스 \u003cinput ref={inputRef} /\u003e 함정 Todo 앱에서 useRef를 상태 대신 써서 값은 바뀌는데 화면이 안 바뀌었다. 화면에 보여야 하면 State, 요소를 직접 건드리거나 화면과 무관하면 Ref.\n배열을 화면으로: map과 key 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\n\u003cul\u003e {todos.map((t) =\u003e ( \u003cli key={t.id}\u003e{t.text}\u003c/li\u003e // key는 항목을 구분하는 고유한 값 ))} \u003c/ul\u003e key는 항목마다 고유하고 바뀌지 않는 값(보통 id)을 쓴다. 배열 순서(index)는 항목이 끼어들거나 지워지면 어긋난다. 데이터 → map → JSX 목록, 이 한 줄이 목록 화면의 기본형이다. Todo 앱의 데이터 흐름 상태(todos)는 가장 위 부모가 쥔다 ├─ 목록 컴포넌트 ← todos를 props로 받아 map으로 그림 ├─ 입력 컴포넌트 ← \"추가하는 함수\"를 props로 받아 호출 └─ 항목 컴포넌트 ← \"토글·삭제 함수\"를 props로 받아 호출 데이터는 아래로(props), 사건은 위로(함수 호출) 흐른다.\nContext: 멀리 있는 값을 건네기 props를 여러 단계로 계속 넘기는 것을 prop drilling이라 한다. 중간 컴포넌트가 쓰지도 않는 값을 전달만 하게 된다. Context는 트리 어디서든 값을 꺼낼 수 있게 해 준다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst UserContext = createContext(null); \u003cUserContext.Provider value={user}\u003e // 감싼 범위 안에서 \u003cPage /\u003e \u003c/UserContext.Provider\u003e const user = useContext(UserContext); // 깊은 자식에서 바로 읽는다 함정 Context를 쓰면 모든 문제가 풀린다고 생각했다. 값이 바뀌면 그 값을 쓰는 컴포넌트들이 다시 그려진다. 로그인 정보처럼 넓게 쓰고 드물게 바뀌는 값에 알맞다. 값을 바꿔 보며 어디가 다시 그려지는지 직접 확인해 보는 것이 가장 빠른 이해였다.\nDevTools는 코드 검증 도구다 문제 풀이 앞에서 패턴을 인식하는 연습: 문제의 “목록으로 보여라\"는 map, “부모 값을 받아 쓴다\"는 props, “버튼으로 바뀐다\"는 state(useState). 이 셋이 삼각관계이고, 막히면 브라우저 DevTools의 React 컴포넌트 탭에서 props와 state 값을 실제로 보고 가설을 확인한다. 수업 중 디버깅 원칙은 하나: 원본을 보존하고, 복사본에서 안전하게 고친다.\n출처: 내 글 — React 입문·개발 환경·JSX·스타일·Props·State(2026-08-11), 입력 처리·여러 입력 상태·Ref와 State(2026-08-12), 배열 출력·Todo 앱·useRef(2026-08-13), Context·prop drilling(2026-08-20), map·Props·State Hooks·DevTools(2026-08-21, 08-24). 보강: 상태 갱신 불변성 규칙, key 선택 기준(코드 실행 검증).\n총평 이 글의 한 줄: 화면은 상태의 함수다\n내가 틀린 곳: Props를 자식에서 고치려 했다. / todos.push(…) 후 setTodos(todos)를 하면 화면이 안 바뀐다.\n이어서: Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계\n이전 글: DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다\n다음 글: Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계\n연재 안내: 웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n",
-  "wordCount" : "998",
-  "inLanguage": "en",
-  "datePublished": "2026-11-06T00:00:00Z",
-  "dateModified": "2026-11-06T00:00:00Z",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://Han-think.github.io/learning/web-ref-05-react/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Han-think Blog",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://Han-think.github.io/favicon.svg"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="https://Han-think.github.io/" accesskey="h" title="Han-think Blog (Alt + H)">
-                <img src="https://Han-think.github.io/favicon.svg" alt="" aria-label="logo"
-                    height="26">Han-think Blog</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="https://Han-think.github.io/learning/" title="학습 로그">
-                    <span>학습 로그</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/projects/" title="프로젝트">
-                    <span>프로젝트</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/dev/" title="개인 개발">
-                    <span>개인 개발</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/personal/" title="개인 기록">
-                    <span>개인 기록</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/research/" title="AI 칼럼">
-                    <span>AI 칼럼</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://Han-think.github.io/search/" title="검색">
-                    <span>검색</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      React — 화면은 상태의 함수다
-    </h1>
-    <div class="post-description">
-      화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.
-    </div>
-    <div class="post-meta">
-
-<span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>5 min</span>
-
-</div>
-  </header> 
-  <div class="post-content md-content"><h2 id="목차">목차<a hidden class="anchor" aria-hidden="true" href="#목차">#</a></h2>
-<ul>
-<li><a href="#react%EA%B0%80-%ED%95%98%EB%8A%94-%EC%9D%BC">React가 하는 일</a></li>
-<li><a href="#jsx-%EA%B7%9C%EC%B9%99">JSX 규칙</a></li>
-<li><a href="#props%EC%99%80-state">Props와 State</a></li>
-<li><a href="#%EC%9E%85%EB%A0%A5-%EC%B2%98%EB%A6%AC-controlled-%EC%9E%85%EB%A0%A5">입력 처리: controlled 입력</a></li>
-<li><a href="#ref%EC%99%80-state">Ref와 State</a></li>
-<li><a href="#%EB%B0%B0%EC%97%B4%EC%9D%84-%ED%99%94%EB%A9%B4%EC%9C%BC%EB%A1%9C-map%EA%B3%BC-key">배열을 화면으로: <code>map</code>과 <code>key</code></a></li>
-<li><a href="#context-%EB%A9%80%EB%A6%AC-%EC%9E%88%EB%8A%94-%EA%B0%92%EC%9D%84-%EA%B1%B4%EB%84%A4%EA%B8%B0">Context: 멀리 있는 값을 건네기</a></li>
-<li><a href="#devtools%EB%8A%94-%EC%BD%94%EB%93%9C-%EA%B2%80%EC%A6%9D-%EB%8F%84%EA%B5%AC%EB%8B%A4">DevTools는 코드 검증 도구다</a></li>
-<li><a href="#%EC%B4%9D%ED%8F%89">총평</a></li>
-</ul>
-<h2 id="react가-하는-일">React가 하는 일<a hidden class="anchor" aria-hidden="true" href="#react가-하는-일">#</a></h2>
-<p>React는 <strong>화면(UI)을 컴포넌트라는 조각의 조합</strong>으로 만들고, <strong>상태가 바뀌면 화면을 다시 그리는</strong> 라이브러리다.</p>
-<table>
-	<thead>
-			<tr>
-					<th>개념</th>
-					<th>한 줄</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>컴포넌트</td>
-					<td>화면의 한 조각을 돌려주는 함수</td>
-			</tr>
-			<tr>
-					<td>JSX</td>
-					<td>JavaScript 안에 쓰는 HTML 닮은 문법</td>
-			</tr>
-			<tr>
-					<td>Virtual DOM</td>
-					<td>실제 DOM을 바로 만지지 않고, 바뀐 부분만 계산해서 반영</td>
-			</tr>
-			<tr>
-					<td>SPA</td>
-					<td>페이지 전체를 새로 받지 않고 한 페이지 안에서 화면을 바꾸는 앱</td>
-			</tr>
-	</tbody>
-</table>
-<blockquote>
-<p>핵심 문장: <strong>화면은 상태(state)의 함수다.</strong> 직접 DOM을 고치지 않고, 상태를 바꾸면 React가 화면을 맞춘다.</p>
-</blockquote>
-<h2 id="jsx-규칙">JSX 규칙<a hidden class="anchor" aria-hidden="true" href="#jsx-규칙">#</a></h2>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-jsx" data-lang="jsx"><span style="display:flex;"><span><span style="color:#66d9ef">function</span> <span style="color:#a6e22e">Card</span>({ <span style="color:#a6e22e">title</span>, <span style="color:#a6e22e">count</span> }) {
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">return</span> (
-</span></span><span style="display:flex;"><span>    &lt;&gt;                                   {<span style="color:#75715e">/* Fragment: 불필요한 부모 div를 만들지 않는다 */</span>}
-</span></span><span style="display:flex;"><span>      &lt;<span style="color:#f92672">h2</span> <span style="color:#a6e22e">className</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;title&#34;</span>&gt;{<span style="color:#a6e22e">title</span>}&lt;/<span style="color:#f92672">h2</span>&gt; {<span style="color:#75715e">/* class가 아니라 className */</span>}
-</span></span><span style="display:flex;"><span>      {<span style="color:#a6e22e">count</span> <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">?</span> &lt;<span style="color:#f92672">p</span>&gt;{<span style="color:#a6e22e">count</span>}<span style="color:#a6e22e">개</span>&lt;/<span style="color:#f92672">p</span>&gt; <span style="color:#f92672">:</span> &lt;<span style="color:#f92672">p</span>&gt;<span style="color:#a6e22e">없음</span>&lt;/<span style="color:#f92672">p</span>&gt;}   {<span style="color:#75715e">/* 조건은 삼항이나 &amp;&amp; */</span>}
-</span></span><span style="display:flex;"><span>    &lt;/&gt;
-</span></span><span style="display:flex;"><span>  );
-</span></span><span style="display:flex;"><span>}
-</span></span></code></pre></div><ul>
-<li>한 컴포넌트는 <strong>하나의 부모</strong>(또는 Fragment)를 돌려준다.</li>
-<li><code>{}</code> 안에는 <strong>표현식</strong>을 쓴다(값이 나오는 것). <code>if</code>문은 쓸 수 없어 삼항 연산자나 <code>&amp;&amp;</code>를 쓴다.</li>
-<li>HTML과 이름이 다른 것: <code>class → className</code>, <code>for → htmlFor</code>, 이벤트는 <code>onClick</code> 같은 camelCase.</li>
-<li>스타일은 문자열이 아니라 <strong>객체</strong>: <code>style={{ color: &quot;red&quot; }}</code>.</li>
-</ul>
-<h2 id="props와-state">Props와 State<a hidden class="anchor" aria-hidden="true" href="#props와-state">#</a></h2>
-<table>
-	<thead>
-			<tr>
-					<th></th>
-					<th>Props</th>
-					<th>State</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>누가 주는가</td>
-					<td>부모가 자식에게</td>
-					<td>컴포넌트가 스스로</td>
-			</tr>
-			<tr>
-					<td>바꿀 수 있나</td>
-					<td><strong>읽기 전용</strong></td>
-					<td><code>setState</code>로</td>
-			</tr>
-			<tr>
-					<td>바뀌면</td>
-					<td>부모가 다시 그릴 때</td>
-					<td>그 컴포넌트가 다시 그려진다</td>
-			</tr>
-	</tbody>
-</table>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-jsx" data-lang="jsx"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> [<span style="color:#a6e22e">count</span>, <span style="color:#a6e22e">setCount</span>] <span style="color:#f92672">=</span> <span style="color:#a6e22e">useState</span>(<span style="color:#ae81ff">0</span>);
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">button</span> <span style="color:#a6e22e">onClick</span><span style="color:#f92672">=</span>{() =&gt; <span style="color:#a6e22e">setCount</span>(<span style="color:#a6e22e">count</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>)}&gt;{<span style="color:#a6e22e">count</span>}&lt;/<span style="color:#f92672">button</span>&gt;
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> Props를 자식에서 고치려 했다. Props는 <strong>부모의 데이터</strong>이므로 자식은 읽기만 한다. 바꾸고 싶으면 부모가 <strong>바꾸는 함수를 props로 내려 준다.</strong></p>
-</blockquote>
-<h3 id="상태는-새로-만들어서-교체한다">상태는 새로 만들어서 교체한다<a hidden class="anchor" aria-hidden="true" href="#상태는-새로-만들어서-교체한다">#</a></h3>
-<p>React는 상태가 <strong>새 값(다른 참조)</strong> 으로 바뀌었을 때 변화를 알아챈다. 배열이나 객체를 <strong>직접 수정(<code>push</code> 등)</strong> 하면 같은 참조라 갱신이 일어나지 않는다. 11.3의 &ldquo;스프레드는 얕은 복사&quot;가 여기서 쓰인다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#75715e">// 상태 갱신 규칙을 순수 함수로 확인한다 (React 없이도 같은 규칙)
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">todos</span> <span style="color:#f92672">=</span> [{ <span style="color:#a6e22e">id</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">1</span>, <span style="color:#a6e22e">done</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">false</span> }];
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">added</span>   <span style="color:#f92672">=</span> [...<span style="color:#a6e22e">todos</span>, { <span style="color:#a6e22e">id</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">2</span>, <span style="color:#a6e22e">done</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">false</span> }];                          <span style="color:#75715e">// 추가
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">toggled</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">todos</span>.<span style="color:#a6e22e">map</span>(<span style="color:#a6e22e">t</span> =&gt; <span style="color:#a6e22e">t</span>.<span style="color:#a6e22e">id</span> <span style="color:#f92672">===</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">?</span> { ...<span style="color:#a6e22e">t</span>, <span style="color:#a6e22e">done</span><span style="color:#f92672">:</span> <span style="color:#f92672">!</span><span style="color:#a6e22e">t</span>.<span style="color:#a6e22e">done</span> } <span style="color:#f92672">:</span> <span style="color:#a6e22e">t</span>);    <span style="color:#75715e">// 수정
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">removed</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">todos</span>.<span style="color:#a6e22e">filter</span>(<span style="color:#a6e22e">t</span> =&gt; <span style="color:#a6e22e">t</span>.<span style="color:#a6e22e">id</span> <span style="color:#f92672">!==</span> <span style="color:#ae81ff">1</span>);                               <span style="color:#75715e">// 삭제
-</span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">added</span> <span style="color:#f92672">===</span> <span style="color:#a6e22e">todos</span>, <span style="color:#a6e22e">toggled</span> <span style="color:#f92672">===</span> <span style="color:#a6e22e">todos</span>, <span style="color:#a6e22e">removed</span> <span style="color:#f92672">===</span> <span style="color:#a6e22e">todos</span>);          <span style="color:#75715e">// false false false — 모두 새 배열
-</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">todos</span>[<span style="color:#ae81ff">0</span>].<span style="color:#a6e22e">done</span>);                                                   <span style="color:#75715e">// false — 원본은 그대로
-</span></span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">mutated</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">todos</span>;
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">mutated</span>.<span style="color:#a6e22e">push</span>({ <span style="color:#a6e22e">id</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">3</span>, <span style="color:#a6e22e">done</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">false</span> });
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">mutated</span> <span style="color:#f92672">===</span> <span style="color:#a6e22e">todos</span>);                                               <span style="color:#75715e">// true — 같은 참조라 React는 변화를 못 본다
-</span></span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> <code>todos.push(...)</code> 후 <code>setTodos(todos)</code>를 하면 화면이 안 바뀐다. <strong>새 배열을 만들어 넘긴다</strong>(<code>[...todos, 새항목]</code>). 객체도 <code>{ ...obj, 필드: 새값 }</code>.</p>
-</blockquote>
-<h2 id="입력-처리-controlled-입력">입력 처리: controlled 입력<a hidden class="anchor" aria-hidden="true" href="#입력-처리-controlled-입력">#</a></h2>
-<p>입력창의 값을 <strong>상태가 쥐고</strong>, 입력할 때마다 상태를 갱신하면 입력창은 &ldquo;상태를 보여 주는 창&quot;이 된다.</p>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-jsx" data-lang="jsx"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> [<span style="color:#a6e22e">form</span>, <span style="color:#a6e22e">setForm</span>] <span style="color:#f92672">=</span> <span style="color:#a6e22e">useState</span>({ <span style="color:#a6e22e">title</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;&#34;</span>, <span style="color:#a6e22e">body</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;&#34;</span> });
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">onChange</span> <span style="color:#f92672">=</span> (<span style="color:#a6e22e">e</span>) =&gt; {
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">const</span> { <span style="color:#a6e22e">name</span>, <span style="color:#a6e22e">value</span> } <span style="color:#f92672">=</span> <span style="color:#a6e22e">e</span>.<span style="color:#a6e22e">target</span>;            <span style="color:#75715e">// 어떤 입력인지(name)와 값
-</span></span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">setForm</span>({ ...<span style="color:#a6e22e">form</span>, [<span style="color:#a6e22e">name</span>]<span style="color:#f92672">:</span> <span style="color:#a6e22e">value</span> });         <span style="color:#75715e">// [name]: 계산된 키로 해당 필드만 교체
-</span></span></span><span style="display:flex;"><span>};
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">input</span> <span style="color:#a6e22e">name</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;title&#34;</span> <span style="color:#a6e22e">value</span><span style="color:#f92672">=</span>{<span style="color:#a6e22e">form</span>.<span style="color:#a6e22e">title</span>} <span style="color:#a6e22e">onChange</span><span style="color:#f92672">=</span>{<span style="color:#a6e22e">onChange</span>} /&gt;
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">textarea</span> <span style="color:#a6e22e">name</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;body&#34;</span> <span style="color:#a6e22e">value</span><span style="color:#f92672">=</span>{<span style="color:#a6e22e">form</span>.<span style="color:#a6e22e">body</span>} <span style="color:#a6e22e">onChange</span><span style="color:#f92672">=</span>{<span style="color:#a6e22e">onChange</span>} /&gt;
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#75715e">// 여러 입력을 하나의 핸들러로 갱신하는 규칙 (계산된 키)
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">form</span> <span style="color:#f92672">=</span> { <span style="color:#a6e22e">title</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;&#34;</span>, <span style="color:#a6e22e">body</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;&#34;</span> };
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">next</span> <span style="color:#f92672">=</span> { ...<span style="color:#a6e22e">form</span>, [<span style="color:#e6db74">&#34;title&#34;</span>]<span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;안녕&#34;</span> };
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">next</span>);          <span style="color:#75715e">// { title: &#39;안녕&#39;, body: &#39;&#39; }
-</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">console</span>.<span style="color:#a6e22e">log</span>(<span style="color:#a6e22e">form</span>.<span style="color:#a6e22e">title</span>);    <span style="color:#75715e">// &#34;&#34; — 원본은 그대로
-</span></span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> 입력할 때마다 DOM을 직접 읽으려 했다. React에서는 <strong>상태가 원본</strong>이고 DOM은 그 결과다. <code>e.target.value</code>로 읽어 상태에 넣고, <code>value={상태}</code>로 되돌려 보여 준다. <code>value</code>만 있고 <code>onChange</code>가 없으면 입력창이 <strong>고정</strong>되어 타이핑이 안 된다.</p>
-</blockquote>
-<h2 id="ref와-state">Ref와 State<a hidden class="anchor" aria-hidden="true" href="#ref와-state">#</a></h2>
-<table>
-	<thead>
-			<tr>
-					<th></th>
-					<th>State</th>
-					<th>Ref(<code>useRef</code>)</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>값이 바뀌면</td>
-					<td><strong>다시 그린다</strong></td>
-					<td>다시 그리지 <strong>않는다</strong></td>
-			</tr>
-			<tr>
-					<td>쓰임</td>
-					<td>화면에 보이는 값</td>
-					<td>DOM 요소 접근, 화면과 무관한 값 보관</td>
-			</tr>
-	</tbody>
-</table>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-jsx" data-lang="jsx"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">inputRef</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">useRef</span>(<span style="color:#66d9ef">null</span>);
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">add</span> <span style="color:#f92672">=</span> () =&gt; { <span style="color:#75715e">/* ... */</span> <span style="color:#a6e22e">inputRef</span>.<span style="color:#a6e22e">current</span>.<span style="color:#a6e22e">focus</span>(); };   <span style="color:#75715e">// 추가 후 입력창에 포커스
-</span></span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">input</span> <span style="color:#a6e22e">ref</span><span style="color:#f92672">=</span>{<span style="color:#a6e22e">inputRef</span>} /&gt;
-</span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> Todo 앱에서 <code>useRef</code>를 상태 대신 써서 값은 바뀌는데 화면이 안 바뀌었다. <strong>화면에 보여야 하면 State, 요소를 직접 건드리거나 화면과 무관하면 Ref.</strong></p>
-</blockquote>
-<h2 id="배열을-화면으로-map과-key">배열을 화면으로: <code>map</code>과 <code>key</code><a hidden class="anchor" aria-hidden="true" href="#배열을-화면으로-map과-key">#</a></h2>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-jsx" data-lang="jsx"><span style="display:flex;"><span>&lt;<span style="color:#f92672">ul</span>&gt;
-</span></span><span style="display:flex;"><span>  {<span style="color:#a6e22e">todos</span>.<span style="color:#a6e22e">map</span>((<span style="color:#a6e22e">t</span>) =&gt; (
-</span></span><span style="display:flex;"><span>    &lt;<span style="color:#f92672">li</span> <span style="color:#a6e22e">key</span><span style="color:#f92672">=</span>{<span style="color:#a6e22e">t</span>.<span style="color:#a6e22e">id</span>}&gt;{<span style="color:#a6e22e">t</span>.<span style="color:#a6e22e">text</span>}&lt;/<span style="color:#f92672">li</span>&gt;      <span style="color:#75715e">// key는 항목을 구분하는 고유한 값
-</span></span></span><span style="display:flex;"><span>  ))}
-</span></span><span style="display:flex;"><span>&lt;/<span style="color:#f92672">ul</span>&gt;
-</span></span></code></pre></div><ul>
-<li><code>key</code>는 <strong>항목마다 고유하고 바뀌지 않는 값</strong>(보통 id)을 쓴다. 배열 순서(index)는 항목이 끼어들거나 지워지면 어긋난다.</li>
-<li>데이터 → <code>map</code> → JSX 목록, 이 한 줄이 목록 화면의 기본형이다.</li>
-</ul>
-<h3 id="todo-앱의-데이터-흐름">Todo 앱의 데이터 흐름<a hidden class="anchor" aria-hidden="true" href="#todo-앱의-데이터-흐름">#</a></h3>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>상태(todos)는 가장 위 부모가 쥔다
-</span></span><span style="display:flex;"><span>   ├─ 목록 컴포넌트   ← todos를 props로 받아 map으로 그림
-</span></span><span style="display:flex;"><span>   ├─ 입력 컴포넌트   ← &#34;추가하는 함수&#34;를 props로 받아 호출
-</span></span><span style="display:flex;"><span>   └─ 항목 컴포넌트   ← &#34;토글·삭제 함수&#34;를 props로 받아 호출
-</span></span></code></pre></div><p><strong>데이터는 아래로(props), 사건은 위로(함수 호출)</strong> 흐른다.</p>
-<h2 id="context-멀리-있는-값을-건네기">Context: 멀리 있는 값을 건네기<a hidden class="anchor" aria-hidden="true" href="#context-멀리-있는-값을-건네기">#</a></h2>
-<p>props를 여러 단계로 계속 넘기는 것을 <strong>prop drilling</strong>이라 한다. 중간 컴포넌트가 쓰지도 않는 값을 전달만 하게 된다. Context는 <strong>트리 어디서든 값을 꺼낼 수 있게</strong> 해 준다.</p>
-<blockquote>
-<p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-jsx" data-lang="jsx"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">UserContext</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">createContext</span>(<span style="color:#66d9ef">null</span>);
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">UserContext.Provider</span> <span style="color:#a6e22e">value</span><span style="color:#f92672">=</span>{<span style="color:#a6e22e">user</span>}&gt;   <span style="color:#75715e">// 감싼 범위 안에서
-</span></span></span><span style="display:flex;"><span>  &lt;<span style="color:#f92672">Page</span> /&gt;
-</span></span><span style="display:flex;"><span>&lt;/<span style="color:#f92672">UserContext.Provider</span>&gt;
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">user</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">useContext</span>(<span style="color:#a6e22e">UserContext</span>); <span style="color:#75715e">// 깊은 자식에서 바로 읽는다
-</span></span></span></code></pre></div><blockquote>
-<p><strong>함정</strong> Context를 쓰면 모든 문제가 풀린다고 생각했다. 값이 바뀌면 그 값을 쓰는 <strong>컴포넌트들이 다시 그려진다.</strong> 로그인 정보처럼 넓게 쓰고 드물게 바뀌는 값에 알맞다. 값을 바꿔 보며 어디가 다시 그려지는지 <strong>직접 확인</strong>해 보는 것이 가장 빠른 이해였다.</p>
-</blockquote>
-<h2 id="devtools는-코드-검증-도구다">DevTools는 코드 검증 도구다<a hidden class="anchor" aria-hidden="true" href="#devtools는-코드-검증-도구다">#</a></h2>
-<p>문제 풀이 앞에서 <strong>패턴을 인식</strong>하는 연습: 문제의 &ldquo;목록으로 보여라&quot;는 <code>map</code>, &ldquo;부모 값을 받아 쓴다&quot;는 <code>props</code>, &ldquo;버튼으로 바뀐다&quot;는 <code>state</code>(<code>useState</code>). 이 셋이 <strong>삼각관계</strong>이고, 막히면 브라우저 DevTools의 <strong>React 컴포넌트 탭</strong>에서 props와 state 값을 실제로 보고 가설을 확인한다. 수업 중 디버깅 원칙은 하나: <strong>원본을 보존하고, 복사본에서 안전하게</strong> 고친다.</p>
-<blockquote>
-<p>출처: 내 글 — React 입문·개발 환경·JSX·스타일·Props·State(2026-08-11), 입력 처리·여러 입력 상태·Ref와 State(2026-08-12), 배열 출력·Todo 앱·useRef(2026-08-13), Context·prop drilling(2026-08-20), map·Props·State Hooks·DevTools(2026-08-21, 08-24). 보강: 상태 갱신 불변성 규칙, <code>key</code> 선택 기준(코드 실행 검증).</p>
-</blockquote>
-<h2 id="총평">총평<a hidden class="anchor" aria-hidden="true" href="#총평">#</a></h2>
-<ul>
-<li>
-<p><strong>이 글의 한 줄:</strong> 화면은 상태의 함수다</p>
-</li>
-<li>
-<p><strong>내가 틀린 곳:</strong> Props를 자식에서 고치려 했다. / todos.push(&hellip;) 후 setTodos(todos)를 하면 화면이 안 바뀐다.</p>
-</li>
-<li>
-<p><strong>이어서:</strong> <a href="/learning/web-ref-06-nextjs/">Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계</a></p>
-</li>
-<li>
-<p>이전 글: <a href="/learning/web-ref-04-dom-events-async/">DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다</a></p>
-</li>
-<li>
-<p>다음 글: <a href="/learning/web-ref-06-nextjs/">Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계</a></p>
-</li>
-<li>
-<p>연재 안내: <a href="/learning/web-ref-00-hub/">웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p>
-</li>
-</ul>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/">레퍼런스북</a></li>
-      <li><a href="https://Han-think.github.io/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/">웹개발</a></li>
-      <li><a href="https://Han-think.github.io/tags/react/">React</a></li>
-    </ul>
-<nav class="paginav">
-  <a class="prev" href="https://Han-think.github.io/learning/web-ref-03-javascript/">
-    <span class="title">« Prev</span>
-    <span>JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사</span>
-  </a>
-  <a class="next" href="https://Han-think.github.io/learning/localai-ref-00-hub/">
-    <span class="title">Next »</span>
-    <span>로컬 AI 운영 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span>
-  </a>
-</nav>
-
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://Han-think.github.io/">Han-think Blog</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    window.onscroll = function () {
-        const scrollThreshold = window.innerHeight;
-        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
-            toplink.classList.remove("hidden");
-        } else {
-            toplink.classList.add("hidden");
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>React — 화면은 상태의 함수다 | Han-think Blog</title><meta name=keywords content="레퍼런스북,웹개발,React"><meta name=description content="화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다."><meta name=author content><link rel=canonical href=https://Han-think.github.io/learning/web-ref-05-react/><link crossorigin=anonymous href=/assets/css/stylesheet.css rel="preload stylesheet" as=style><link rel=icon href=https://Han-think.github.io/favicon.svg><link rel=icon type=image/png sizes=16x16 href=https://Han-think.github.io/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://Han-think.github.io/favicon-32x32.png><link rel=apple-touch-icon href=https://Han-think.github.io/apple-touch-icon.png><link rel=mask-icon href=https://Han-think.github.io/safari-pinned-tab.svg><meta name=theme-color content="#1f3345"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://Han-think.github.io/learning/web-ref-05-react/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel=stylesheet><script>(function(){var e=window.localStorage.getItem("hanthink-scene");document.documentElement.dataset.scene=e==="cyber"?"cyber":"maru"})(),document.addEventListener("DOMContentLoaded",function(){var t,n,e=document.querySelector("#theme-toggle")||document.querySelector("[data-scene-toggle]");if(!e)return;e.classList.add("scene-toggle-header"),e.removeAttribute("accesskey"),e.removeAttribute("title"),e.setAttribute("aria-label","장면 전환"),e.innerHTML='<span class="scene-icon" aria-hidden="true"></span><span data-scene-label>대청마루</span>',t=e.querySelector("[data-scene-label]"),n=e.querySelector(".scene-icon");function s(){var s=document.documentElement.dataset.scene==="cyber";e.setAttribute("aria-pressed",s?"true":"false"),t&&(t.textContent=s?"사이버 골목":"대청마루"),n&&(n.textContent=s?"⌁":"☼")}e.addEventListener("click",function(t){e.id==="theme-toggle"&&t.stopImmediatePropagation();var n=document.documentElement.dataset.scene==="cyber"?"maru":"cyber";document.documentElement.dataset.scene=n,window.localStorage.setItem("hanthink-scene",n),s()}),s()})</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9YN1SZZ1G8"></script><script>var doNotTrack=!1,dnt=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack,doNotTrack=dnt=="1"||dnt=="yes";if(!doNotTrack){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","G-9YN1SZZ1G8")}</script><meta property="og:url" content="https://Han-think.github.io/learning/web-ref-05-react/"><meta property="og:site_name" content="Han-think Blog"><meta property="og:title" content="React — 화면은 상태의 함수다"><meta property="og:description" content="화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다."><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="article:section" content="learning"><meta property="article:published_time" content="2026-11-06T00:00:00+00:00"><meta property="article:modified_time" content="2026-11-06T00:00:00+00:00"><meta property="article:tag" content="레퍼런스북"><meta property="article:tag" content="웹개발"><meta property="article:tag" content="React"><meta name=twitter:card content="summary"><meta name=twitter:title content="React — 화면은 상태의 함수다"><meta name=twitter:description content="화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다."><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"학습 기록","item":"https://Han-think.github.io/learning/"},{"@type":"ListItem","position":2,"name":"React — 화면은 상태의 함수다","item":"https://Han-think.github.io/learning/web-ref-05-react/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"React — 화면은 상태의 함수다","name":"React — 화면은 상태의 함수다","description":"화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.","keywords":["레퍼런스북","웹개발","React"],"articleBody":"목차 React가 하는 일 JSX 규칙 Props와 State 입력 처리: controlled 입력 Ref와 State 배열을 화면으로: map과 key Context: 멀리 있는 값을 건네기 DevTools는 코드 검증 도구다 총평 React가 하는 일 React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.\n개념 한 줄 컴포넌트 화면의 한 조각을 돌려주는 함수 JSX JavaScript 안에 쓰는 HTML 닮은 문법 Virtual DOM 실제 DOM을 바로 만지지 않고, 바뀐 부분만 계산해서 반영 SPA 페이지 전체를 새로 받지 않고 한 페이지 안에서 화면을 바꾸는 앱 핵심 문장: 화면은 상태(state)의 함수다. 직접 DOM을 고치지 않고, 상태를 바꾸면 React가 화면을 맞춘다.\nJSX 규칙 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nfunction Card({ title, count }) { return ( \u003c\u003e {/* Fragment: 불필요한 부모 div를 만들지 않는다 */} \u003ch2 className=\"title\"\u003e{title}\u003c/h2\u003e {/* class가 아니라 className */} {count \u003e 0 ? \u003cp\u003e{count}개\u003c/p\u003e : \u003cp\u003e없음\u003c/p\u003e} {/* 조건은 삼항이나 \u0026\u0026 */} \u003c/\u003e ); } 한 컴포넌트는 하나의 부모(또는 Fragment)를 돌려준다. {} 안에는 표현식을 쓴다(값이 나오는 것). if문은 쓸 수 없어 삼항 연산자나 \u0026\u0026를 쓴다. HTML과 이름이 다른 것: class → className, for → htmlFor, 이벤트는 onClick 같은 camelCase. 스타일은 문자열이 아니라 객체: style={{ color: \"red\" }}. Props와 State Props State 누가 주는가 부모가 자식에게 컴포넌트가 스스로 바꿀 수 있나 읽기 전용 setState로 바뀌면 부모가 다시 그릴 때 그 컴포넌트가 다시 그려진다 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst [count, setCount] = useState(0); \u003cbutton onClick={() =\u003e setCount(count + 1)}\u003e{count}\u003c/button\u003e 함정 Props를 자식에서 고치려 했다. Props는 부모의 데이터이므로 자식은 읽기만 한다. 바꾸고 싶으면 부모가 바꾸는 함수를 props로 내려 준다.\n상태는 새로 만들어서 교체한다 React는 상태가 새 값(다른 참조) 으로 바뀌었을 때 변화를 알아챈다. 배열이나 객체를 직접 수정(push 등) 하면 같은 참조라 갱신이 일어나지 않는다. 11.3의 “스프레드는 얕은 복사\"가 여기서 쓰인다.\n// 상태 갱신 규칙을 순수 함수로 확인한다 (React 없이도 같은 규칙) const todos = [{ id: 1, done: false }]; const added = [...todos, { id: 2, done: false }]; // 추가 const toggled = todos.map(t =\u003e t.id === 1 ? { ...t, done: !t.done } : t); // 수정 const removed = todos.filter(t =\u003e t.id !== 1); // 삭제 console.log(added === todos, toggled === todos, removed === todos); // false false false — 모두 새 배열 console.log(todos[0].done); // false — 원본은 그대로 const mutated = todos; mutated.push({ id: 3, done: false }); console.log(mutated === todos); // true — 같은 참조라 React는 변화를 못 본다 함정 todos.push(...) 후 setTodos(todos)를 하면 화면이 안 바뀐다. 새 배열을 만들어 넘긴다([...todos, 새항목]). 객체도 { ...obj, 필드: 새값 }.\n입력 처리: controlled 입력 입력창의 값을 상태가 쥐고, 입력할 때마다 상태를 갱신하면 입력창은 “상태를 보여 주는 창\"이 된다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst [form, setForm] = useState({ title: \"\", body: \"\" }); const onChange = (e) =\u003e { const { name, value } = e.target; // 어떤 입력인지(name)와 값 setForm({ ...form, [name]: value }); // [name]: 계산된 키로 해당 필드만 교체 }; \u003cinput name=\"title\" value={form.title} onChange={onChange} /\u003e \u003ctextarea name=\"body\" value={form.body} onChange={onChange} /\u003e // 여러 입력을 하나의 핸들러로 갱신하는 규칙 (계산된 키) const form = { title: \"\", body: \"\" }; const next = { ...form, [\"title\"]: \"안녕\" }; console.log(next); // { title: '안녕', body: '' } console.log(form.title); // \"\" — 원본은 그대로 함정 입력할 때마다 DOM을 직접 읽으려 했다. React에서는 상태가 원본이고 DOM은 그 결과다. e.target.value로 읽어 상태에 넣고, value={상태}로 되돌려 보여 준다. value만 있고 onChange가 없으면 입력창이 고정되어 타이핑이 안 된다.\nRef와 State State Ref(useRef) 값이 바뀌면 다시 그린다 다시 그리지 않는다 쓰임 화면에 보이는 값 DOM 요소 접근, 화면과 무관한 값 보관 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst inputRef = useRef(null); const add = () =\u003e { /* ... */ inputRef.current.focus(); }; // 추가 후 입력창에 포커스 \u003cinput ref={inputRef} /\u003e 함정 Todo 앱에서 useRef를 상태 대신 써서 값은 바뀌는데 화면이 안 바뀌었다. 화면에 보여야 하면 State, 요소를 직접 건드리거나 화면과 무관하면 Ref.\n배열을 화면으로: map과 key 아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\n\u003cul\u003e {todos.map((t) =\u003e ( \u003cli key={t.id}\u003e{t.text}\u003c/li\u003e // key는 항목을 구분하는 고유한 값 ))} \u003c/ul\u003e key는 항목마다 고유하고 바뀌지 않는 값(보통 id)을 쓴다. 배열 순서(index)는 항목이 끼어들거나 지워지면 어긋난다. 데이터 → map → JSX 목록, 이 한 줄이 목록 화면의 기본형이다. Todo 앱의 데이터 흐름 상태(todos)는 가장 위 부모가 쥔다 ├─ 목록 컴포넌트 ← todos를 props로 받아 map으로 그림 ├─ 입력 컴포넌트 ← \"추가하는 함수\"를 props로 받아 호출 └─ 항목 컴포넌트 ← \"토글·삭제 함수\"를 props로 받아 호출 데이터는 아래로(props), 사건은 위로(함수 호출) 흐른다.\nContext: 멀리 있는 값을 건네기 props를 여러 단계로 계속 넘기는 것을 prop drilling이라 한다. 중간 컴포넌트가 쓰지도 않는 값을 전달만 하게 된다. Context는 트리 어디서든 값을 꺼낼 수 있게 해 준다.\n아래 코드는 이 글을 쓰며 실행해서 확인하지 않았다(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).\nconst UserContext = createContext(null); \u003cUserContext.Provider value={user}\u003e // 감싼 범위 안에서 \u003cPage /\u003e \u003c/UserContext.Provider\u003e const user = useContext(UserContext); // 깊은 자식에서 바로 읽는다 함정 Context를 쓰면 모든 문제가 풀린다고 생각했다. 값이 바뀌면 그 값을 쓰는 컴포넌트들이 다시 그려진다. 로그인 정보처럼 넓게 쓰고 드물게 바뀌는 값에 알맞다. 값을 바꿔 보며 어디가 다시 그려지는지 직접 확인해 보는 것이 가장 빠른 이해였다.\nDevTools는 코드 검증 도구다 문제 풀이 앞에서 패턴을 인식하는 연습: 문제의 “목록으로 보여라\"는 map, “부모 값을 받아 쓴다\"는 props, “버튼으로 바뀐다\"는 state(useState). 이 셋이 삼각관계이고, 막히면 브라우저 DevTools의 React 컴포넌트 탭에서 props와 state 값을 실제로 보고 가설을 확인한다. 수업 중 디버깅 원칙은 하나: 원본을 보존하고, 복사본에서 안전하게 고친다.\n출처: 내 글 — React 입문·개발 환경·JSX·스타일·Props·State(2026-08-11), 입력 처리·여러 입력 상태·Ref와 State(2026-08-12), 배열 출력·Todo 앱·useRef(2026-08-13), Context·prop drilling(2026-08-20), map·Props·State Hooks·DevTools(2026-08-21, 08-24). 보강: 상태 갱신 불변성 규칙, key 선택 기준(코드 실행 검증).\n총평 이 글의 한 줄: 화면은 상태의 함수다\n내가 틀린 곳: Props를 자식에서 고치려 했다. / todos.push(…) 후 setTodos(todos)를 하면 화면이 안 바뀐다.\n이어서: Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계\n이전 글: DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다\n다음 글: Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계\n연재 안내: 웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)\n","wordCount":"998","inLanguage":"en","datePublished":"2026-11-06T00:00:00Z","dateModified":"2026-11-06T00:00:00Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://Han-think.github.io/learning/web-ref-05-react/"},"publisher":{"@type":"Organization","name":"Han-think Blog","logo":{"@type":"ImageObject","url":"https://Han-think.github.io/favicon.svg"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://Han-think.github.io/ accesskey=h title="Han-think Blog (Alt + H)"><img src=https://Han-think.github.io/favicon.svg alt aria-label=logo height=26>Han-think Blog</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://Han-think.github.io/learning/ title="학습 로그"><span>학습 로그</span></a></li><li><a href=https://Han-think.github.io/projects/ title=프로젝트><span>프로젝트</span></a></li><li><a href=https://Han-think.github.io/dev/ title="개인 개발"><span>개인 개발</span></a></li><li><a href=https://Han-think.github.io/personal/ title="개인 기록"><span>개인 기록</span></a></li><li><a href=https://Han-think.github.io/research/ title="AI 칼럼"><span>AI 칼럼</span></a></li><li><a href=https://Han-think.github.io/search/ title=검색><span>검색</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><h1 class="post-title entry-hint-parent">React — 화면은 상태의 함수다</h1><div class=post-description>화면은 상태의 함수다. React는 화면(UI)을 컴포넌트라는 조각의 조합으로 만들고, 상태가 바뀌면 화면을 다시 그리는 라이브러리다.</div><div class=post-meta><span title='2026-11-06 00:00:00 +0000 UTC'>2026년 11월 6일</span>&nbsp;·&nbsp;<span>5 min</span></div></header><div class="post-content md-content"><h2 id=목차>목차<a hidden class=anchor aria-hidden=true href=#목차>#</a></h2><ul><li><a href=#react%EA%B0%80-%ED%95%98%EB%8A%94-%EC%9D%BC>React가 하는 일</a></li><li><a href=#jsx-%EA%B7%9C%EC%B9%99>JSX 규칙</a></li><li><a href=#props%EC%99%80-state>Props와 State</a></li><li><a href=#%EC%9E%85%EB%A0%A5-%EC%B2%98%EB%A6%AC-controlled-%EC%9E%85%EB%A0%A5>입력 처리: controlled 입력</a></li><li><a href=#ref%EC%99%80-state>Ref와 State</a></li><li><a href=#%EB%B0%B0%EC%97%B4%EC%9D%84-%ED%99%94%EB%A9%B4%EC%9C%BC%EB%A1%9C-map%EA%B3%BC-key>배열을 화면으로: <code>map</code>과 <code>key</code></a></li><li><a href=#context-%EB%A9%80%EB%A6%AC-%EC%9E%88%EB%8A%94-%EA%B0%92%EC%9D%84-%EA%B1%B4%EB%84%A4%EA%B8%B0>Context: 멀리 있는 값을 건네기</a></li><li><a href=#devtools%EB%8A%94-%EC%BD%94%EB%93%9C-%EA%B2%80%EC%A6%9D-%EB%8F%84%EA%B5%AC%EB%8B%A4>DevTools는 코드 검증 도구다</a></li><li><a href=#%EC%B4%9D%ED%8F%89>총평</a></li></ul><h2 id=react가-하는-일>React가 하는 일<a hidden class=anchor aria-hidden=true href=#react가-하는-일>#</a></h2><p>React는 <strong>화면(UI)을 컴포넌트라는 조각의 조합</strong>으로 만들고, <strong>상태가 바뀌면 화면을 다시 그리는</strong> 라이브러리다.</p><table><thead><tr><th>개념</th><th>한 줄</th></tr></thead><tbody><tr><td>컴포넌트</td><td>화면의 한 조각을 돌려주는 함수</td></tr><tr><td>JSX</td><td>JavaScript 안에 쓰는 HTML 닮은 문법</td></tr><tr><td>Virtual DOM</td><td>실제 DOM을 바로 만지지 않고, 바뀐 부분만 계산해서 반영</td></tr><tr><td>SPA</td><td>페이지 전체를 새로 받지 않고 한 페이지 안에서 화면을 바꾸는 앱</td></tr></tbody></table><blockquote><p>핵심 문장: <strong>화면은 상태(state)의 함수다.</strong> 직접 DOM을 고치지 않고, 상태를 바꾸면 React가 화면을 맞춘다.</p></blockquote><h2 id=jsx-규칙>JSX 규칙<a hidden class=anchor aria-hidden=true href=#jsx-규칙>#</a></h2><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-jsx data-lang=jsx><span style=display:flex><span><span style=color:#66d9ef>function</span> <span style=color:#a6e22e>Card</span>({ <span style=color:#a6e22e>title</span>, <span style=color:#a6e22e>count</span> }) {
+</span></span><span style=display:flex><span>  <span style=color:#66d9ef>return</span> (
+</span></span><span style=display:flex><span>    &lt;&gt;                                   {<span style=color:#75715e>/* Fragment: 불필요한 부모 div를 만들지 않는다 */</span>}
+</span></span><span style=display:flex><span>      &lt;<span style=color:#f92672>h2</span> <span style=color:#a6e22e>className</span><span style=color:#f92672>=</span><span style=color:#e6db74>&#34;title&#34;</span>&gt;{<span style=color:#a6e22e>title</span>}&lt;/<span style=color:#f92672>h2</span>&gt; {<span style=color:#75715e>/* class가 아니라 className */</span>}
+</span></span><span style=display:flex><span>      {<span style=color:#a6e22e>count</span> <span style=color:#f92672>&gt;</span> <span style=color:#ae81ff>0</span> <span style=color:#f92672>?</span> &lt;<span style=color:#f92672>p</span>&gt;{<span style=color:#a6e22e>count</span>}<span style=color:#a6e22e>개</span>&lt;/<span style=color:#f92672>p</span>&gt; <span style=color:#f92672>:</span> &lt;<span style=color:#f92672>p</span>&gt;<span style=color:#a6e22e>없음</span>&lt;/<span style=color:#f92672>p</span>&gt;}   {<span style=color:#75715e>/* 조건은 삼항이나 &amp;&amp; */</span>}
+</span></span><span style=display:flex><span>    &lt;/&gt;
+</span></span><span style=display:flex><span>  );
+</span></span><span style=display:flex><span>}
+</span></span></code></pre></div><ul><li>한 컴포넌트는 <strong>하나의 부모</strong>(또는 Fragment)를 돌려준다.</li><li><code>{}</code> 안에는 <strong>표현식</strong>을 쓴다(값이 나오는 것). <code>if</code>문은 쓸 수 없어 삼항 연산자나 <code>&&</code>를 쓴다.</li><li>HTML과 이름이 다른 것: <code>class → className</code>, <code>for → htmlFor</code>, 이벤트는 <code>onClick</code> 같은 camelCase.</li><li>스타일은 문자열이 아니라 <strong>객체</strong>: <code>style={{ color: "red" }}</code>.</li></ul><h2 id=props와-state>Props와 State<a hidden class=anchor aria-hidden=true href=#props와-state>#</a></h2><table><thead><tr><th></th><th>Props</th><th>State</th></tr></thead><tbody><tr><td>누가 주는가</td><td>부모가 자식에게</td><td>컴포넌트가 스스로</td></tr><tr><td>바꿀 수 있나</td><td><strong>읽기 전용</strong></td><td><code>setState</code>로</td></tr><tr><td>바뀌면</td><td>부모가 다시 그릴 때</td><td>그 컴포넌트가 다시 그려진다</td></tr></tbody></table><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-jsx data-lang=jsx><span style=display:flex><span><span style=color:#66d9ef>const</span> [<span style=color:#a6e22e>count</span>, <span style=color:#a6e22e>setCount</span>] <span style=color:#f92672>=</span> <span style=color:#a6e22e>useState</span>(<span style=color:#ae81ff>0</span>);
+</span></span><span style=display:flex><span>&lt;<span style=color:#f92672>button</span> <span style=color:#a6e22e>onClick</span><span style=color:#f92672>=</span>{() =&gt; <span style=color:#a6e22e>setCount</span>(<span style=color:#a6e22e>count</span> <span style=color:#f92672>+</span> <span style=color:#ae81ff>1</span>)}&gt;{<span style=color:#a6e22e>count</span>}&lt;/<span style=color:#f92672>button</span>&gt;
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> Props를 자식에서 고치려 했다. Props는 <strong>부모의 데이터</strong>이므로 자식은 읽기만 한다. 바꾸고 싶으면 부모가 <strong>바꾸는 함수를 props로 내려 준다.</strong></p></blockquote><h3 id=상태는-새로-만들어서-교체한다>상태는 새로 만들어서 교체한다<a hidden class=anchor aria-hidden=true href=#상태는-새로-만들어서-교체한다>#</a></h3><p>React는 상태가 <strong>새 값(다른 참조)</strong> 으로 바뀌었을 때 변화를 알아챈다. 배열이나 객체를 <strong>직접 수정(<code>push</code> 등)</strong> 하면 같은 참조라 갱신이 일어나지 않는다. 11.3의 &ldquo;스프레드는 얕은 복사"가 여기서 쓰인다.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-javascript data-lang=javascript><span style=display:flex><span><span style=color:#75715e>// 상태 갱신 규칙을 순수 함수로 확인한다 (React 없이도 같은 규칙)
+</span></span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>todos</span> <span style=color:#f92672>=</span> [{ <span style=color:#a6e22e>id</span><span style=color:#f92672>:</span> <span style=color:#ae81ff>1</span>, <span style=color:#a6e22e>done</span><span style=color:#f92672>:</span> <span style=color:#66d9ef>false</span> }];
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>added</span>   <span style=color:#f92672>=</span> [...<span style=color:#a6e22e>todos</span>, { <span style=color:#a6e22e>id</span><span style=color:#f92672>:</span> <span style=color:#ae81ff>2</span>, <span style=color:#a6e22e>done</span><span style=color:#f92672>:</span> <span style=color:#66d9ef>false</span> }];                          <span style=color:#75715e>// 추가
+</span></span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>toggled</span> <span style=color:#f92672>=</span> <span style=color:#a6e22e>todos</span>.<span style=color:#a6e22e>map</span>(<span style=color:#a6e22e>t</span> =&gt; <span style=color:#a6e22e>t</span>.<span style=color:#a6e22e>id</span> <span style=color:#f92672>===</span> <span style=color:#ae81ff>1</span> <span style=color:#f92672>?</span> { ...<span style=color:#a6e22e>t</span>, <span style=color:#a6e22e>done</span><span style=color:#f92672>:</span> <span style=color:#f92672>!</span><span style=color:#a6e22e>t</span>.<span style=color:#a6e22e>done</span> } <span style=color:#f92672>:</span> <span style=color:#a6e22e>t</span>);    <span style=color:#75715e>// 수정
+</span></span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>removed</span> <span style=color:#f92672>=</span> <span style=color:#a6e22e>todos</span>.<span style=color:#a6e22e>filter</span>(<span style=color:#a6e22e>t</span> =&gt; <span style=color:#a6e22e>t</span>.<span style=color:#a6e22e>id</span> <span style=color:#f92672>!==</span> <span style=color:#ae81ff>1</span>);                               <span style=color:#75715e>// 삭제
+</span></span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#a6e22e>console</span>.<span style=color:#a6e22e>log</span>(<span style=color:#a6e22e>added</span> <span style=color:#f92672>===</span> <span style=color:#a6e22e>todos</span>, <span style=color:#a6e22e>toggled</span> <span style=color:#f92672>===</span> <span style=color:#a6e22e>todos</span>, <span style=color:#a6e22e>removed</span> <span style=color:#f92672>===</span> <span style=color:#a6e22e>todos</span>);          <span style=color:#75715e>// false false false — 모두 새 배열
+</span></span></span><span style=display:flex><span><span style=color:#a6e22e>console</span>.<span style=color:#a6e22e>log</span>(<span style=color:#a6e22e>todos</span>[<span style=color:#ae81ff>0</span>].<span style=color:#a6e22e>done</span>);                                                   <span style=color:#75715e>// false — 원본은 그대로
+</span></span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>mutated</span> <span style=color:#f92672>=</span> <span style=color:#a6e22e>todos</span>;
+</span></span><span style=display:flex><span><span style=color:#a6e22e>mutated</span>.<span style=color:#a6e22e>push</span>({ <span style=color:#a6e22e>id</span><span style=color:#f92672>:</span> <span style=color:#ae81ff>3</span>, <span style=color:#a6e22e>done</span><span style=color:#f92672>:</span> <span style=color:#66d9ef>false</span> });
+</span></span><span style=display:flex><span><span style=color:#a6e22e>console</span>.<span style=color:#a6e22e>log</span>(<span style=color:#a6e22e>mutated</span> <span style=color:#f92672>===</span> <span style=color:#a6e22e>todos</span>);                                               <span style=color:#75715e>// true — 같은 참조라 React는 변화를 못 본다
+</span></span></span></code></pre></div><blockquote><p><strong>함정</strong> <code>todos.push(...)</code> 후 <code>setTodos(todos)</code>를 하면 화면이 안 바뀐다. <strong>새 배열을 만들어 넘긴다</strong>(<code>[...todos, 새항목]</code>). 객체도 <code>{ ...obj, 필드: 새값 }</code>.</p></blockquote><h2 id=입력-처리-controlled-입력>입력 처리: controlled 입력<a hidden class=anchor aria-hidden=true href=#입력-처리-controlled-입력>#</a></h2><p>입력창의 값을 <strong>상태가 쥐고</strong>, 입력할 때마다 상태를 갱신하면 입력창은 &ldquo;상태를 보여 주는 창"이 된다.</p><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-jsx data-lang=jsx><span style=display:flex><span><span style=color:#66d9ef>const</span> [<span style=color:#a6e22e>form</span>, <span style=color:#a6e22e>setForm</span>] <span style=color:#f92672>=</span> <span style=color:#a6e22e>useState</span>({ <span style=color:#a6e22e>title</span><span style=color:#f92672>:</span> <span style=color:#e6db74>&#34;&#34;</span>, <span style=color:#a6e22e>body</span><span style=color:#f92672>:</span> <span style=color:#e6db74>&#34;&#34;</span> });
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>onChange</span> <span style=color:#f92672>=</span> (<span style=color:#a6e22e>e</span>) =&gt; {
+</span></span><span style=display:flex><span>  <span style=color:#66d9ef>const</span> { <span style=color:#a6e22e>name</span>, <span style=color:#a6e22e>value</span> } <span style=color:#f92672>=</span> <span style=color:#a6e22e>e</span>.<span style=color:#a6e22e>target</span>;            <span style=color:#75715e>// 어떤 입력인지(name)와 값
+</span></span></span><span style=display:flex><span>  <span style=color:#a6e22e>setForm</span>({ ...<span style=color:#a6e22e>form</span>, [<span style=color:#a6e22e>name</span>]<span style=color:#f92672>:</span> <span style=color:#a6e22e>value</span> });         <span style=color:#75715e>// [name]: 계산된 키로 해당 필드만 교체
+</span></span></span><span style=display:flex><span>};
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>&lt;<span style=color:#f92672>input</span> <span style=color:#a6e22e>name</span><span style=color:#f92672>=</span><span style=color:#e6db74>&#34;title&#34;</span> <span style=color:#a6e22e>value</span><span style=color:#f92672>=</span>{<span style=color:#a6e22e>form</span>.<span style=color:#a6e22e>title</span>} <span style=color:#a6e22e>onChange</span><span style=color:#f92672>=</span>{<span style=color:#a6e22e>onChange</span>} /&gt;
+</span></span><span style=display:flex><span>&lt;<span style=color:#f92672>textarea</span> <span style=color:#a6e22e>name</span><span style=color:#f92672>=</span><span style=color:#e6db74>&#34;body&#34;</span> <span style=color:#a6e22e>value</span><span style=color:#f92672>=</span>{<span style=color:#a6e22e>form</span>.<span style=color:#a6e22e>body</span>} <span style=color:#a6e22e>onChange</span><span style=color:#f92672>=</span>{<span style=color:#a6e22e>onChange</span>} /&gt;
+</span></span></code></pre></div><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-javascript data-lang=javascript><span style=display:flex><span><span style=color:#75715e>// 여러 입력을 하나의 핸들러로 갱신하는 규칙 (계산된 키)
+</span></span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>form</span> <span style=color:#f92672>=</span> { <span style=color:#a6e22e>title</span><span style=color:#f92672>:</span> <span style=color:#e6db74>&#34;&#34;</span>, <span style=color:#a6e22e>body</span><span style=color:#f92672>:</span> <span style=color:#e6db74>&#34;&#34;</span> };
+</span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>next</span> <span style=color:#f92672>=</span> { ...<span style=color:#a6e22e>form</span>, [<span style=color:#e6db74>&#34;title&#34;</span>]<span style=color:#f92672>:</span> <span style=color:#e6db74>&#34;안녕&#34;</span> };
+</span></span><span style=display:flex><span><span style=color:#a6e22e>console</span>.<span style=color:#a6e22e>log</span>(<span style=color:#a6e22e>next</span>);          <span style=color:#75715e>// { title: &#39;안녕&#39;, body: &#39;&#39; }
+</span></span></span><span style=display:flex><span><span style=color:#a6e22e>console</span>.<span style=color:#a6e22e>log</span>(<span style=color:#a6e22e>form</span>.<span style=color:#a6e22e>title</span>);    <span style=color:#75715e>// &#34;&#34; — 원본은 그대로
+</span></span></span></code></pre></div><blockquote><p><strong>함정</strong> 입력할 때마다 DOM을 직접 읽으려 했다. React에서는 <strong>상태가 원본</strong>이고 DOM은 그 결과다. <code>e.target.value</code>로 읽어 상태에 넣고, <code>value={상태}</code>로 되돌려 보여 준다. <code>value</code>만 있고 <code>onChange</code>가 없으면 입력창이 <strong>고정</strong>되어 타이핑이 안 된다.</p></blockquote><h2 id=ref와-state>Ref와 State<a hidden class=anchor aria-hidden=true href=#ref와-state>#</a></h2><table><thead><tr><th></th><th>State</th><th>Ref(<code>useRef</code>)</th></tr></thead><tbody><tr><td>값이 바뀌면</td><td><strong>다시 그린다</strong></td><td>다시 그리지 <strong>않는다</strong></td></tr><tr><td>쓰임</td><td>화면에 보이는 값</td><td>DOM 요소 접근, 화면과 무관한 값 보관</td></tr></tbody></table><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-jsx data-lang=jsx><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>inputRef</span> <span style=color:#f92672>=</span> <span style=color:#a6e22e>useRef</span>(<span style=color:#66d9ef>null</span>);
+</span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>add</span> <span style=color:#f92672>=</span> () =&gt; { <span style=color:#75715e>/* ... */</span> <span style=color:#a6e22e>inputRef</span>.<span style=color:#a6e22e>current</span>.<span style=color:#a6e22e>focus</span>(); };   <span style=color:#75715e>// 추가 후 입력창에 포커스
+</span></span></span><span style=display:flex><span>&lt;<span style=color:#f92672>input</span> <span style=color:#a6e22e>ref</span><span style=color:#f92672>=</span>{<span style=color:#a6e22e>inputRef</span>} /&gt;
+</span></span></code></pre></div><blockquote><p><strong>함정</strong> Todo 앱에서 <code>useRef</code>를 상태 대신 써서 값은 바뀌는데 화면이 안 바뀌었다. <strong>화면에 보여야 하면 State, 요소를 직접 건드리거나 화면과 무관하면 Ref.</strong></p></blockquote><h2 id=배열을-화면으로-map과-key>배열을 화면으로: <code>map</code>과 <code>key</code><a hidden class=anchor aria-hidden=true href=#배열을-화면으로-map과-key>#</a></h2><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-jsx data-lang=jsx><span style=display:flex><span>&lt;<span style=color:#f92672>ul</span>&gt;
+</span></span><span style=display:flex><span>  {<span style=color:#a6e22e>todos</span>.<span style=color:#a6e22e>map</span>((<span style=color:#a6e22e>t</span>) =&gt; (
+</span></span><span style=display:flex><span>    &lt;<span style=color:#f92672>li</span> <span style=color:#a6e22e>key</span><span style=color:#f92672>=</span>{<span style=color:#a6e22e>t</span>.<span style=color:#a6e22e>id</span>}&gt;{<span style=color:#a6e22e>t</span>.<span style=color:#a6e22e>text</span>}&lt;/<span style=color:#f92672>li</span>&gt;      <span style=color:#75715e>// key는 항목을 구분하는 고유한 값
+</span></span></span><span style=display:flex><span>  ))}
+</span></span><span style=display:flex><span>&lt;/<span style=color:#f92672>ul</span>&gt;
+</span></span></code></pre></div><ul><li><code>key</code>는 <strong>항목마다 고유하고 바뀌지 않는 값</strong>(보통 id)을 쓴다. 배열 순서(index)는 항목이 끼어들거나 지워지면 어긋난다.</li><li>데이터 → <code>map</code> → JSX 목록, 이 한 줄이 목록 화면의 기본형이다.</li></ul><h3 id=todo-앱의-데이터-흐름>Todo 앱의 데이터 흐름<a hidden class=anchor aria-hidden=true href=#todo-앱의-데이터-흐름>#</a></h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>상태(todos)는 가장 위 부모가 쥔다
+</span></span><span style=display:flex><span>   ├─ 목록 컴포넌트   ← todos를 props로 받아 map으로 그림
+</span></span><span style=display:flex><span>   ├─ 입력 컴포넌트   ← &#34;추가하는 함수&#34;를 props로 받아 호출
+</span></span><span style=display:flex><span>   └─ 항목 컴포넌트   ← &#34;토글·삭제 함수&#34;를 props로 받아 호출
+</span></span></code></pre></div><p><strong>데이터는 아래로(props), 사건은 위로(함수 호출)</strong> 흐른다.</p><h2 id=context-멀리-있는-값을-건네기>Context: 멀리 있는 값을 건네기<a hidden class=anchor aria-hidden=true href=#context-멀리-있는-값을-건네기>#</a></h2><p>props를 여러 단계로 계속 넘기는 것을 <strong>prop drilling</strong>이라 한다. 중간 컴포넌트가 쓰지도 않는 값을 전달만 하게 된다. Context는 <strong>트리 어디서든 값을 꺼낼 수 있게</strong> 해 준다.</p><blockquote><p>아래 코드는 이 글을 쓰며 <strong>실행해서 확인하지 않았다</strong>(필요한 라이브러리·서비스가 검증 환경에 없거나 다른 환경용 예시다).</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-jsx data-lang=jsx><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>UserContext</span> <span style=color:#f92672>=</span> <span style=color:#a6e22e>createContext</span>(<span style=color:#66d9ef>null</span>);
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>&lt;<span style=color:#f92672>UserContext.Provider</span> <span style=color:#a6e22e>value</span><span style=color:#f92672>=</span>{<span style=color:#a6e22e>user</span>}&gt;   <span style=color:#75715e>// 감싼 범위 안에서
+</span></span></span><span style=display:flex><span>  &lt;<span style=color:#f92672>Page</span> /&gt;
+</span></span><span style=display:flex><span>&lt;/<span style=color:#f92672>UserContext.Provider</span>&gt;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#66d9ef>const</span> <span style=color:#a6e22e>user</span> <span style=color:#f92672>=</span> <span style=color:#a6e22e>useContext</span>(<span style=color:#a6e22e>UserContext</span>); <span style=color:#75715e>// 깊은 자식에서 바로 읽는다
+</span></span></span></code></pre></div><blockquote><p><strong>함정</strong> Context를 쓰면 모든 문제가 풀린다고 생각했다. 값이 바뀌면 그 값을 쓰는 <strong>컴포넌트들이 다시 그려진다.</strong> 로그인 정보처럼 넓게 쓰고 드물게 바뀌는 값에 알맞다. 값을 바꿔 보며 어디가 다시 그려지는지 <strong>직접 확인</strong>해 보는 것이 가장 빠른 이해였다.</p></blockquote><h2 id=devtools는-코드-검증-도구다>DevTools는 코드 검증 도구다<a hidden class=anchor aria-hidden=true href=#devtools는-코드-검증-도구다>#</a></h2><p>문제 풀이 앞에서 <strong>패턴을 인식</strong>하는 연습: 문제의 &ldquo;목록으로 보여라"는 <code>map</code>, &ldquo;부모 값을 받아 쓴다"는 <code>props</code>, &ldquo;버튼으로 바뀐다"는 <code>state</code>(<code>useState</code>). 이 셋이 <strong>삼각관계</strong>이고, 막히면 브라우저 DevTools의 <strong>React 컴포넌트 탭</strong>에서 props와 state 값을 실제로 보고 가설을 확인한다. 수업 중 디버깅 원칙은 하나: <strong>원본을 보존하고, 복사본에서 안전하게</strong> 고친다.</p><blockquote><p>출처: 내 글 — React 입문·개발 환경·JSX·스타일·Props·State(2026-08-11), 입력 처리·여러 입력 상태·Ref와 State(2026-08-12), 배열 출력·Todo 앱·useRef(2026-08-13), Context·prop drilling(2026-08-20), map·Props·State Hooks·DevTools(2026-08-21, 08-24). 보강: 상태 갱신 불변성 규칙, <code>key</code> 선택 기준(코드 실행 검증).</p></blockquote><h2 id=총평>총평<a hidden class=anchor aria-hidden=true href=#총평>#</a></h2><ul><li><p><strong>이 글의 한 줄:</strong> 화면은 상태의 함수다</p></li><li><p><strong>내가 틀린 곳:</strong> Props를 자식에서 고치려 했다. / todos.push(&mldr;) 후 setTodos(todos)를 하면 화면이 안 바뀐다.</p></li><li><p><strong>이어서:</strong> <a href=/learning/web-ref-06-nextjs/>Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계</a></p></li><li><p>이전 글: <a href=/learning/web-ref-04-dom-events-async/>DOM·이벤트·비동기 — 이벤트는 올라가고, 비동기는 나중에 돌아온다</a></p></li><li><p>다음 글: <a href=/learning/web-ref-06-nextjs/>Next.js — 서버 컴포넌트와 클라이언트 컴포넌트의 경계</a></p></li><li><p>연재 안내: <a href=/learning/web-ref-00-hub/>웹·서비스 개발 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</a></p></li></ul></div><footer class=post-footer><ul class=post-tags><li><a href=https://Han-think.github.io/tags/%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4%EB%B6%81/>레퍼런스북</a></li><li><a href=https://Han-think.github.io/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/>웹개발</a></li><li><a href=https://Han-think.github.io/tags/react/>React</a></li></ul><nav class=paginav><a class=prev href=https://Han-think.github.io/learning/web-ref-03-javascript/><span class=title>« Prev</span>
+<span>JavaScript 핵심 — 스코프, `this`, 배열 메서드, 복사</span>
+</a><a class=next href=https://Han-think.github.io/learning/localai-ref-00-hub/><span class=title>Next »</span>
+<span>로컬 AI 운영 — 내가 틀린 곳 중심의 레퍼런스 (연재 안내)</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://Han-think.github.io/>Han-think Blog</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10)),menu.onscroll=function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)}}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var t=this.getAttribute("href").substr(1);window.matchMedia("(prefers-reduced-motion: reduce)").matches?document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView():document.querySelector(`[id='${decodeURIComponent(t)}']`).scrollIntoView({behavior:"smooth"}),t==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${t}`)})})</script><script>var toplink=document.getElementById("top-link");window.onscroll=function(){const e=window.innerHeight;document.body.scrollTop>e||document.documentElement.scrollTop>e?toplink.classList.remove("hidden"):toplink.classList.add("hidden")}</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script></body></html>
